@@ -95,7 +95,7 @@ std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&er
   const char*mk=R.imgdata.idata.make,*md=R.imgdata.idata.model;
   float ip3[9];inv3(P3_XYZ50,ip3);
   if(strstr(md,"D750"))mul3(ip3,D750,f->cam2p3); else {float rc[9];for(int i=0;i<3;i++)for(int j=0;j<3;j++)rc[i*3+j]=C.rgb_cam[i][j];float t[9];mul3(SR_XYZ50,rc,t);mul3(ip3,t,f->cam2p3);}
-  bool ok=false;for(int i=0;i<3;i++)for(int j=0;j<3;j++){f->xyz2cam[i*3+j]=C.cam_xyz[i][j];ok|=C.cam_xyz[i][j]!=0;} if(!ok)inv3(SR_XYZ50,f->xyz2cam);
+  bool ok=false;for(int i=0;i<3;i++)for(int j=0;j<3;j++){f->xyz2cam[i*3+j]=C.cam_xyz[i][j];ok|=C.cam_xyz[i][j]!=0;} if(!ok){int k=C.dng_color[0].illuminant==21?0:1;for(int t=0;t<2&&!ok;t++,k^=1)for(int i=0;i<3;i++)for(int j=0;j<3;j++){float v=C.dng_color[k].colormatrix[i][j];if(!t||!ok||v)f->xyz2cam[i*3+j]=v;ok|=v!=0;}} if(!ok)inv3(SR_XYZ50,f->xyz2cam);
   float cm[3]={C.cam_mul[1]/std::max(1e-3f,C.cam_mul[0]),1,C.cam_mul[1]/std::max(1e-3f,C.cam_mul[2])};if(C.cam_mul[0]<=0){cm[0]=pm[1]/pm[0];cm[2]=pm[1]/pm[2];}cercaKT(*f,cm,f->kelvin0,f->tinta0);
   auto&T=R.imgdata.other;char b[400];float ex=T.shutter;char ss[32];if(ex>0&&ex<.4f)snprintf(ss,32,"1/%d",(int)std::lround(1/ex));else snprintf(ss,32,"%.1f",ex);
   snprintf(b,400,"%s|%s|%s|%.0f|%s|%.1f|%.0f|%lld|%s",mk,md,R.imgdata.lens.Lens,T.iso_speed,ss,T.aperture,T.focal_len,(long long)T.timestamp,T.artist);f->info=b;R.recycle();pr.reset();

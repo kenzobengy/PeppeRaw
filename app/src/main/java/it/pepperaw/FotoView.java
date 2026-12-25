@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 /** La foto sullo schermo: zoom, spostamento, disegno in secondo piano e maniglie degli strumenti. */
 public class FotoView extends View {
     public static final int GUARDA=0,RITAGLIO=1,LIVELLO=2,PENNELLO=3,CEROTTO=4,CONTAGOCCE=5;
-    public interface Fonte { float[] p(); float[] l(); int mostra(); void punto(float u,float v); void cambiato(boolean fine); void istogramma(int[] d); void tratto(float[] xy,boolean fine); }
+    public interface Fonte { float[] p(); float[] l(); int vista(); void punto(float u,float v); void cambiato(boolean fine); void istogramma(int[] d); void tratto(float[] xy,boolean fine); }
     private final ExecutorService ex; private final Fonte f; private final Handler ui=new Handler(Looper.getMainLooper()); private long h; private volatile boolean sporco,bozza,inCorso; private volatile long chiuso;
     private int OW=1,OH=1; private float z=1,cx,cy; private boolean adatta=true; private Bitmap nitida,intera; private final RectF rn=new RectF(),dst=new RectF(); private final Paint pb=new Paint(Paint.FILTER_BITMAP_FLAG),p=new Paint(Paint.ANTI_ALIAS_FLAG); public Bitmap segnaposto; public int modo=GUARDA; public boolean avvisi; public String attesa;
     public final RectF taglio=new RectF(0,0,1,1); public float rapporto; public Regola.Livello liv; public float raggio=.02f; private int presa=-1; private float lx,ly; private final ArrayList<Float> tr=new ArrayList<>(); private float dx0,dy0; private boolean due; private Bitmap ultimaIntera;
@@ -39,7 +39,7 @@ public class FotoView extends View {
     public boolean ferma(){ return !inCorso&&!sporco; }
     private void giro(){ while(sporco){ sporco=false; final long hh=h; if(hh==0) break; final boolean b=bozza; float zz=z,x=cx,y=cy; int vw=getWidth(),vh=getHeight(),ow=OW,oh=OH; float[] P=f.p(),L=f.l(); double s=Math.min(1,zz); if(b) s*=s<.7?.55:.7; if(s*Math.max(ow,oh)<64) break;
             int W=(int)Math.max(1,Math.floor(ow*s)),H=(int)Math.max(1,Math.floor(oh*s)); int x0=(int)Math.max(0,Math.floor((x-vw/2f/zz)*s)),y0=(int)Math.max(0,Math.floor((y-vh/2f/zz)*s)),x1=(int)Math.min(W,Math.ceil((x+vw/2f/zz)*s)+1),y1=(int)Math.min(H,Math.ceil((y+vh/2f/zz)*s)+1); if(x1<=x0||y1<=y0) break;
-            Bitmap o; try{ o=Bitmap.createBitmap(x1-x0,y1-y0,Bitmap.Config.ARGB_8888); }catch(OutOfMemoryError e){ break; } if(!Motore.rendi(hh,P,L,s,x0,y0,x1-x0,y1-y0,o,0,f.mostra())) break; boolean tutta=x0==0&&y0==0&&x1==W&&y1==H; int[] is=isto(o); if(avvisi&&!b) bruciati(o); RectF r=new RectF((float)(x0/s),(float)(y0/s),(float)(x1/s),(float)(y1/s));
+            Bitmap o; try{ o=Bitmap.createBitmap(x1-x0,y1-y0,Bitmap.Config.ARGB_8888); }catch(OutOfMemoryError e){ break; } if(!Motore.rendi(hh,P,L,s,x0,y0,x1-x0,y1-y0,o,0,f.vista())) break; boolean tutta=x0==0&&y0==0&&x1==W&&y1==H; int[] is=isto(o); if(avvisi&&!b) bruciati(o); RectF r=new RectF((float)(x0/s),(float)(y0/s),(float)(x1/s),(float)(y1/s));
             ui.post(()->{ if(h!=hh) return; nitida=o; rn.set(r); if(tutta){ intera=o; if(!b) ultimaIntera=o; } f.istogramma(is); invalidate(); }); }
         inCorso=false; if(sporco&&h!=0) ui.post(()->richiedi(bozza)); }
     /** Ultima foto intera disegnata, per la miniatura. */

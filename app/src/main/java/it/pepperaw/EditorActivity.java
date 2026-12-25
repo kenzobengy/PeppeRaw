@@ -26,7 +26,7 @@ public class EditorActivity extends Activity implements FotoView.Fonte {
 
     // ----- Fonte della vista -----
     private volatile float[] mp=new Regola().motore(),ml=new float[0]; private volatile int mm=-1;
-    @Override public float[] p(){ return mp; } @Override public float[] l(){ return ml; } @Override public int mostra(){ return mm; }
+    @Override public float[] p(){ return mp; } @Override public float[] l(){ return ml; } @Override public int vista(){ return mm; }
     @Override public void istogramma(int[] d){ ist=d; isto.set(d); if(curva!=null) curva.istogramma(d); }
     /** Prepara i numeri per il motore e chiede il nuovo sviluppo. */
     private void aggiorna(boolean fine){ Regola q=prima?new Regola():r; float[] p=q.motore(); if(prima) System.arraycopy(r.p,DIST,p,DIST,11); if(foto.modo==FotoView.RITAGLIO){ p[CROP]=p[CROP+1]=0; p[CROP+2]=p[CROP+3]=1; } mp=p; ml=prima?new float[0]:r.motoreLivelli(); mm=mostraM&&scheda==4?livSel:-1; foto.richiedi(!fine); if(fine&&!prima) segna(); }
