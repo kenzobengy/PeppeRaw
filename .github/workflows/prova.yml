@@ -17,7 +17,7 @@ jobs:
       - name: Compila
         run: |
           set -o pipefail
-          gradle assembleRelease assembleDebug assembleDebugAndroidTest lintDebug --console=plain 2>&1 | tee log.txt || { grep -A2 -E "error:|Error:|FAILED|went wrong" log.txt | head -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error::/'; exit 1; }
+          gradle assembleRelease assembleDebug assembleDebugAndroidTest lintDebug --console=plain 2>&1 | tee log.txt || { grep -A2 -E "error:|Error:|FAILED|went wrong" log.txt | cut -c1-330 | head -c 9000 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error::/'; exit 1; }
       - name: Abilita KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
