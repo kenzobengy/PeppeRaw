@@ -1,0 +1,20 @@
+package it.pepperaw;
+
+import android.app.ActivityManager;
+import android.content.*;
+import android.content.res.AssetFileDescriptor;
+import android.net.Uri;
+import java.io.*;
+import java.nio.*;
+import java.nio.channels.FileChannel;
+
+/** Riconoscimento di persona e visi, tutto sul dispositivo. Il risultato resta salvato, così la seconda volta è immediato. */
+final class IA {
+    private IA(){}
+    private static ByteBuffer apri(Context c,String n) throws IOException { try(AssetFileDescriptor f=c.getAssets().openFd(n);FileInputStream i=new FileInputStream(f.getFileDescriptor())){ return i.getChannel().map(FileChannel.MapMode.READ_ONLY,f.getStartOffset(),f.getDeclaredLength()); } }
+    /** Da chiamare fuori dal filo dell'interfaccia. Restituisce null se tutto bene, altrimenti il motivo. */
+    static synchronized String assicura(Context c,Uri u,long h){ if(Motore.visi(h)!=null) return null; File f=Archivio.fileIA(c,u); if(f.exists()) try(FileInputStream i=new FileInputStream(f)){ byte[] b=new byte[(int)f.length()]; int n=0,k; while(n<b.length&&(k=i.read(b,n,b.length-n))>0) n+=k; if(n==b.length&&Motore.mettiPersona(h,b)) return null; }catch(IOException ignored){}
+        try{ System.loadLibrary("onnxruntime"); ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo(); c.getSystemService(ActivityManager.class).getMemoryInfo(m); int lato=m.availMem>2_300_000_000L&&android.os.Process.is64Bit()?1024:768; String e=Motore.analizza(h,apri(c,"persona.onnx"),apri(c,"face_detection_short_range.onnx"),apri(c,"face_landmark.onnx"),apri(c,"iris_landmark.onnx"),lato); if(e!=null) return "Non riesco a riconoscere la persona. "+e; byte[] d=Motore.persona(h); if(d!=null) try(FileOutputStream o=new FileOutputStream(f)){ o.write(d); }catch(IOException ignored){} return null; }catch(Throwable e){ android.util.Log.w("PeppeRaw","riconoscimento",e); return "Il riconoscimento non è partito su questo dispositivo."; } }
+    /** Quanti visi ha trovato; -1 se non ha ancora guardato. */
+    static int visi(long h){ float[] v=h==0?null:Motore.visi(h); return v==null?-1:(v.length-1)/940; }
+}

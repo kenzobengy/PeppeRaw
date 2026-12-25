@@ -1,0 +1,4 @@
+persona.onnx: IS-Net general use (DIS, Xuebin Qin e altri), licenza Apache 2.0, dal progetto rembg.
+face_detection_short_range, face_landmark, iris_landmark: MediaPipe, Google, licenza Apache 2.0, convertiti in ONNX.
+ONNX Runtime: Microsoft, licenza MIT.
+LibRaw: LibRaw LLC, licenza LGPL 2.1.

@@ -5,19 +5,44 @@
 #include <vector>
 #include <memory>
 #include <mutex>
+#include <thread>
+#include <stdexcept>
 namespace peppe {
 // Indici dei parametri (gli stessi di Par.java)
 enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOSCHIA,VIGN,NIT,NIT_RAG,NIT_SOG,
        RUM_L,RUM_DET,RUM_C,GRANA,GRANA_DIM,PROT_PELLE,PELLE,PELLE_TRAMA,BN,BN_R, HSL=33, RUOTE=57,
        INC_H=68,INC_UH,INC_US,INC_UL,INC_DH,INC_DS,INC_DL,INC_ON, LIV_LO=76,LIV_G,LIV_HI,LIV_OLO,LIV_OHI,
-       DIST=81,CA_R,CA_B,CAD_LUCE, ROT90=85,FLIP,ANGOLO,CROP, SPAZIO=92,ALONI=93,INC_S=94, CURVE=100, NCUR=33, NPAR=265 };
-enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_DELTA=20,L_N=40 };
+       DIST=81,CA_R,CA_B,CAD_LUCE, ROT90=85,FLIP,ANGOLO,CROP, SPAZIO=92,ALONI=93,INC_S=94, CURVE=100, NCUR=33,
+       // fino a 4 visi, ognuno con i suoi valori
+       VIS=265,VN=36,NVISI=4, R_BORSE=0,R_OMBRA,R_MACCHIE,R_UNIF,R_TRAMA,R_CONT,R_IR_S,R_IR_D,R_SC_S,R_SC_D,R_DENTI,R_FORZA,
+       O_GR_S=12,O_AL_S,O_LA_S,O_IN_S,O_GR_D,O_AL_D,O_LA_D,O_IN_D,O_DIST,N_AL,N_LA,B_SORR,B_LA,B_AL,B_SUP,B_INF,V_FRONTE,V_MENTO,V_MAND,V_LA,V_AL,
+       FLU_FORZA=409, SF=410, S_TIPO=0,S_DIST,S_GRAND,S_X,S_Y,S_SFOC,S_TINTA,S_TSAT,S_LUM,S_CON,S_CAL,S_SAT,S_GRANA,S_AVV,S_FUS,S_OMBRA,S_CHIAZZE,S_BORDO,S_MORB,S_SPEC,S_ALONE,S_RIVEL,
+       // luci sullo sfondo: stanno davanti, illuminano solo dietro e la persona fa ombra (misure in metri dal viso)
+       LUCI=434,LUN=12,NLUCI=4, U_ON=0,U_X,U_Y,U_SX,U_SY,U_SZ,U_TINTA,U_SAT,U_FORZA,U_AMP,U_BORDO,U_OMBRA,
+       // luci sul soggetto: si sommano a tutto e arrivano anche dietro
+       LSOG=482,GUN=10,NSOG=3, G_ON=0,G_SX,G_SY,G_SZ,G_TINTA,G_SAT,G_FORZA,G_MORB,G_OMBRA,
+       // luci da dietro (finestra): contorni, capelli accesi, davanti in ombra, velo
+       LDIE=512,DUN=12,NDIE=2, D_ON=0,D_X,D_Y,D_TINTA,D_SAT,D_FORZA,D_LARG,D_SIL,D_VELO,D_FIN,D_GRAND, NPAR=536 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
+enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_P=20,L_N=20+NPAR };
+// tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica (7 cerotto e 8 timbro lavorano sulla sorgente)
+enum { M_SOGG=0,M_SFONDO,M_VISO,M_PELLE,M_CORPO,M_CAPELLI,M_VESTITI,M_IRIDI,M_SCLERE,M_LABBRA,M_SOPRAC,M_CIELO };
 struct Maschera { int w=0,h=0; std::vector<uint8_t> d; };
 struct Livello { int w=0,h=0; std::vector<uint16_t> d; };      // rgb intercalato, codifica radice
+struct Blob { const void*p=nullptr; size_t n=0; };
+struct Volto { float x[470],y[470],z[470],ri[2],lato=0,sicuro=0; };        // punti 0..1 sulla foto originale
+struct Persona { int w=0,h=0; std::vector<uint8_t> d; double area=0; std::vector<Volto> visi; };
+struct Campo { int w=0,h=0; std::vector<float> d; };                // spostamenti di Fluidifica, in unita' del lato lungo
+struct Scontorno { int w=0,h=0; std::vector<uint8_t> a; int bw=0,bh=0; std::vector<float> B,F; };
+struct Tela { int w=0,h=0; std::vector<float> d; };
 struct Foto {
   int w=0,h=0,resa=1; bool raw=false; float cam2p3[9]; float xyz2cam[9]; float kelvin0=5500,tinta0=0; float sigmaL=0,sigmaC=0;
   std::string info; std::vector<Livello> mip; std::vector<Maschera> masch; std::mutex mx;
   struct Toppa{int x,y,w,h;std::vector<uint16_t> d;}; std::vector<Toppa> toppe;
+  float focale=0,diaframma=0,sensore=36;                              // mm; sensore = lato lungo
+  std::shared_ptr<Persona> pers; std::shared_ptr<Scontorno> scont; std::shared_ptr<Campo> pennello,forma; std::vector<float> chiaveForma;
+  std::vector<uint8_t> blocca; int blw=0,blh=0; std::shared_ptr<Livello> sfondo; Maschera prot,ritSc;   // ritSc: 0 togli, 128 niente, 255 tieni
+  struct RitMap{std::vector<float> k;int w=0,h=0;float x0=0,y0=0,dx=0,dy=0;std::vector<float> d;}; std::vector<std::shared_ptr<RitMap>> ritm;
+  std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; std::vector<float> chiaveLuce,chiaveVol;
 };
 std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err);
 std::shared_ptr<Foto> apriPixel(const uint8_t*rgba,int w,int h,int stride,int spazio);          // JPEG e simili
@@ -31,7 +56,20 @@ void contagocce(Foto&f,const float*P,float u,float v,float&k,float&t);          
 void coloreIn(Foto&f,const float*P,float u,float v,float*lch);
 void autom(Foto&f,const float*P,float*out);
 void versoSorgente(const Foto&f,const float*P,float u,float v,float&su,float&sv);
+void versoPiano(const Foto&f,const float*P,float u,float v,float&su,float&sv);   // senza Fluidifica
 bool cerotto(Foto&f,float su,float sv,float raggio); void togliCerotti(Foto&f,int quanti);
 int nCerotti(const Foto&f);
 std::vector<uint8_t> icc(int spazio);
+void neutri(float*P);                                               // tutti i parametri a riposo
+bool analizza(Foto&f,const Blob&persona,const Blob&trova,const Blob&viso,const Blob&iride,int lato,std::string&err);
+void impostaPersona(Foto&f,std::shared_ptr<Persona> p);
+bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
+// correzione: modo 0 cerotto, 1 timbro. xy sulla foto originale; dx,dy (lato lungo=1) si calcolano se auto
+bool correggi(Foto&f,int modo,const float*xy,int n,float raggio,float morbido,float opac,bool trova,float&dx,float&dy);
+// Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca
+void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si);
+void scontorna(Foto&f); void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);
+void mettiSfondo(Foto&f,const uint8_t*rgba,int w,int h,int stride,int spazio);
+void armonizza(Foto&f,const float*P,float*o); void biancoAuto(Foto&f,float&K,float&t);
+void salvaPersona(const Foto&f,std::vector<uint8_t>&o); bool leggiPersona(Foto&f,const uint8_t*p,size_t n);
 }

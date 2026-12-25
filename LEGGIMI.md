@@ -5,3 +5,5 @@ Sviluppo di foto RAW per Android. © 2026 Giuseppe Madonia
 - `app/src/main/cpp/libraw`: LibRaw 0.22.3 (LGPL 2.1 / CDDL), lettura dei RAW
 - `app/src/main/java`: l'app
 - ramo `lavoro`: prove automatiche; ramo `main`: compila e pubblica tra le Releases
+- ramo `modelli`: `persona.onnx`, il modello che riconosce la persona. La compilazione lo copia in `app/src/main/assets` (per compilare a mano: `git show origin/modelli:persona.onnx > app/src/main/assets/persona.onnx`)
+- `app/src/main/cpp/ia.cpp`: riconoscimento; `persona.inc`: ritocco e Fluidifica; `sfondo.inc`: scontorno, maschere, sfondi e luci

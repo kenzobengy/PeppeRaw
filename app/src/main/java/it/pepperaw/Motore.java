@@ -22,4 +22,21 @@ public final class Motore {
     public static native boolean cerotto(long h,float u,float v,float raggio);
     public static native void togliCerotti(long h,int quanti);
     public static native byte[] miniatura(int fd,int[] giro);
+    // ----- persona, livelli e sfondo -----
+    /** null se riuscita, altrimenti il motivo. */
+    public static native String analizza(long h,java.nio.ByteBuffer persona,java.nio.ByteBuffer trova,java.nio.ByteBuffer viso,java.nio.ByteBuffer iride,int lato);
+    public static native byte[] persona(long h);
+    public static native boolean mettiPersona(long h,byte[] d);
+    public static native float[] visi(long h);
+    /** Maschera automatica: misure[0..1] larghezza e altezza, misure[2] = 1 se trovata. */
+    public static native byte[] maschAuto(long h,int tipo,int viso,int[] misure);
+    /** modo 0 cerotto, 1 timbro. Restituisce lo spostamento usato, null se non riuscita. */
+    public static native float[] correggi(long h,int modo,float[] xy,float raggio,float morbido,float opacita,boolean trova,float dx,float dy);
+    /** 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 9 zone; -1 azzera. */
+    public static native void fluido(long h,int modo,float[] xy,float raggio,float forza);
+    public static native void bloccaSfondo(long h,boolean si);
+    public static native boolean scontorna(long h);
+    public static native void ritoccaScontorno(long h,int w,int hh,byte[] d);
+    public static native void sfondo(long h,Bitmap b,int spazio);
+    public static native float[] armonizza(long h,float[] p);
 }

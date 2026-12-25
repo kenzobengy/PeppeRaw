@@ -1,0 +1,44 @@
+package it.pepperaw;
+
+import android.content.Context;
+import android.graphics.*;
+import android.os.*;
+import android.view.*;
+import android.view.accessibility.AccessibilityNodeInfo;
+import java.util.Locale;
+
+/** Cursore a tacche luminose. Si muove trascinando in orizzontale da qualsiasi punto, senza saltare dove tocchi; − e + spostano di un passo. */
+public class Cursore extends View {
+    public interface A { void a(float v,boolean fine); }
+    public static final int AMBRA=0xFFFFB02E,ROSSO=0xFFFF5147; private static final int TACCHE=45;
+    private final String nome; private final float min,max,def,s1,s2; private final int dec; private final A f; private float val; private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); private final RectF q=new RectF(); private float x0,y0,ux; private double pos; private int zona; private boolean trascina; private long ultimo; private final int slop; private final Handler h=new Handler(Looper.getMainLooper()); public Runnable inizio,fine; private final Runnable ripeti=new Runnable(){ @Override public void run(){ passo(zona==1?-1:1,false); h.postDelayed(this,70); ripetuto=true; } }; private boolean ripetuto;
+    /** s1 e s2: da che valore (assoluto) le tacche diventano ambra e poi rosse; 0 = mai. */
+    public Cursore(Context c,String nome,float min,float max,float val,float def,int dec,float s1,float s2,A f){ super(c); this.nome=nome; this.min=min; this.max=max; this.val=val; this.def=def; this.dec=dec; this.s1=s1; this.s2=s2; this.f=f; slop=ViewConfiguration.get(c).getScaledTouchSlop(); setContentDescription(nome); setFocusable(true); }
+    private int dp(float v){ return Ui.dp(getContext(),v); }
+    public float valore(){ return val; } public String nome(){ return nome; }
+    private boolean bi(){ return min<0&&max>0&&def==0; }
+    private double aPos(float v){ if(!bi()) return (v-min)/(max-min); double k=v>0?v/max:-v/min; return .5+Math.signum(v)*Math.pow(Math.abs(k),1/1.4)/2; }
+    private float daPos(double t){ t=Math.max(0,Math.min(1,t)); float v; if(!bi()) v=(float)(min+(max-min)*t); else { double k=(t-.5)*2; if(Math.abs(k)<.018) return 0; double w=Math.pow(Math.abs(k),1.4); v=(float)(k>0?w*max:w*min); } return tondo(v); }
+    private float tondo(float v){ float k=dec==0?1:dec==1?10:100; return Math.round(v*k)/k; }
+    public String testo(){ return testo(val); } private String testo(float v){ return (bi()&&v>0?"+":"")+(dec==0?String.valueOf(Math.round(v)):String.format(Locale.ITALY,"%."+dec+"f",v)); }
+    /** Imposta il valore come se lo avesse fatto l'utente. */
+    public void metti(float v,boolean fine){ val=Math.max(min,Math.min(max,tondo(v))); invalidate(); f.a(val,fine); }
+    private void passo(int d,boolean fine){ float s=dec==0?1:dec==1?.1f:.05f; if(dec==0&&max-min>1500) s=50; metti(val+d*s,fine); }
+    @Override protected void onMeasure(int w,int hh){ setMeasuredDimension(MeasureSpec.getSize(w),dp(62)); }
+    private float L(){ return dp(46); } private float R(){ return getWidth()-dp(46); }
+    private int colore(float v){ float a=Math.abs(v-(bi()?0:Math.max(min,Math.min(max,def)))); if(s2>0&&a>=s2) return ROSSO; if(s1>0&&a>=s1) return AMBRA; return Ui.ACC; }
+    @Override protected void onDraw(Canvas c){ p.setStyle(Paint.Style.FILL); p.setTextSize(dp(14)); p.setTextAlign(Paint.Align.LEFT); p.setColor(Ui.TESTO); c.drawText(nome,dp(4),dp(18),p); p.setTextAlign(Paint.Align.RIGHT); p.setColor(val==def?Ui.TENUE:colore(val)); c.drawText(testo(val),getWidth()-dp(4),dp(18),p);
+        float l=L(),r=R(),y=dp(42),w=(r-l)/TACCHE; double pv=aPos(val),pz=bi()?.5:aPos(Math.max(min,Math.min(max,def))); for(int i=0;i<TACCHE;i++){ double t=(i+.5)/TACCHE; boolean on=t>=Math.min(pv,pz)&&t<=Math.max(pv,pz); boolean z=Math.abs(t-pz)<.5/TACCHE+1e-6; float a=dp(z?9:6.5f); int col=on||z&&val==def?colore(daPos(t)):z?0xFF7A838C:0xFF363D45; if(on){ p.setColor(col&0xFFFFFF|0x38000000); q.set(l+i*w-dp(1),y-a-dp(2),l+(i+1)*w+dp(1),y+a+dp(2)); c.drawRoundRect(q,dp(3),dp(3),p); } p.setColor(col); q.set(l+i*w+w*.22f,y-a,l+(i+1)*w-w*.22f,y+a); c.drawRoundRect(q,dp(1.5f),dp(1.5f),p); }
+        float x=(float)(l+pv*(r-l)); p.setColor(0x66000000); c.drawCircle(x,y+dp(1),dp(12),p); p.setColor(0xFFF2F4F6); c.drawCircle(x,y,dp(11),p); p.setColor(colore(val)); c.drawCircle(x,y,dp(6),p);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2)); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(zona==1?Ui.ACC:Ui.TENUE); c.drawLine(dp(14),y,dp(26),y,p); p.setColor(zona==2?Ui.ACC:Ui.TENUE); float k=getWidth()-dp(20); c.drawLine(k-dp(6),y,k+dp(6),y,p); c.drawLine(k,y-dp(6),k,y+dp(6),p); }
+    @Override public boolean onTouchEvent(MotionEvent e){ float x=e.getX(),y=e.getY(); switch(e.getActionMasked()){
+        case MotionEvent.ACTION_DOWN: x0=ux=x; y0=y; pos=aPos(val); trascina=false; ripetuto=false; zona=y>dp(24)?(x<dp(42)?1:x>getWidth()-dp(42)?2:0):0; if(zona>0) h.postDelayed(ripeti,420); invalidate(); return true;
+        case MotionEvent.ACTION_MOVE: if(!trascina){ if(Math.abs(x-x0)>slop&&Math.abs(x-x0)>Math.abs(y-y0)*1.2f){ trascina=true; h.removeCallbacks(ripeti); zona=0; ux=x; getParent().requestDisallowInterceptTouchEvent(true); if(inizio!=null) inizio.run(); } else return true; }
+            pos=Math.max(0,Math.min(1,pos+(x-ux)/(R()-L()))); ux=x; float v=daPos(pos); if(v!=val){ val=v; invalidate(); f.a(v,false); } return true;
+        case MotionEvent.ACTION_CANCEL: case MotionEvent.ACTION_UP: h.removeCallbacks(ripeti); boolean su=e.getActionMasked()==MotionEvent.ACTION_UP; if(trascina){ trascina=false; f.a(val,true); if(fine!=null) fine.run(); } else if(zona>0){ int z=zona; zona=0; if(ripetuto) f.a(val,true); else if(su) passo(z==1?-1:1,true); } else if(su){ if(y<dp(26)&&x>getWidth()-dp(90)) scrivi(); else if(e.getEventTime()-ultimo<320){ ultimo=0; metti(def,true); } else ultimo=e.getEventTime(); performClick(); } zona=0; invalidate(); return true; default: return true; } }
+    @Override public boolean performClick(){ return super.performClick(); }
+    private void scrivi(){ if(!(getContext() instanceof android.app.Activity)) return; Ui.chiedi((android.app.Activity)getContext(),nome+" ("+testo(min)+" … "+testo(max)+")",testo(val).replace("+",""),false,s->{ try{ metti(Float.parseFloat(s.trim().replace(',','.')),true); }catch(NumberFormatException e){ Ui.toast(getContext(),"Scrivi un numero"); } }); }
+    @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo i){ super.onInitializeAccessibilityNodeInfo(i); i.setClassName("android.widget.SeekBar"); i.setText(testo(val)); i.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD); i.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD); }
+    @Override public boolean performAccessibilityAction(int a,Bundle b){ if(a==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD||a==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD){ passo(a==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD?1:-1,true); return true; } return super.performAccessibilityAction(a,b); }
+    @Override protected void onDetachedFromWindow(){ h.removeCallbacks(ripeti); super.onDetachedFromWindow(); }
+}
