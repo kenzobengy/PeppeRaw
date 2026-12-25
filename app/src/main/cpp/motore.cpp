@@ -246,7 +246,7 @@ static void colore(const float*P,const Col&c,Pl&o,const VF*base,const VF*fine){s
     if(pu>0&&base&&pp>0){float d=(*fine)[i]-(*base)[i];L-=pu*pp*d*.95f*(1-sst(.06f,.16f,std::fabs(d)));}
     if(c.bn){float k=c.bw[ih]*(1-fh)+c.bw[ih+1]*fh;L*=1+k*.01f*std::min(1.f,C/.12f)*.6f;C=0;}
     if(c.hsl){float pc=std::min(1.f,C/.03f);const float*u=c.h[ih],*v=c.h[ih+1];float dh=u[0]+(v[0]-u[0])*fh,ds=u[1]+(v[1]-u[1])*fh,dl=u[2]+(v[2]-u[2])*fh;h+=dh*.35f*pc;C*=std::max(0.f,1+ds*.01f);L*=1+dl*.0035f*pc;}
-    if(c.inc){float d=h0-P[INC_H];if(d>180)d-=360;if(d<-180)d+=360;float w=(1-sst(16,42,std::fabs(d)))*sst(.008f,.03f,C)*(1-sst(.18f,.26f,C));h-=d*P[INC_UH]*.01f*w;C+=(P[INC_S]-C)*P[INC_US]*.01f*w;L+=(.72f-L)*P[INC_UL]*.0045f*w;h+=P[INC_DH]*.25f*w;C*=1+P[INC_DS]*.01f*w;L*=1+P[INC_DL]*.0035f*w;}
+    if(c.inc){float d=h0-P[INC_H];if(d>180)d-=360;if(d<-180)d+=360;float w=(1-sst(16,42,std::fabs(d)))*sst(.40f,.56f,L)*sst(.008f,.03f,C)*(1-sst(.18f,.26f,C));h-=d*P[INC_UH]*.01f*w;C+=(P[INC_S]-C)*P[INC_US]*.01f*w;L+=(.72f-L)*P[INC_UL]*.0045f*w;h+=P[INC_DH]*.25f*w;C*=1+P[INC_DS]*.01f*w;L*=1+P[INC_DL]*.0035f*w;}
     if(sat<0)C*=1+sat;else if(sat>0){float k=sat*1.15f*std::max(.06f,1-C/.235f);if(prot)k*=1-.75f*pp;C*=1+k;}
     C*=enf;if(P[ALONI]>0){float d=std::fabs(h-308);if(d<45&&C>.03f)C*=1-P[ALONI]*.01f*(1-sst(25,45,d));}
     float hr=h*.017453293f;a=C*std::cos(hr);q=C*std::sin(hr);
