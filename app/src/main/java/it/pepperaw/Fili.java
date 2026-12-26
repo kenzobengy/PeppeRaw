@@ -6,5 +6,5 @@ import java.util.concurrent.*;
 final class Fili {
     private Fili(){}
     private static ThreadFactory nome(String n){ return r->{ Thread t=new Thread(r,n); t.setDaemon(true); return t; }; }
-    static final ExecutorService SVILUPPO=Executors.newSingleThreadExecutor(nome("sviluppo")),VIVO=Executors.newSingleThreadExecutor(nome("in diretta")),ESPORTA=Executors.newSingleThreadExecutor(nome("esporta")),MINIATURE=Executors.newFixedThreadPool(3,nome("miniature"));
+    static final ExecutorService SVILUPPO=Executors.newSingleThreadExecutor(nome("sviluppo")),VIVO=Executors.newSingleThreadExecutor(nome("in diretta")),ESPORTA=Executors.newSingleThreadExecutor(nome("esporta")),INTERO=Executors.newSingleThreadExecutor(r->nome("raw intero").newThread(()->{ android.os.Process.setThreadPriority(4); r.run(); })),MINIATURE=Executors.newFixedThreadPool(3,nome("miniature"));
 }

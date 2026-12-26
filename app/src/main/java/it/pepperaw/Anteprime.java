@@ -1,0 +1,65 @@
+package it.pepperaw;
+
+import android.app.*;
+import android.content.*;
+import android.net.Uri;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.util.*;
+
+/** Anteprime di lavoro: la foto già sviluppata dal RAW, ridotta alla grandezza scelta e tenuta sul telefono. Si riapre subito; il RAW intero serve solo da vicino e per esportare. */
+final class Anteprime {
+    private Anteprime(){}
+    static final int[] LATI={0,1600,2048,2560,3840,-1}; static final String[] NOMI={"Automatica","1600","2048","2560","3840","Nessuna"}; static final int[] GIGA={1,2,5,10};
+    private static SharedPreferences pr(Context c){ return c.getSharedPreferences("anteprime",0); }
+    static int scelta(Context c){ return pr(c).getInt("lato",0); } static void scegli(Context c,int l){ pr(c).edit().putInt("lato",l).apply(); }
+    static int giga(Context c){ return pr(c).getInt("giga",2); }
+    /** Lato lungo in punti; 0 = niente anteprime. */
+    static int lato(Context c){ int l=scelta(c); if(l<0) return 0; if(l>0) return l; android.graphics.Point p=new android.graphics.Point(); ((WindowManager)c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealSize(p); int m=Math.max(p.x,p.y); for(int k:new int[]{1600,2048,2560,3200}) if(m<=k) return k; return 3840; }
+    /** Megabyte di una foto 3:2, misurati sui NEF della D750. */
+    static float mega(int lato){ return lato*(float)lato*1.08e-6f; }
+    private static File dir(Context c){ File f=new File(c.getNoBackupFilesDir(),"lavoro"); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella lavoro"); return f; }
+    static File file(Context c,Uri u,int resa){ return new File(dir(c),Archivio.chiave(u)+"_"+resa+".prw"); }
+    private static File[] tutte(Context c){ File[] f=dir(c).listFiles(); return f==null?new File[0]:f; }
+    static long spazio(Context c){ long s=0; for(File f:tutte(c)) s+=f.length(); return s; }
+    static int quante(Context c){ return tutte(c).length; }
+    static void svuota(Context c){ for(File f:tutte(c)) if(!f.delete()) f.deleteOnExit(); }
+    /** Tiene lo spazio sotto il limite, buttando quelle non aperte da più tempo. */
+    static synchronized void limita(Context c,File salva){ File[] f=tutte(c); long s=0,max=giga(c)*1_000_000_000L; for(File x:f) s+=x.length(); if(s<=max) return; HashMap<File,Long> q=new HashMap<>(); for(File x:f) q.put(x,x.lastModified()); Arrays.sort(f,Comparator.comparing(q::get)); for(File x:f){ if(s<=max) break; if(x.equals(salva)) continue; long n=x.length(); if(x.delete()) s-=n; } }
+
+    /** Apre la foto per lavorarci: dall'anteprima se c'è ed è ancora buona, altrimenti dal RAW, salvandola per la prossima volta. */
+    static long apri(Context c,Uri u,String nome,int resa) throws IOException {
+        int l=lato(c); if(l<=0||!Archivio.raw(nome)||"peppe".equals(u.getScheme())) return Archivio.apri(c,u,nome,resa); return apri(c,u,resa,l); }
+    private static long apri(Context c,Uri u,int resa,int l) throws IOException { File a=file(c,u,resa);
+        try(ParcelFileDescriptor o=c.getContentResolver().openFileDescriptor(u,"r")){ if(o==null) throw new IOException("File non raggiungibile");
+            if(a.exists()) try(ParcelFileDescriptor p=ParcelFileDescriptor.open(a,ParcelFileDescriptor.MODE_READ_ONLY)){ long h=Motore.apriAnteprima(p.getFd(),o.getFd(),l); if(h!=0){ if(!a.setLastModified(System.currentTimeMillis())) android.util.Log.w("PeppeRaw","data"); return h; } }
+            long h=Motore.apri(o.getFd(),resa,false); salva(c,a,h,o.getFd(),l); return h; }
+    }
+    private static void salva(Context c,File a,long h,int fd,int l){ File t=null; boolean ok=false; try{ t=File.createTempFile("nuova",".tmp",dir(c)); try(ParcelFileDescriptor p=ParcelFileDescriptor.open(t,ParcelFileDescriptor.MODE_WRITE_ONLY|ParcelFileDescriptor.MODE_TRUNCATE)){ ok=Motore.salvaAnteprima(h,l,fd,p.getFd()); } ok=ok&&t.renameTo(a); }catch(IOException e){ android.util.Log.w("PeppeRaw","anteprima",e); } finally { if(!ok&&t!=null&&!t.delete()) t.deleteOnExit(); } if(ok) limita(c,a); }
+    static void sposta(Context c,Uri da,Uri a){ for(int i=0;i<3;i++){ File f=file(c,da,i); if(f.exists()&&!f.renameTo(file(c,a,i))) android.util.Log.w("PeppeRaw","non spostato "+f); } }
+    /** L'anteprima da portare su un altro dispositivo; se manca si prepara. */
+    static File perPassaggio(Context c,Cataloghi.Foto f) throws IOException { int l=lato(c),r=Archivio.regola(c,f.uri).resa; if(l<=0) l=2560; File a=file(c,f.uri,r); long h=apri(c,f.uri,r,l); try{ if(!a.exists()){ float[] d=Motore.dati(h); int m=(int)Math.max(d[0],d[1])-1; try(ParcelFileDescriptor o=c.getContentResolver().openFileDescriptor(f.uri,"r")){ if(o!=null) salva(c,a,h,o.getFd(),Math.min(l,m)); } } if(!a.exists()) throw new IOException("anteprima non riuscita: controlla lo spazio libero"); return a; } finally { Motore.chiudi(h); } }
+    /** C'è già ed è buona? Altrimenti la prepara. */
+    private static void prepara(Context c,Archivio.Voce v) throws IOException { long h=apri(c,v.uri,v.nome,Archivio.regola(c,v.uri).resa); Motore.chiudi(h); }
+
+    // ----- preparazione in serie, come all'importazione -----
+    static List<Archivio.Voce> raw(List<Archivio.Voce> l){ ArrayList<Archivio.Voce> o=new ArrayList<>(); for(Archivio.Voce v:l) if(Archivio.raw(v.nome)) o.add(v); return o; }
+    static void prepara(Activity a,List<Archivio.Voce> tutte){ if(lato(a)<=0){ Ui.avviso(a,"Anteprime spente","Scegli prima una grandezza in «Anteprime di lavoro»."); return; } List<Archivio.Voce> vv=raw(tutte); if(vv.isEmpty()){ Ui.toast(a,"Servono solo per i RAW"); return; }
+        LinearLayout l=Ui.col(a); int m=Ui.dp(a,22); l.setPadding(m,m,m,m); TextView t=Ui.testo(a,"Preparo…",15,Ui.TESTO); ProgressBar b=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal); b.setMax(vv.size()); l.addView(t); l.addView(b,Ui.m(a,Ui.lp(Ui.MP,Ui.WC,0),0,12,0,0)); boolean[] stop={false}; AlertDialog d=new AlertDialog.Builder(a).setTitle("Anteprime di lavoro").setView(l).setCancelable(false).setNegativeButton("Ferma",(x,i)->stop[0]=true).show(); a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Fili.ESPORTA.execute(()->{ int ok=0; String er=null; for(int i=0;i<vv.size()&&!stop[0]&&!a.isDestroyed();i++){ Archivio.Voce v=vv.get(i); final int n=i; a.runOnUiThread(()->{ t.setText(v.nome+(vv.size()>1?"  ("+(n+1)+" di "+vv.size()+")":"")); b.setProgress(n); }); try{ prepara(a,v); ok++; }catch(Throwable e){ er=v.nome+": "+(e instanceof OutOfMemoryError?"memoria insufficiente":e.getMessage()); } }
+            final int f=ok; final String err=er; a.runOnUiThread(()->{ a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); if(a.isDestroyed()) return; d.dismiss(); if(err!=null) Ui.avviso(a,f+" anteprime pronte","Da guardare: "+err); else Ui.toast(a,f==1?"1 anteprima pronta":f+" anteprime pronte"); }); }); }
+
+    // ----- scelte -----
+    private static String mb(float x){ return x<10?String.format(Locale.ITALY,"%.1f MB",x):Math.round(x)+" MB"; }
+    private static String gb(long b){ return b<1_000_000_000L?mb(b/1e6f):String.format(Locale.ITALY,"%.1f GB",b/1e9); }
+    private static String detto(Context c){ int l=lato(c); if(l<=0) return "Ogni volta si sviluppa il RAW intero: apre più lentamente, ma non occupa spazio."; int n=(int)(giga(c)*1000/mega(l)); return l+" punti sul lato lungo, circa "+mb(mega(l))+" a foto: in "+giga(c)+" GB ne stanno circa "+(n>=100?Math.round(n/50f)*50:n)+"."; }
+    /** Dopo l'importazione: decide chi usa l'app. */
+    static void proponi(Activity a,List<Archivio.Voce> l){ int n=raw(l).size(); if(n<2||lato(a)<=0) return; new AlertDialog.Builder(a).setTitle("Preparo le anteprime?").setMessage("Sono "+n+" RAW nuovi. Se le preparo adesso, dopo si aprono subito. Altrimenti ognuna si prepara la prima volta che la apri.").setPositiveButton("Prepara",(d,i)->prepara(a,l)).setNegativeButton("Dopo",null).show(); }
+    /** vista: le foto mostrate nella griglia, da preparare tutte insieme se si vuole. */
+    static void scelte(Activity a,Runnable fine,List<Archivio.Voce> vista){ LinearLayout l=Ui.col(a); int m=Ui.dp(a,20); l.setPadding(m,Ui.dp(a,8),m,0); final int prima=scelta(a); TextView t=Ui.nota(a,detto(a)),s=Ui.nota(a,"");
+        l.addView(Ui.nota(a,"Regoli una copia ridotta del RAW, che si riapre subito. Il RAW intero si carica quando ingrandisci e quando esporti.")); l.addView(Ui.sezione(a,"Grandezza")); int k=0; for(int i=0;i<LATI.length;i++) if(LATI[i]==prima) k=i; l.addView(Ui.opzioni(a,NOMI,k,i->{ scegli(a,LATI[i]); t.setText(detto(a)); })); l.addView(t); l.addView(Ui.sezione(a,"Spazio massimo")); String[] g=new String[GIGA.length]; int q=1; for(int i=0;i<g.length;i++){ g[i]=GIGA[i]+" GB"; if(GIGA[i]==giga(a)) q=i; } l.addView(Ui.opzioni(a,g,q,i->{ pr(a).edit().putInt("giga",GIGA[i]).apply(); t.setText(detto(a)); }));
+        Runnable conta=()->{ int n=quante(a); s.setText(n==0?"Ora non ce ne sono.":(n==1?"Ora ce n'è 1, occupa ":"Ora ce ne sono "+n+", occupano ")+gb(spazio(a))+". Quando lo spazio finisce, se ne vanno quelle che non apri da più tempo."); }; conta.run(); l.addView(s); AlertDialog[] dd=new AlertDialog[1]; int nv=vista==null?0:raw(vista).size(); if(nv>0){ ArrayList<Archivio.Voce> fv=new ArrayList<>(vista); l.addView(Ui.bottone(a,nv==1?"Prepara la foto in vista":"Prepara le "+nv+" foto in vista",false,()->{ dd[0].dismiss(); prepara(a,fv); }),Ui.m(a,Ui.lp(Ui.MP,Ui.WC,0),0,6,0,0)); } l.addView(Ui.bottone(a,"Svuota le anteprime",false,()->{ svuota(a); conta.run(); Ui.toast(a,"Svuotate. Foto e regolazioni non sono state toccate"); }),Ui.m(a,Ui.lp(Ui.MP,Ui.WC,0),0,6,0,6)); ScrollView z=new ScrollView(a); z.addView(l);
+        AlertDialog d=new AlertDialog.Builder(a).setTitle("Anteprime di lavoro").setView(z).setPositiveButton("Fatto",null).create(); dd[0]=d; d.setOnDismissListener(x->{ Context c=a.getApplicationContext(); Fili.ESPORTA.execute(()->limita(c,null)); if(fine!=null&&prima!=scelta(a)) fine.run(); }); d.show(); }
+}

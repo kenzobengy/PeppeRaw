@@ -5,6 +5,10 @@
 #include <functional>
 #include <array>
 #include <unistd.h>
+#include <cerrno>
+#include <atomic>
+#include <memory>
+#include <zlib.h>
 #include "libraw/libraw.h"
 #include <omp.h>
 namespace peppe {
@@ -103,6 +107,7 @@ std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&er
   f->focale=T.focal_len;f->diaframma=T.aperture;f->sensore=R.imgdata.lens.makernotes.CameraFormat==LIBRAW_FORMAT_APSC?23.6f:R.imgdata.lens.makernotes.CameraFormat==LIBRAW_FORMAT_FT?17.3f:36;if(T.focal_len>0&&T.focal_len<12&&R.imgdata.lens.FocalLengthIn35mmFormat>0)f->sensore=36*T.focal_len/R.imgdata.lens.FocalLengthIn35mmFormat;
   snprintf(b,400,"%s|%s|%s|%.0f|%s|%.1f|%.0f|%lld|%s",mk,md,R.imgdata.lens.Lens,T.iso_speed,ss,T.aperture,T.focal_len,(long long)T.timestamp,T.artist);f->info=b;R.recycle();pr.reset();
   riduci(*f);rumoreStima(*f);return f;}
+#include "anteprima.inc"
 static float invHill(float y){y=cl(y,0,.9985f);return HC*std::pow(y/(1-y),1/HA);}
 static std::shared_ptr<Foto> daLineare(int w,int h,int spazio){auto f=std::make_shared<Foto>();f->w=w;f->h=h;f->mip.emplace_back();f->mip[0].w=w;f->mip[0].h=h;f->mip[0].d.resize((size_t)w*h*3);float ip3[9];inv3(P3_XYZ50,ip3);const float id[9]={1,0,0,0,1,0,0,0,1};(void)spazio;memcpy(f->cam2p3,id,36);
   float P65[9];memcpy(P65,P3_XYZ65,36);inv3(P65,f->xyz2cam);f->kelvin0=6500;f->tinta0=0;float c[3]={1,1,1};cercaKT(*f,c,f->kelvin0,f->tinta0);return f;}
@@ -147,8 +152,8 @@ void versoSorgente(const Foto&f,const float*P,float u,float v,float&su,float&sv)
 /** Da dove viene ogni punto di una griglia della foto finita (pixel della sorgente): serve a deformare subito l'immagine a schermo. */
 void mappa(const Foto&f,const float*P,double x0,double y0,double x1,double y1,int nx,int ny,float*o){Geo g=geo(f,P);for(int j=0;j<ny;j++)for(int i=0;i<nx;i++,o+=2){double u,v;src(g,x0+(x1-x0)*i/(nx-1),y0+(y1-y0)*j/(ny-1),u,v);o[0]=(float)u;o[1]=(float)v;}}
 struct Pl{int w,h;VF r,g,b;void prendi(int W,int H){w=W;h=H;size_t n=(size_t)W*H;r.resize(n);g.resize(n);b.resize(n);}};
-static void campiona(const Foto&f,const Geo&g,double s,int X,int Y,int W,int H,Pl&o){o.prendi(W,H);int L=0;double q=1/s;while(L+1<(int)f.mip.size()&&q>=1.999){q/=2;L++;}
-  const Livello&m=f.mip[L];double sx=(double)m.w/f.w,sy=(double)m.h/f.h;bool dir=L==0&&s==1&&g.ca==1&&g.k==0&&g.cr==1&&g.cb==1&&!g.w1&&!g.w2;bool cub=s>.70&&!dir;bool ca=g.cr!=1||g.cb!=1;
+static void campiona(const Foto&f,const Geo&g,double s,int X,int Y,int W,int H,Pl&o){o.prendi(W,H);int L=0;double q=f.mip[0].w/(s*f.w);const double q0=q;while(L+1<(int)f.mip.size()&&q>=1.999){q/=2;L++;}
+  const Livello&m=f.mip[L];double sx=(double)m.w/f.w,sy=(double)m.h/f.h;bool dir=L==0&&s==1&&m.w==f.w&&g.ca==1&&g.k==0&&g.cr==1&&g.cb==1&&!g.w1&&!g.w2;bool cub=q0<1/.70&&!dir;bool ca=g.cr!=1||g.cb!=1;
   auto leggi=[&](double u,double v,int c)->float{u=u*sx-.5;v=v*sy-.5;int iu=(int)std::floor(u),iv=(int)std::floor(v);float a=u-iu,b=v-iv;
     if(!cub){float t=0;for(int j=0;j<2;j++)for(int i=0;i<2;i++){int xx=std::min(m.w-1,std::max(0,iu+i)),yy=std::min(m.h-1,std::max(0,iv+j));t+=(i?a:1-a)*(j?b:1-b)*dec(m.d[((size_t)yy*m.w+xx)*3+c]);}return t;}
     float wx[4],wy[4];auto cw=[](float t,float*w){w[0]=((-.5f*t+1)*t-.5f)*t;w[1]=(1.5f*t-2.5f)*t*t+1;w[2]=((-1.5f*t+2)*t+.5f)*t;w[3]=(.5f*t-.5f)*t*t;};cw(a,wx);cw(b,wy);float t=0;

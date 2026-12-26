@@ -17,6 +17,12 @@ static void lancia(JNIEnv*e,const char*m){e->ThrowNew(e->FindClass("java/io/IOEx
 struct Fl{JNIEnv*e;jfloatArray a;jfloat*p;int n;Fl(JNIEnv*e,jfloatArray a):e(e),a(a),p(a?e->GetFloatArrayElements(a,nullptr):nullptr),n(a?e->GetArrayLength(a):0){}~Fl(){if(a)e->ReleaseFloatArrayElements(a,p,JNI_ABORT);}};
 F(jlong,apri)(JNIEnv*e,jclass,jint fd,jint resa,jboolean tiff){try{File_ f(fd);std::string er;FotoP r=tiff?apriTiff(f.p,f.n,er):apriRaw(f.p,f.n,resa,er);if(!r){lancia(e,er.c_str());return 0;}return (jlong)new FotoP(r);}catch(std::bad_alloc&){lancia(e,"Memoria insufficiente per questa foto");}catch(std::exception&x){lancia(e,x.what());}catch(...){lancia(e,"Errore nella lettura della foto");}return 0;}
 F(jlong,daBitmap)(JNIEnv*e,jclass,jobject b,jint sp){AndroidBitmapInfo i;void*p;if(AndroidBitmap_getInfo(e,b,&i)||i.format!=ANDROID_BITMAP_FORMAT_RGBA_8888||AndroidBitmap_lockPixels(e,b,&p)){lancia(e,"Immagine non leggibile");return 0;}jlong r=0;try{r=(jlong)new FotoP(apriPixel((uint8_t*)p,i.width,i.height,i.stride,sp));}catch(...){lancia(e,"Memoria insufficiente");}AndroidBitmap_unlockPixels(e,b);return r;}
+// impronta dell'originale: se il file cambia, l'anteprima non vale piu'
+static int64_t orma(int fd){struct stat s;if(fd<0||fstat(fd,&s)||s.st_size<=0)return 0;return (int64_t)s.st_size*1000003+(int64_t)s.st_mtime;}
+F(jboolean,salvaAnteprima)(JNIEnv*,jclass,jlong h,jint lato,jint fo,jint fd){try{auto a=anteprima(**(FotoP*)h,lato);return a&&scriviAnteprima(*a,lato,orma(fo),fd);}catch(...){return false;}}
+F(jlong,apriAnteprima)(JNIEnv*,jclass,jint fd,jint fo,jint lato){try{File_ f(fd);auto r=leggiAnteprima(f.p,f.n,lato,orma(fo));return r?(jlong)new FotoP(r):0;}catch(...){return 0;}}
+F(jint,ridotta)(JNIEnv*,jclass,jlong h){auto&f=**(FotoP*)h;return piena(f)?0:std::max(f.mip[0].w,f.mip[0].h);}
+F(void,completa)(JNIEnv*,jclass,jlong h,jlong k){completa(**(FotoP*)h,**(FotoP*)k);}
 F(void,chiudi)(JNIEnv*,jclass,jlong h){delete (FotoP*)h;}
 F(jstring,info)(JNIEnv*e,jclass,jlong h){auto&f=**(FotoP*)h;std::string s;for(unsigned char c:f.info)s+=(c<32||c>126)?'?':(char)c;return e->NewStringUTF(s.c_str());}
 F(jfloatArray,dati)(JNIEnv*e,jclass,jlong h){auto&f=**(FotoP*)h;float v[6]={(float)f.w,(float)f.h,f.kelvin0,f.tinta0,f.raw?1.f:0.f,f.sigmaL};auto a=e->NewFloatArray(6);e->SetFloatArrayRegion(a,0,6,v);return a;}

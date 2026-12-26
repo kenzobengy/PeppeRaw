@@ -59,6 +59,9 @@ struct Foto {
 std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err);
 std::shared_ptr<Foto> apriPixel(const uint8_t*rgba,int w,int h,int stride,int spazio);          // JPEG e simili
 std::shared_ptr<Foto> apriTiff(const uint8_t*buf,size_t n,std::string&err);
+// anteprima di lavoro: stessa foto, meno punti; w e h restano quelli dell'originale
+bool piena(const Foto&f); std::shared_ptr<Foto> anteprima(const Foto&f,int lato); void completa(Foto&f,Foto&intera);
+bool scriviAnteprima(const Foto&f,int lato,int64_t orma,int fd); std::shared_ptr<Foto> leggiAnteprima(const uint8_t*b,size_t n,int lato,int64_t orma);
 bool miniatura(const uint8_t*buf,size_t n,std::vector<uint8_t>&jpg,int&flip);
 void mappa(const Foto&f,const float*P,double x0,double y0,double x1,double y1,int nx,int ny,float*o);
 void misure(const Foto&f,const float*P,int&w,int&h);

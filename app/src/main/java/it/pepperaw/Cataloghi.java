@@ -1,0 +1,77 @@
+package it.pepperaw;
+
+import android.content.*;
+import android.net.Uri;
+import android.os.*;
+import java.io.*;
+import java.util.*;
+import org.json.*;
+
+/** Cataloghi, album e sotto-album. Le foto restano dove sono: qui c'è solo l'elenco. In quelli riservati, invece, le foto stanno dentro PeppeRaw. */
+final class Cataloghi {
+    private Cataloghi(){}
+    /** Foto riconosciuta da nome e dimensione, così la si ritrova anche su un altro dispositivo. "storia": impronte degli stati già scambiati, dal più vecchio. */
+    static final class Foto { Uri uri; String nome; final LinkedHashSet<String> storia=new LinkedHashSet<>(); void passato(Collection<String> s){ storia.addAll(s); while(storia.size()>30) storia.remove(storia.iterator().next()); } long dim,data; final TreeSet<String> album=new TreeSet<>(); String chiave(){ return nome+"|"+dim; } boolean soloAnteprima(){ return "peppe".equals(uri.getScheme()); } }
+    static final class Album { String id,nome,padre=""; }
+    static final class Cat { String id,nome; boolean riservato; final ArrayList<Album> album=new ArrayList<>(); final LinkedHashMap<String,Foto> foto=new LinkedHashMap<>();
+        Album album(String i){ for(Album a:album) if(a.id.equals(i)) return a; return null; }
+        ArrayList<Album> figli(String p){ ArrayList<Album> l=new ArrayList<>(); for(Album a:album) if(a.padre.equals(p)) l.add(a); l.sort((a,b)->a.nome.compareToIgnoreCase(b.nome)); return l; }
+        /** L'album e tutti quelli sotto. */
+        HashSet<String> ramo(String i){ HashSet<String> s=new HashSet<>(); s.add(i); for(Album a:figli(i)) s.addAll(ramo(a.id)); return s; }
+        String percorso(String i){ Album a=album(i); return a==null?nome:percorso(a.padre)+" › "+a.nome; }
+        int quante(String i){ HashSet<String> r=ramo(i); int n=0; for(Foto f:foto.values()) for(String a:f.album) if(r.contains(a)){ n++; break; } return n; } }
+
+    private static ArrayList<Cat> tutti;
+    private static File dir(Context c,String n){ File f=new File(n.equals("cataloghi")?c.getFilesDir():c.getNoBackupFilesDir(),n); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella "+n); return f; }
+    static String id(){ return Long.toString(System.currentTimeMillis(),36)+Integer.toString(new Random().nextInt(46656),36); }
+    static synchronized ArrayList<Cat> elenco(Context c){ if(tutti==null){ tutti=new ArrayList<>(); File[] f=dir(c,"cataloghi").listFiles((d,n)->n.endsWith(".json")); if(f!=null) for(File x:f) try{ tutti.add(leggi(new JSONObject(Archivio.leggi(x)))); }catch(Exception e){ android.util.Log.w("PeppeRaw","catalogo "+x,e); } } ArrayList<Cat> l=new ArrayList<>(tutti); l.sort((a,b)->a.nome.compareToIgnoreCase(b.nome)); return l; }
+    static Cat uno(Context c,String id){ for(Cat k:elenco(c)) if(k.id.equals(id)) return k; return null; }
+    static synchronized void scorda(){ tutti=null; }
+    static Cat nuovo(Context c,String nome){ return nuovo(c,id(),nome); }
+    static synchronized Cat nuovo(Context c,String id,String nome){ elenco(c); Cat k=new Cat(); k.id=id; k.nome=nome; tutti.add(k); salva(c,k); return k; }
+    static synchronized Album nuovoAlbum(Context c,Cat k,String padre,String nome){ Album a=new Album(); a.id=id(); a.nome=nome; a.padre=padre==null?"":padre; k.album.add(a); salva(c,k); return a; }
+    static synchronized void salva(Context c,Cat k){ try{ Archivio.scrivi(new File(dir(c,"cataloghi"),k.id+".json"),json(k).toString()); }catch(JSONException e){ android.util.Log.w("PeppeRaw","catalogo",e); } }
+    /** Toglie il catalogo dall'elenco: le foto non si toccano. */
+    static synchronized void togli(Context c,Cat k){ elenco(c); tutti.remove(k); File f=new File(dir(c,"cataloghi"),k.id+".json"); if(!f.delete()) android.util.Log.w("PeppeRaw","catalogo non tolto"); pulisci(c); }
+    /** Toglie l'album e i suoi sotto-album; le foto restano nel catalogo. */
+    static synchronized void togliAlbum(Context c,Cat k,String id){ HashSet<String> r=k.ramo(id); k.album.removeIf(a->r.contains(a.id)); for(Foto f:k.foto.values()) f.album.removeAll(r); salva(c,k); }
+
+    static JSONObject json(Cat k) throws JSONException { JSONArray a=new JSONArray(),f=new JSONArray(); for(Album x:k.album) a.put(new JSONObject().put("id",x.id).put("n",x.nome).put("p",x.padre)); for(Foto x:k.foto.values()) f.put(new JSONObject().put("u",x.uri.toString()).put("n",x.nome).put("d",x.dim).put("t",x.data).put("h",new JSONArray(x.storia)).put("a",new JSONArray(x.album))); return new JSONObject().put("v",1).put("id",k.id).put("nome",k.nome).put("riservato",k.riservato).put("album",a).put("foto",f); }
+    static Cat leggi(JSONObject o) throws JSONException { Cat k=new Cat(); k.id=o.getString("id"); if(!k.id.matches("[a-z0-9]{1,40}")) throw new JSONException("catalogo rovinato"); k.nome=o.getString("nome"); k.riservato=o.optBoolean("riservato"); JSONArray a=o.getJSONArray("album"); for(int i=0;i<a.length();i++){ JSONObject x=a.getJSONObject(i); Album q=new Album(); q.id=x.getString("id"); q.nome=x.getString("n"); q.padre=x.optString("p"); k.album.add(q); } ordina(k); a=o.getJSONArray("foto"); for(int i=0;i<a.length();i++){ JSONObject x=a.getJSONObject(i); Foto f=new Foto(); f.uri=Uri.parse(x.optString("u","peppe://nessuna")); f.nome=x.getString("n"); f.dim=x.getLong("d"); f.data=x.optLong("t"); JSONArray z=x.optJSONArray("h"); for(int j=0;z!=null&&j<z.length();j++) f.storia.add(z.getString(j)); z=x.optJSONArray("a"); for(int j=0;z!=null&&j<z.length();j++) if(k.album(z.getString(j))!=null) f.album.add(z.getString(j)); k.foto.put(f.chiave(),f); } return k; }
+    /** Un album senza padre, o padre di se stesso, torna in cima. */
+    static void ordina(Cat k){ for(Album a:k.album){ HashSet<String> v=new HashSet<>(); Album p=a; while(p!=null&&!p.padre.isEmpty()&&v.add(p.id)) p=k.album(p.padre); if(p==null||!p.padre.isEmpty()) a.padre=""; } }
+
+    // ----- foto -----
+    static Archivio.Voce voce(Context c,Foto f){ Archivio.Voce v=new Archivio.Voce(); v.uri=f.uri; v.nome=f.nome; v.dim=f.dim; v.data=f.data; Archivio.leggiVoce(c,v); return v; }
+    static Foto trova(Cat k,Uri u){ for(Foto f:k.foto.values()) if(f.uri.equals(u)) return f; return null; }
+    /** Mette una foto nel catalogo e, se detto, in un album. Se c'era solo l'anteprima, le regolazioni passano all'originale. */
+    static synchronized Foto metti(Context c,Cat k,String album,Archivio.Voce v){ if(v.dim<=0) v.dim=lunga(c,v.uri); Foto f=new Foto(); f.uri=v.uri; f.nome=v.nome; f.dim=v.dim; f.data=v.data; Foto g=k.foto.get(f.chiave()); if(g==null) k.foto.put(f.chiave(),g=f); else if(g.soloAnteprima()&&!f.soloAnteprima()) cambia(c,g.uri,f.uri); if(album!=null&&!album.isEmpty()) g.album.add(album); return g; }
+    static long lunga(Context c,Uri u){ try(ParcelFileDescriptor p=c.getContentResolver().openFileDescriptor(u,"r")){ return p==null?0:Math.max(0,p.getStatSize()); }catch(Exception e){ return 0; } }
+    /** La stessa foto ha cambiato posto: regolazioni, stelle ed elenchi la seguono. */
+    static synchronized void cambia(Context c,Uri da,Uri a){ if(da.equals(a)) return; Archivio.sposta(c,da,a); for(Cat k:elenco(c)){ boolean t=false; for(Foto f:k.foto.values()) if(f.uri.equals(da)){ f.uri=a; t=true; } if(t) salva(c,k); } }
+    static boolean altrove(Context c,Uri u,Cat tranne){ for(Cat k:elenco(c)) if(k!=tranne&&k.riservato&&trova(k,u)!=null) return true; return false; }
+    static boolean riservata(Context c,Uri u){ return altrove(c,u,null); }
+
+    // ----- anteprime ricevute da un altro dispositivo, senza l'originale -----
+    static Uri uriRicevuta(String chiave){ return Uri.parse("peppe://foto/"+Archivio.impronta(chiave)); }
+    static File ricevuta(Context c,Uri u){ String n=u.getLastPathSegment(); return new File(dir(c,"ricevute"),(n==null||!n.matches("[0-9a-f]{40}")?"nessuna":n)+".prw"); }
+    /** Butta anteprime ricevute che nessun catalogo usa più. */
+    private static void pulisci(Context c){ HashSet<String> s=new HashSet<>(); for(Cat k:elenco(c)) for(Foto f:k.foto.values()) if(f.soloAnteprima()) s.add(ricevuta(c,f.uri).getName()); File[] l=dir(c,"ricevute").listFiles(); if(l!=null) for(File f:l) if(!s.contains(f.getName())&&!f.delete()) f.deleteOnExit(); }
+    static synchronized void togliFoto(Context c,Cat k,Foto f){ k.foto.remove(f.chiave()); salva(c,k); pulisci(c); }
+
+    // ----- riservate: dentro PeppeRaw, invisibili a Galleria e altre app -----
+    static File cartellaRiservata(Context c){ return dir(c,"riservate"); }
+    static boolean dentro(Context c,Uri u){ return "file".equals(u.getScheme())&&u.getPath()!=null&&u.getPath().startsWith(cartellaRiservata(c).getPath()+"/"); }
+    /** Copia una foto fra le riservate e controlla che sia arrivata tutta. */
+    static Uri nascondi(Context c,String nome,long dim,Libreria.Scrivi s) throws IOException { File d=new File(cartellaRiservata(c),id()); if(!d.mkdirs()) throw new IOException("Cartella non creata"); File f=new File(d,nome.replaceAll("[/\\\\\\x00-\\x1f]","_")); boolean ok=false; try{ try(FileOutputStream o=new FileOutputStream(f)){ BufferedOutputStream b=new BufferedOutputStream(o,1<<16); s.a(b); b.flush(); o.getFD().sync(); } if(f.length()<=0||dim>0&&f.length()!=dim) throw new IOException("Copia incompleta"); ok=true; return Uri.fromFile(f); } finally { if(!ok) via(f); } }
+    private static void via(File f){ File d=f.getParentFile(); if(f.exists()&&!f.delete()) f.deleteOnExit(); if(d!=null&&!d.delete()) d.deleteOnExit(); }
+    static Libreria.Scrivi da(Context c,Uri u){ return o->{ try(InputStream i=c.getContentResolver().openInputStream(u)){ if(i==null) throw new IOException("File non raggiungibile"); Libreria.copia(i,o); } }; }
+    interface Passo { boolean a(int i,int n,String nome); }
+    /** Porta le foto fuori dalla Galleria. Quelle che il telefono non lascia cancellare senza conferma finiscono in "restano". */
+    static String nascondi(Context c,List<Foto> l,ArrayList<Uri> restano,Passo p){ String er=null; int i=0; for(Foto f:l){ if(!p.a(i++,l.size(),f.nome)) break; if(f.soloAnteprima()||dentro(c,f.uri)) continue; Uri v=f.uri; try{ Uri n=nascondi(c,f.nome,f.dim,da(c,v)); long d=quando(c,v); File g=new File(n.getPath()); if(d>0&&!g.setLastModified(d)) android.util.Log.w("PeppeRaw","data"); cambia(c,v,n); f.uri=n; try{ if("media".equals(v.getAuthority())){ if(c.getContentResolver().delete(v,null,null)<1) restano.add(v); } else if(!android.provider.DocumentsContract.deleteDocument(c.getContentResolver(),v)) restano.add(v); }catch(Exception e){ restano.add(v); } }catch(Exception e){ er=f.nome+": "+motivo(e); if(pieno(e)) break; } } return er; }
+    /** Le rimette fra le foto del telefono. */
+    static String mostra(Context c,List<Foto> l,Passo p){ String er=null; int i=0; for(Foto f:l){ if(!p.a(i++,l.size(),f.nome)) break; if(!dentro(c,f.uri)) continue; Uri v=f.uri; try{ Uri n=Libreria.nuova(c,f.nome,Libreria.IMPORTATE,da(c,v)); if(lunga(c,n)!=new File(v.getPath()).length()){ c.getContentResolver().delete(n,null,null); throw new IOException("Copia incompleta"); } cambia(c,v,n); f.uri=n; via(new File(v.getPath())); }catch(Exception e){ er=f.nome+": "+motivo(e); if(pieno(e)) break; } } return er; }
+    private static long quando(Context c,Uri u){ try(ParcelFileDescriptor p=c.getContentResolver().openFileDescriptor(u,"r")){ return p==null?0:android.system.Os.fstat(p.getFileDescriptor()).st_mtime*1000; }catch(Exception e){ return 0; } }
+    static boolean pieno(Throwable e){ return (""+e.getMessage()).contains("ENOSPC"); }
+    static String motivo(Throwable e){ return pieno(e)?"lo spazio nel telefono è finito":e instanceof OutOfMemoryError?"memoria insufficiente":e.getMessage()==null?"non riuscita":e.getMessage(); }
+}

@@ -9,6 +9,14 @@ public final class Motore {
     private Motore(){}
     public static native long apri(int fd,int resa,boolean tiff) throws IOException;
     public static native long daBitmap(Bitmap b,int spazio) throws IOException;
+    /** Scrive l'anteprima di lavoro; false se la foto è già più piccola o se la scrittura non riesce. */
+    public static native boolean salvaAnteprima(long h,int lato,int fdOriginale,int fd);
+    /** Riapre un'anteprima di lavoro; 0 se non è di questa foto o di questa grandezza. fdOriginale -1: senza controllo. */
+    public static native long apriAnteprima(int fd,int fdOriginale,int lato);
+    /** Lato lungo dell'anteprima di lavoro, 0 se la foto è intera. */
+    public static native int ridotta(long h);
+    /** Mette i punti del RAW intero al posto dell'anteprima; "intera" resta da chiudere. I cerotti vanno rifatti. */
+    public static native void completa(long h,long intera);
     public static native void chiudi(long h);
     public static native String info(long h);
     /** larghezza, altezza, kelvin e tinta di scatto, è un RAW, rumore */
