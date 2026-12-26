@@ -36,7 +36,10 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        Z_FASCI=20, // fasci di luce nel fumo, con le ombre del corpo (indice 600)
        Z_FUMOD=21, // quanto fumo c'e' anche davanti alla persona: 0 solo dietro (601)
        GF=602,GFN=3, // fascio delle luci sul soggetto: larghezza in gradi (120 = aperto), dove punta rispetto al viso in metri (destra, su)
-       NPAR=620 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
+       // Finitura: per ogni passaggio acceso e quantita'; poi le zone di luce, D&B, la mappa sfumata, e una curva di 17 punti per zona
+       FIN=620,FPASSI=13, F_FOCUS=0,F_FALSO,F_MOLT,F_CANALI,F_RUMORE,F_LUCE,F_FREQ,F_DB,F_RITOCCO,F_LAB,F_OMBLUCI,F_AB,F_MAPPA,
+       F_ZONE=646, F_DBL=655,F_DBO,F_DBV,F_DBLATO, F_MPELLE=659,F_COL=660, F_MOSTRA=669, F_CUR=670,
+       NPAR=830 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
 enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_COPRE=17,L_TINTA=18,L_UNIF=19,L_P=20,L_N=20+NPAR };
 // tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore 10 oggetto (7 cerotto e 8 timbro lavorano sulla sorgente)
 enum { M_SOGG=0,M_SFONDO,M_VISO,M_PELLE,M_CORPO,M_CAPELLI,M_VESTITI,M_IRIDI,M_SCLERE,M_LABBRA,M_SOPRAC,M_CIELO };
@@ -57,6 +60,7 @@ struct Foto {
   std::vector<uint8_t> blocca; int blw=0,blh=0; std::shared_ptr<Livello> sfondo; Maschera prot,ritSc;   // ritSc: 0 togli, 128 niente, 255 tieni
   struct RitMap{std::vector<float> k;int w=0,h=0;float x0=0,y0=0,dx=0,dy=0;std::vector<float> d;}; std::vector<std::shared_ptr<RitMap>> ritm;
   std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; std::vector<float> chiaveLuce,chiaveVol;
+  struct Fin{int w=0,h=0;std::vector<float> d;const void*di=nullptr,*sc=nullptr;bool pelle=false;}; std::shared_ptr<Fin> fin; Maschera finPen[7]; // pelle, dove cade la luce, pennelli della Finitura
 };
 std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err);
 std::shared_ptr<Foto> apriPixel(const uint8_t*rgba,int w,int h,int stride,int spazio);          // JPEG e simili
