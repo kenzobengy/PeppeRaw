@@ -17,7 +17,7 @@ public class FotoView extends View {
     /** Spazio coperto in basso dal pannello: la foto si adatta a quello che resta. */
     public void sotto(int px){ if(px==sotto) return; sotto=px; if(adatta) centra(); limita(); invalidate(); if(h!=0) richiedi(false); }
     private float my(){ return (getHeight()-sotto)/2f; }
-    private final ExecutorService ex,ve; final Object chiave=new Object(); private final Fonte f; private final Handler ui=new Handler(Looper.getMainLooper()); private long h; private volatile boolean sporco,bozza,inCorso,poi; private volatile long dal; private volatile long chiuso;
+    private final ExecutorService ex,ve; final Object chiave=new Object(); private final Fonte f; private final Handler ui=new Handler(Looper.getMainLooper()); private volatile long h; private volatile boolean sporco,bozza,inCorso,poi; private volatile long dal; private volatile long chiuso;
     private int OW=1,OH=1; private float z=1,cx,cy; private boolean adatta=true; private Bitmap nitida,intera; private final RectF rn=new RectF(),dst=new RectF(); private final Paint pb=new Paint(Paint.FILTER_BITMAP_FLAG),p=new Paint(Paint.ANTI_ALIAS_FLAG); public Bitmap segnaposto; public int modo=GUARDA; /** Zone fuori scala da evidenziare: luci in rosso, neri in blu. */ public boolean avvisi,avvNeri; public String attesa;
     public final RectF taglio=new RectF(0,0,1,1); public float rapporto; public Regola.Livello liv; public float raggio=.02f; private int presa=-1; private float lx,ly; private final ArrayList<Float> tr=new ArrayList<>(); private float dx0,dy0; private boolean due; private Bitmap ultimaIntera;
     private final ScaleGestureDetector sc; private final GestureDetector gd; private final float d;
