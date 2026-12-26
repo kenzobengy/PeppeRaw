@@ -1,13 +1,10 @@
-**PeppeRaw V05** – si installa sopra la V04, foto, cataloghi e regolazioni restano.
+**PeppeRaw V06** – si installa sopra la V05, foto, cataloghi e regolazioni restano.
 
-- **PIN di PeppeRaw:** da 4 a 8 cifre, con i tasti grandi. Apre cataloghi e album riservati, in alternativa all'impronta. Si cambia dal lucchetto in alto, «Cambia PIN». Dopo 5 errori bisogna aspettare, ogni volta di più.
-- **Si richiude subito:** appena torni alla prima schermata, esci dall'app o spegni lo schermo.
-- **Album riservati** anche dentro un catalogo aperto: si vede solo il nome col lucchetto, e le foto spariscono anche da «Tutte», dagli altri album e dalla Galleria.
-- **Esportare una foto riservata:** scegli se resta riservata, nell'album «Esportate» dentro PeppeRaw, o se va in Galleria. Da PeppeRaw la mandi direttamente ad altre app.
-- **Avvisi su Telegram**, se li accendi: ogni 3 PIN sbagliati e quando il PIN cambia, col tuo bot.
-- **Luci come in studio:** con la silhouette accesa costruisci tu lo schema davanti, un faro alla volta. Ogni faro illumina il soggetto senza spegnere il controluce, anche quando scegli un set pronto.
-- **Fascio del faro:** da aperto a stretto come con uno snoot o un nido d'ape, e lo punti dove vuoi trascinandolo sulla foto.
-- **Fumo davanti alla modella:** a 0 il fumo sta solo dietro e il soggetto resta nero; alzandolo il corpo ci fa ombra.
-- **Viso più naturale** con le luci sul soggetto: spariscono le macchie e l'effetto maschera. I ritratti già fatti con quelle luci cambiano un po'; quelli con silhouette e luci davanti insieme escono più chiari: basta abbassare la Forza.
-- **Contorni più puliti:** spariscono i pezzetti del vecchio fondale rimasti fra i capelli e sulle spalle, e i riccioli staccati non si accendono più come fili bianchi. Vale anche quando cambi lo sfondo.
-- **Anteprime:** dopo l'importazione scegli anche quanto farle grandi.
+- **Tablet e telefono insieme:** il tablet mostra la foto a tutto schermo e ci lavori sopra col dito o con la penna, il telefono fa da comandi. Si collegano via Bluetooth, senza internet; se sono anche sulla stessa rete Wi-Fi (o hotspot) foto e cataloghi passano di lì. La prima volta confronti un codice, poi si riconoscono. Serve la V06 su tutti e due.
+- **Rullino automatico:** fai i RAW con la fotocamera del telefono, aperta anche dalla Home. Quando torni in PeppeRaw li trova, li mette nell'album che hai scelto e prepara le anteprime. Prima te lo chiede; con «La prossima volta fallo da solo» non chiede più.
+- **Sposta e Copia** per le foto di qualsiasi catalogo o album. La copia può avere lo stesso sviluppo o uno sviluppo separato: il file resta uno solo.
+- **Pagina «Finitura»:** tredici passaggi in fila, ognuno lavora su quello che esce dal precedente. Double Focus, Falso profilo ombre, Moltiplica, Canali pelle, Rumore ombre, Maschere di luce, Separazione frequenze, D&B, Ritocco pelle rapido, Contrasto Color Lab, Ombre e luci, Contrasto canali A e B, Mappa sfumata. Ognuno ha la sua quantità; se cambi il primo, gli altri si aggiornano.
+- **Maschere di luce:** nove zone dai neri ai bianchi, un cursore e una curva per ognuna, e si vede dove agiscono.
+- **D&B da solo:** dà volume dove cade davvero la luce, anche sui vestiti se vuoi; poi lo rifinisci col pennello.
+- **Pelle trovata da sola** per D&B e Mappa sfumata, col pennello per aggiungere o togliere.
+- **Mandare un catalogo** direttamente al dispositivo collegato.
