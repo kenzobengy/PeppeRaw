@@ -6,20 +6,20 @@ import org.json.*;
 /** Tutte le regolazioni di una foto. L'originale non viene mai toccato: si salva solo questo. */
 public class Regola {
     // stessi indici di motore.h
-    public static final int ESP=0,CON=1,LUM=2,SAT=3,ALTE=4,OMBRE=5,BIANCO=6,NERO=7,CHI=8,CHI_MET=9,STR=10,KELVIN=11,TINTA=12,FOSCHIA=13,VIGN=14,NIT=15,NIT_RAG=16,NIT_SOG=17,RUM_L=18,RUM_DET=19,RUM_C=20,GRANA=21,GRANA_DIM=22,PROT_PELLE=23,PELLE=24,PELLE_TRAMA=25,BN=26,BN_R=27,HSL=33,RUOTE=57,INC_H=68,INC_UH=69,INC_US=70,INC_UL=71,INC_DH=72,INC_DS=73,INC_DL=74,INC_ON=75,LIV_LO=76,LIV_G=77,LIV_HI=78,LIV_OLO=79,LIV_OHI=80,DIST=81,CA_R=82,CA_B=83,CAD_LUCE=84,ROT90=85,FLIP=86,ANGOLO=87,CROP=88,SPAZIO=92,ALONI=93,INC_S=94,CURVE=100,NCUR=33,VIS=265,VN=36,NVISI=4,FLU_FORZA=409,SF=410,LUCI=434,LUN=12,NLUCI=4,LSOG=482,GUN=10,NSOG=3,LDIE=512,DUN=12,NDIE=2,NPAR=536;
+    public static final int ESP=0,CON=1,LUM=2,SAT=3,ALTE=4,OMBRE=5,BIANCO=6,NERO=7,CHI=8,CHI_MET=9,STR=10,KELVIN=11,TINTA=12,FOSCHIA=13,VIGN=14,NIT=15,NIT_RAG=16,NIT_SOG=17,RUM_L=18,RUM_DET=19,RUM_C=20,GRANA=21,GRANA_DIM=22,PROT_PELLE=23,PELLE=24,PELLE_TRAMA=25,BN=26,BN_R=27,HSL=33,RUOTE=57,INC_H=68,INC_UH=69,INC_US=70,INC_UL=71,INC_DH=72,INC_DS=73,INC_DL=74,INC_ON=75,LIV_LO=76,LIV_G=77,LIV_HI=78,LIV_OLO=79,LIV_OHI=80,DIST=81,CA_R=82,CA_B=83,CAD_LUCE=84,ROT90=85,FLIP=86,ANGOLO=87,CROP=88,SPAZIO=92,ALONI=93,INC_S=94,CURVE=100,NCUR=33,VIS=265,VN=36,NVISI=4,FLU_FORZA=409,SF=410,LUCI=434,LUN=12,NLUCI=4,LSOG=482,GUN=10,NSOG=3,LDIE=512,DUN=12,NDIE=2,COL4=536,CN=10,NCOL=4,C_ON=0,C_H=1,C_AMP=2,C_SFU=3,C_DT=4,C_DS=5,C_DL=6,PROF=576,S_ILL=577,S_ISIL=578,MOSTRA_COL=579,NPAR=600;
     public static final int R_BORSE=0,R_OMBRA=1,R_MACCHIE=2,R_UNIF=3,R_TRAMA=4,R_CONT=5,R_IR_S=6,R_IR_D=7,R_SC_S=8,R_SC_D=9,R_DENTI=10,R_FORZA=11,O_GR_S=12,O_GR_D=16,O_DIST=20,N_AL=21,N_LA=22,B_SORR=23,B_LA=24,B_AL=25,B_SUP=26,B_INF=27,V_FRONTE=28,V_MENTO=29,V_MAND=30,V_LA=31,V_AL=32;
     public static final int S_TIPO=0,S_DIST=1,S_GRAND=2,S_X=3,S_Y=4,S_SFOC=5,S_TINTA=6,S_TSAT=7,S_LUM=8,S_CON=9,S_CAL=10,S_SAT=11,S_GRANA=12,S_AVV=13,S_FUS=14,S_OMBRA=15,S_CHIAZZE=16,S_BORDO=17,S_MORB=18,S_SPEC=19,S_ALONE=20,S_NOPIA=22;
     public static final int L_TIPO=0,L_INV=1,L_OPAC=2,L_X0=3,L_Y0=4,L_X1=5,L_Y1=6,L_SFUMA=7,L_LMIN=8,L_LMAX=9,L_MASK=10,L_CALDO=11,L_VERDE=12,L_COMB=13,L_CON=14,L_AUTO=15,L_VISO=16,L_P=20,L_N=20+NPAR;
-    public static final int SFUMATURA=1,CERCHIO=2,PENNELLO=3,TONO=4,INTERO=5,AUTO=6,CEROTTO=7,TIMBRO=8;
-    public static final String[] TIPI={"","Sfumatura","Cerchio","Pennello","Tono","Intera foto","Automatica","Cerotto","Timbro"};
+    public static final int SFUMATURA=1,CERCHIO=2,PENNELLO=3,TONO=4,INTERO=5,AUTO=6,CEROTTO=7,TIMBRO=8,COLORE=9;
+    public static final String[] TIPI={"","Sfumatura","Cerchio","Pennello","Tono","Intera foto","Automatica","Cerotto","Timbro","Colore"};
     public static final String[] AUTOM={"Soggetto","Sfondo","Viso","Pelle","Corpo","Capelli","Vestiti","Iridi","Bianco degli occhi","Labbra","Sopracciglia","Cielo"};
     private static final float[] DEF=neutro();
     private static float[] neutro(){ float[] p=new float[NPAR]; p[NIT]=100; p[NIT_RAG]=.8f; p[NIT_SOG]=1; p[RUM_L]=50; p[RUM_DET]=50; p[RUM_C]=50; p[LIV_HI]=255; p[LIV_OHI]=255; p[CROP+2]=1; p[CROP+3]=1; p[GRANA_DIM]=20; for(int c=0;c<5;c++) for(int i=0;i<NCUR;i++) p[CURVE+c*NCUR+i]=i/(float)(NCUR-1);
         for(int i=0;i<NVISI;i++) p[VIS+i*VN+R_FORZA]=100; p[FLU_FORZA]=100; p[SF+S_DIST]=2.5f; p[SF+S_GRAND]=100; p[SF+S_SFOC]=100; p[SF+S_AVV]=35; p[SF+S_FUS]=10; p[SF+S_CHIAZZE]=100; p[SF+S_ALONE]=50;
-        float[] a={0,.7f,.35f,.6f,.4f,2,35,20,50,60,60,60},g={0,.8f,.6f,1.2f,35,10,40,60,50,0},d={0,.15f,.3f,40,12,60,40,30,30,1,35,0}; for(int i=0;i<NLUCI;i++) System.arraycopy(a,0,p,LUCI+i*LUN,LUN); for(int i=0;i<NSOG;i++) System.arraycopy(g,0,p,LSOG+i*GUN,GUN); for(int i=0;i<NDIE;i++) System.arraycopy(d,0,p,LDIE+i*DUN,DUN); return p; }
+        float[] a={0,.7f,.35f,.6f,.4f,2,35,20,50,60,60,60},g={0,.8f,.6f,1.2f,35,10,40,60,50,0},d={0,.15f,.3f,40,12,60,40,30,30,1,35,0}; for(int i=0;i<NLUCI;i++) System.arraycopy(a,0,p,LUCI+i*LUN,LUN); for(int i=0;i<NSOG;i++) System.arraycopy(g,0,p,LSOG+i*GUN,GUN); for(int i=0;i<NDIE;i++) System.arraycopy(d,0,p,LDIE+i*DUN,DUN); for(int i=0;i<NCOL;i++){ p[COL4+i*CN+C_AMP]=18; p[COL4+i*CN+C_SFU]=18; } return p; }
     public static float def(int i){ return DEF[i]; }
     private static boolean curvaP(int i){ return i>=CURVE&&i<VIS; }
-    private static boolean salva(int i){ return !curvaP(i)&&i!=SPAZIO; }
+    private static boolean salva(int i){ return !curvaP(i)&&i!=SPAZIO&&i!=MOSTRA_COL; }
 
     public static class Tratto { public float raggio,morbido,forza=1; public int modo; public boolean gomma; public float[] xy=new float[0]; }
     /** Una correzione di cerotto o timbro: il tratto e da dove copia. */
@@ -29,7 +29,7 @@ public class Regola {
         public Livello(int tipo){ this(); nome=TIPI[tipo]; v[L_TIPO]=tipo; v[L_OPAC]=100; v[L_LMAX]=255; v[L_SFUMA]=50; v[L_CON]=-1; v[L_VISO]=-1; if(tipo==SFUMATURA){ v[L_X0]=.5f; v[L_Y0]=.15f; v[L_X1]=.5f; v[L_Y1]=.55f; } else if(tipo==CERCHIO){ v[L_X0]=.5f; v[L_Y0]=.45f; v[L_X1]=.7f; v[L_Y1]=.65f; } else if(tipo==TONO) v[L_LMIN]=170; }
         public static Livello auto(int quale){ Livello l=new Livello(AUTO); l.v[L_AUTO]=quale; l.nome=AUTOM[quale]; return l; }
         public int tipo(){ return (int)v[L_TIPO]; }
-        public boolean ritocco(){ return tipo()>=CEROTTO; } }
+        public boolean ritocco(){ return tipo()==CEROTTO||tipo()==TIMBRO; } }
 
     public float[] p=DEF.clone(); public int resa=1; public ArrayList<ArrayList<float[]>> curve=new ArrayList<>(); public ArrayList<Livello> livelli=new ArrayList<>(); public ArrayList<Tratto> fluidi=new ArrayList<>(),protetti=new ArrayList<>(),scontorno=new ArrayList<>(); public ArrayList<float[]> zone=new ArrayList<>(); public boolean blocca; public String sfondo="",stileNome=""; private final ArrayList<float[]> stileVoci=new ArrayList<>(); private final ArrayList<String> stileLiv=new ArrayList<>();
     public Regola(){ for(int i=0;i<5;i++) curve.add(dritta()); }
@@ -47,6 +47,7 @@ public class Regola {
     /** Regolazioni di fondo più quelle del livello: il livello si aggiunge, non sostituisce. */
     private float[] unisci(Livello l){ float[] q=p.clone(),d=l.p; for(int k=0;k<SOMMA.length;k++){ int i=SOMMA[k]; q[i]=Math.max(-LIM[k],Math.min(LIM[k],p[i]+d[i]-DEF[i])); } q[NIT]=Math.max(0,q[NIT]); q[PELLE]=Math.max(0,q[PELLE]); if(d[CHI]!=0) q[CHI_MET]=d[CHI_MET]; if(d[PROT_PELLE]>0) q[PROT_PELLE]=1; for(int i=HSL;i<HSL+24;i++) q[i]=Math.max(-100,Math.min(100,p[i]+d[i]));
         for(int k:new int[]{0,2,5,8}){ int i=RUOTE+k; double a=Math.toRadians(p[i]),b=Math.toRadians(d[i]),x=Math.cos(a)*p[i+1]+Math.cos(b)*d[i+1],y=Math.sin(a)*p[i+1]+Math.sin(b)*d[i+1]; q[i]=(float)((Math.toDegrees(Math.atan2(y,x))+360)%360); q[i+1]=(float)Math.min(100,Math.hypot(x,y)); if(k>0) q[i+2]=p[i+2]+d[i+2]; }
+        for(int k=0;k<NCOL;k++) if(d[COL4+k*CN]>0) System.arraycopy(d,COL4+k*CN,q,COL4+k*CN,CN);
         if(d[BN]>0){ q[BN]=1; System.arraycopy(d,BN_R,q,BN_R,6); } if(d[INC_ON]>0){ System.arraycopy(d,INC_H,q,INC_H,8); q[INC_S]=d[INC_S]; }
         boolean liv=false; for(int i=LIV_LO;i<=LIV_OHI;i++) liv|=d[i]!=DEF[i]; for(int c=0;c<5;c++){ float[] b=tabella(curve.get(c),NCUR); if(dritta(l.curve.get(c))&&!(liv&&c==0)){ System.arraycopy(b,0,q,CURVE+c*NCUR,NCUR); continue; } List<float[]> z=l.curve.get(c); float[] f=tabella(z,257); for(int i=0;i<NCUR;i++){ float y=b[i]; if(liv&&c==0) y=toni(d,toni(p,i/(float)(NCUR-1),b)); float t=Math.max(0,Math.min(1,y))*256; int j=Math.min(255,(int)t); q[CURVE+c*NCUR+i]=f[j]+(f[j+1]-f[j])*(t-j); } }
         if(liv) for(int i=LIV_LO;i<=LIV_OHI;i++) q[i]=DEF[i]; return q; }
@@ -87,7 +88,7 @@ public class Regola {
     // ----- gruppi da copiare e incollare -----
     public static final String[] GRUPPI={"Esposizione e toni","Bilanciamento del bianco","Colore","Dettagli e resa","Pelle","Ritaglio e forma","Livelli e maschere che si adattano","Ritocco del viso","Fluidifica del viso","Sfondo e luci","Pennello, cerotti e timbri (stessa posizione)"};
     public static final boolean[] GRUPPI_SI={true,true,true,true,true,false,true,true,false,true,false};
-    private static int gruppo(int i){ if(i>=VIS&&i<FLU_FORZA) return (i-VIS)%VN<=R_FORZA?7:8; if(i==FLU_FORZA) return 8; if(i>=SF) return 9; if(i==KELVIN||i==TINTA) return 1; if(i==PELLE||i==PELLE_TRAMA) return 4; if((i>=DIST&&i<=CROP+3)) return 5; if((i>=NIT&&i<=GRANA_DIM)||i==ALONI) return 3; if(i==SAT||i==PROT_PELLE||(i>=BN&&i<=INC_ON)||i==INC_S) return 2; return 0; }
+    private static int gruppo(int i){ if(i>=VIS&&i<FLU_FORZA) return (i-VIS)%VN<=R_FORZA?7:8; if(i==FLU_FORZA) return 8; if(i>=COL4&&i<=PROF) return 2; if(i>=SF) return 9; if(i==KELVIN||i==TINTA) return 1; if(i==PELLE||i==PELLE_TRAMA) return 4; if((i>=DIST&&i<=CROP+3)) return 5; if((i>=NIT&&i<=GRANA_DIM)||i==ALONI) return 3; if(i==SAT||i==PROT_PELLE||(i>=BN&&i<=INC_ON)||i==INC_S) return 2; return 0; }
     /** Livelli che si ricalcolano da soli su un'altra foto: automatici, sfumature, cerchi, toni, intera foto. */
     private static ArrayList<Livello> adattabili(Regola r,boolean anchePosizione){ ArrayList<Livello> o=new ArrayList<>(),t=r.copia().livelli; HashMap<Integer,Integer> n=new HashMap<>(); for(int i=0;i<t.size();i++){ Livello l=t.get(i); boolean pos=l.tipo()==PENNELLO||l.ritocco(); if(pos&&!anchePosizione) continue; if(!anchePosizione) l.tratti.clear(); n.put(i,o.size()); o.add(l); } for(Livello l:o){ Integer k=n.get((int)l.v[L_CON]); if(k==null){ l.v[L_COMB]=0; l.v[L_CON]=-1; } else l.v[L_CON]=k; } return o; }
     public void incolla(Regola da,boolean[] g){ for(int i=0;i<NPAR;i++) if(salva(i)&&g[gruppo(i)]) p[i]=da.p[i]; Regola c=da.copia(); if(g[0]) curve=c.curve; if(g[3]) resa=da.resa; if(g[6]||g[10]) livelli=adattabili(da,g[10]); if(g[9]) sfondo=da.sfondo; if(g[8]&&g[10]){ fluidi=c.fluidi; zone=c.zone; blocca=c.blocca; } if(g[7]&&g[10]) protetti=c.protetti; }

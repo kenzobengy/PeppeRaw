@@ -73,7 +73,7 @@ public class Archivio {
     // ----- stili -----
     public static LinkedHashMap<String,Regola> pronti(){ LinkedHashMap<String,Regola> m=new LinkedHashMap<>();
         m.put("Studio chiaro",s(Regola.ESP,.8f,Regola.SAT,19,Regola.BIANCO,15,Regola.NERO,-15,Regola.CHI,8,Regola.STR,8));
-        m.put("Studio chiaro con ritocco viso",s(Regola.ESP,.8f,Regola.SAT,19,Regola.BIANCO,15,Regola.NERO,-15,Regola.CHI,8,Regola.STR,8,Regola.VIS+Regola.R_BORSE,50,Regola.VIS+Regola.R_OMBRA,30,Regola.VIS+Regola.R_MACCHIE,19,Regola.VIS+Regola.R_IR_S,8,Regola.VIS+Regola.R_IR_D,8,Regola.VIS+Regola.R_SC_S,36,Regola.VIS+Regola.R_SC_D,36));
+        m.put("Studio chiaro con ritocco viso",s(Regola.ESP,.8f,Regola.SAT,19,Regola.BIANCO,15,Regola.NERO,-15,Regola.CHI,8,Regola.STR,8,Regola.VIS+Regola.R_BORSE,30,Regola.VIS+Regola.R_OMBRA,15,Regola.VIS+Regola.R_MACCHIE,19,Regola.VIS+Regola.R_IR_S,8,Regola.VIS+Regola.R_IR_D,8,Regola.VIS+Regola.R_SC_S,17,Regola.VIS+Regola.R_SC_D,17));
         m.put("Fondale nero",s(Regola.ESP,1.3f,Regola.NERO,-30,Regola.ALTE,-15,Regola.CHI,8,Regola.STR,6,Regola.SAT,8,Regola.PROT_PELLE,1));
         m.put("Ritratto morbido",s(Regola.CON,-8,Regola.LUM,5,Regola.OMBRE,12,Regola.CHI,-8,Regola.PELLE,30,Regola.SAT,8,Regola.PROT_PELLE,1));
         m.put("Interni caldi",s(Regola.OMBRE,22,Regola.ALTE,-30,Regola.LUM,4,Regola.CHI,6,Regola.SAT,10,Regola.PROT_PELLE,1,Regola.RUOTE+5,55,Regola.RUOTE+6,16,Regola.RUOTE+8,60,Regola.RUOTE+9,14));

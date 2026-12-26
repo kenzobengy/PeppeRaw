@@ -22,9 +22,15 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        // luci sul soggetto: si sommano a tutto e arrivano anche dietro
        LSOG=482,GUN=10,NSOG=3, G_ON=0,G_SX,G_SY,G_SZ,G_TINTA,G_SAT,G_FORZA,G_MORB,G_OMBRA,
        // luci da dietro (finestra): contorni, capelli accesi, davanti in ombra, velo
-       LDIE=512,DUN=12,NDIE=2, D_ON=0,D_X,D_Y,D_TINTA,D_SAT,D_FORZA,D_LARG,D_SIL,D_VELO,D_FIN,D_GRAND, NPAR=536 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
+       LDIE=512,DUN=12,NDIE=2, D_ON=0,D_X,D_Y,D_TINTA,D_SAT,D_FORZA,D_LARG,D_SIL,D_VELO,D_FIN,D_GRAND, 
+       // editor colore avanzato: fino a 4 colori scelti a mano
+       COL4=536,CN=10,NCOL=4, C_ON=0,C_H,C_AMP,C_SFU,C_DT,C_DS,C_DL,
+       PROF=576,        // profilo colore: 0 Standard 1 Ritratto 2 Paesaggio 3 Neutro 4 Lineare 5 Nikon Standard
+       S_ILL=577,S_ISIL,// luce dello sfondo sul soggetto e silhouette, 0..100
+       MOSTRA_COL=579,  // solo a schermo: 1..4 mostra la selezione, il resto in grigio
+       NPAR=600 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
 enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_P=20,L_N=20+NPAR };
-// tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica (7 cerotto e 8 timbro lavorano sulla sorgente)
+// tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore (7 cerotto e 8 timbro lavorano sulla sorgente)
 enum { M_SOGG=0,M_SFONDO,M_VISO,M_PELLE,M_CORPO,M_CAPELLI,M_VESTITI,M_IRIDI,M_SCLERE,M_LABBRA,M_SOPRAC,M_CIELO };
 struct Maschera { int w=0,h=0; std::vector<uint8_t> d; };
 struct Livello { int w=0,h=0; std::vector<uint16_t> d; };      // rgb intercalato, codifica radice

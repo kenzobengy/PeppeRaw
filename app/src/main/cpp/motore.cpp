@@ -182,10 +182,11 @@ static void rumore(const Foto&f,const float*P,double s,Pl&p){float kl=P[RUM_L]/5
 static const int NL=2048;static const float LA=-13,LB=5;
 struct Toni{float t[4][NL+1];float mix;};
 static inline float legge(const float*t,float x){float q=(flog2(x>1e-6f?x:1e-6f)-LA)*(NL/(LB-LA));q=q<0?0:(q>NL-1?NL-1:q);int i=(int)q;float a=q-i;return t[i]*(1-a)+t[i+1]*a;}
+#include "profili.inc"
 static float curva(const float*c,float y){float q=cl(y,0,1)*(NCUR-1);int i=std::min(NCUR-2,(int)q);return c[i]+(c[i+1]-c[i])*(q-i);}
 static void faiToni(const Foto&f,const float*P,Toni&T){T.mix=f.raw?.5f:0;float con=P[CON]/25.f;if(con<0)con*=.34f;float lum=std::pow(1.78f,P[LUM]/25.f);
   float hp=std::max(0.f,P[ALTE])/100,sm=std::max(0.f,-P[OMBRE])/100,w=P[BIANCO]/50,b=P[NERO]/50;
-  for(int c=0;c<4;c++)for(int i=0;i<=NL;i++){float x=std::pow(2.f,LA+(LB-LA)*i/NL);float t=std::pow(x/HC,HA);float y=std::pow(t/(1+t),1/2.2f);
+  for(int c=0;c<4;c++)for(int i=0;i<=NL;i++){float x=std::pow(2.f,LA+(LB-LA)*i/NL);float t=std::pow(x/HC,HA);float y=std::pow(t/(1+t),1/2.2f);y=tonoProfilo((int)P[PROF],x,y);
     auto pk=[&](float A,float p,float q){return A*std::pow(y,p)*std::pow(std::max(0.f,1-y),q);};float d=0;
     d+=hp*pk(1.118f,4.46f,1.014f)+sm*pk(-1.435f,1.156f,3.173f)+(w>0?w*pk(.918f,5.85f,.876f):-w*pk(-.056f,4.96f,.5f))+(b<0?-b*pk(-.275f,.45f,5.47f):b*pk(.061f,.4f,5.3f));y=cl(y+d,0,1);
     if(con!=0)y=cl(y+con*5.362f*(y-.405f)*std::pow(y,1.607f)*std::pow(1-y,1.886f)*(1.f),0,1);
@@ -236,12 +237,13 @@ static void dettaglio(const Foto&f,const Prep&q,const Mappe&m,double s,int X,int
   #pragma omp parallel for simd schedule(static)
   for(size_t i=0;i<n;i++){float e=d[i];float v=y[i];float lim=.35f;e=e>lim?lim:(e<-lim?-lim:e);float k=molt>0&&v>.02f?e/v*molt:0;float a=e*(1-molt);o.r[i]+=a+o.r[i]*k;o.g[i]+=a+o.g[i]*k;o.b[i]+=a+o.b[i]*k;y[i]=v+e;}}
 // ---------- colore (Oklab) ----------
-struct Col{float a[9],ia[9];float h[361][3];bool hsl,inc,ruote,bn,qual;float bw[361];};
+struct Col{int prof=0;bool sel=false;float a[9],ia[9];float h[361][3];bool hsl,inc,ruote,bn,qual;float bw[361];};
 static const float HC8[8]={25,55,105,142,195,258,300,345};
-static void preparaCol(const float*P,Col&c){float t[9];mul3(OKM,P3_XYZ65,t);memcpy(c.a,t,36);inv3(t,c.ia);c.hsl=false;for(int i=0;i<24;i++)if(P[HSL+i]!=0)c.hsl=true;c.inc=P[INC_ON]>0;c.ruote=false;for(int i=0;i<11;i++)if((i==1||i==3||i==4||i==6||i==7||i==9||i==10)&&P[RUOTE+i]!=0)c.ruote=true;c.bn=P[BN]>0;
+static inline float pesoColore(float h,float C,float h0,float am,float sf){float d=std::fabs(h-h0);if(d>180)d=360-d;return (1-sst(am,am+std::max(1.f,sf),d))*sst(.012f,.035f,C);}
+static void preparaCol(const float*P,Col&c){c.prof=(int)P[PROF];c.sel=P[MOSTRA_COL]>0;for(int i=0;i<NCOL;i++)c.sel|=P[COL4+i*CN]>0;float t[9];mul3(OKM,P3_XYZ65,t);memcpy(c.a,t,36);inv3(t,c.ia);c.hsl=false;for(int i=0;i<24;i++)if(P[HSL+i]!=0)c.hsl=true;c.inc=P[INC_ON]>0;c.ruote=false;for(int i=0;i<11;i++)if((i==1||i==3||i==4||i==6||i==7||i==9||i==10)&&P[RUOTE+i]!=0)c.ruote=true;c.bn=P[BN]>0;
   static const float BC[6]={25,105,142,195,258,335};auto peso=[](const float*C,int n,float g,float*w){for(int i=0;i<n;i++)w[i]=0;for(int i=0;i<n;i++){float a=C[i],b=C[(i+1)%n];if(b<=a)b+=360;float x=g;if(x<a)x+=360;if(x>=a&&x<b){float k=(x-a)/(b-a);k=k*k*(3-2*k);w[i]=1-k;w[(i+1)%n]=k;return;}}};
   for(int g=0;g<=360;g++){float w[8];peso(HC8,8,g%360,w);for(int k=0;k<3;k++){float s=0;for(int i=0;i<8;i++)s+=w[i]*P[HSL+i*3+k];c.h[g][k]=s;}peso(BC,6,g%360,w);float s=0;for(int i=0;i<6;i++)s+=w[i]*P[BN_R+i];c.bw[g]=s;}
-  c.qual=c.hsl||c.inc||c.ruote||c.bn||P[SAT]!=0||P[ALONI]>0||P[PELLE]>0||(P[CHI]>0&&P[CHI_MET]==1);}
+  c.qual=c.prof>0||c.sel||c.hsl||c.inc||c.ruote||c.bn||P[SAT]!=0||P[ALONI]>0||P[PELLE]>0||(P[CHI]>0&&P[CHI_MET]==1);}
 static inline float fatan2(float y,float x){float a=std::fabs(x),b=std::fabs(y);float m=std::max(a,b);if(m<1e-9f)return 0;float t=std::min(a,b)/m,s=t*t;float r=((-.0464964749f*s+.15931422f)*s-.327622764f)*s*t+t;if(b>a)r=1.57079637f-r;if(x<0)r=3.14159274f-r;return y<0?-r:r;}
 static inline float pellePeso(float h,float C,float L){float d=std::fabs(h-52);if(d>180)d=360-d;return (1-sst(20,40,d))*sst(.015f,.04f,C)*(1-sst(.16f,.22f,C))*sst(.25f,.45f,L);}
 static inline float cub(float x){return x*x*x;}
@@ -250,43 +252,48 @@ static void colore(const float*P,const Col&c,Pl&o,const VF*base,const VF*fine){s
   #pragma omp parallel for schedule(static)
   for(size_t i=0;i<n;i++){float r=fpow(o.r[i],2.2f),g=fpow(o.g[i],2.2f),b=fpow(o.b[i],2.2f);const float*A=c.a;float l=A[0]*r+A[1]*g+A[2]*b,m=A[3]*r+A[4]*g+A[5]*b,s=A[6]*r+A[7]*g+A[8]*b;l=fpow(l,.33333334f);m=fpow(m,.33333334f);s=fpow(s,.33333334f);
     float L=.2104542553f*l+.7936177850f*m-.0040720468f*s,a=1.9779984951f*l-2.4285922050f*m+.4505937099f*s,q=.0259040371f*l+.7827717662f*m-.8086757660f*s;
-    float C=std::sqrt(a*a+q*q),h=fatan2(q,a)*57.29578f;if(h<0)h+=360;float h0=h;int ih=(int)h;float fh=h-ih;float pp=(prot||pu>0)?pellePeso(h,C,L):0;
+    float C=std::sqrt(a*a+q*q),h=fatan2(q,a)*57.29578f;if(h<0)h+=360;if(c.prof)coloreProfilo(c.prof,L,C,h);float h0=h;int ih=(int)h;float fh=h-ih;float C0=C;float pp=(prot||pu>0)?pellePeso(h,C,L):0;
     if(pu>0&&base&&pp>0){float d=(*fine)[i]-(*base)[i];L-=pu*pp*d*.95f*(1-sst(.06f,.16f,std::fabs(d)));}
     if(c.bn){float k=c.bw[ih]*(1-fh)+c.bw[ih+1]*fh;L*=1+k*.01f*std::min(1.f,C/.12f)*.6f;C=0;}
     if(c.hsl){float pc=std::min(1.f,C/.03f);const float*u=c.h[ih],*v=c.h[ih+1];float dh=u[0]+(v[0]-u[0])*fh,ds=u[1]+(v[1]-u[1])*fh,dl=u[2]+(v[2]-u[2])*fh;h+=dh*.35f*pc;C*=std::max(0.f,1+ds*.01f);L*=1+dl*.0035f*pc;}
+    float mos=1;if(c.sel)for(int k=0;k<NCOL;k++){const float*z=P+COL4+k*CN;if(z[C_ON]<=0)continue;float w=pesoColore(h0,C0,z[C_H],z[C_AMP],z[C_SFU]);if((int)P[MOSTRA_COL]==k+1)mos=w;h+=z[C_DT]*.45f*w;C*=std::max(0.f,1+z[C_DS]*.01f*w);L*=1+z[C_DL]*.004f*w;}
     if(c.inc){float d=h0-P[INC_H];if(d>180)d-=360;if(d<-180)d+=360;float w=(1-sst(16,42,std::fabs(d)))*sst(.40f,.56f,L)*sst(.008f,.03f,C)*(1-sst(.18f,.26f,C));h-=d*P[INC_UH]*.01f*w;C+=(P[INC_S]-C)*P[INC_US]*.01f*w;L+=(.72f-L)*P[INC_UL]*.0045f*w;h+=P[INC_DH]*.25f*w;C*=1+P[INC_DS]*.01f*w;L*=1+P[INC_DL]*.0035f*w;}
     if(sat<0)C*=1+sat;else if(sat>0){float k=sat*1.15f*std::max(.06f,1-C/.235f);if(prot)k*=1-.75f*pp;C*=1+k;}
     C*=enf;if(P[ALONI]>0){float d=std::fabs(h-308);if(d<45&&C>.03f)C*=1-P[ALONI]*.01f*(1-sst(25,45,d));}
+    if(P[MOSTRA_COL]>0)C*=mos;
     float hr=h*.017453293f;a=C*std::cos(hr);q=C*std::sin(hr);
     if(c.ruote){float ws=1-sst(.12f,.62f,L),wh=sst(.52f,.95f,L),wm=1-ws-wh;if(wm<0)wm=0;float z=std::min(1.f,L*4)*std::min(1.f,(1.04f-L)*6);a+=(R0[0]+ws*R1[0]+wm*R2[0]+wh*R3[0])*z;q+=(R0[1]+ws*R1[1]+wm*R2[1]+wh*R3[1])*z;L+=(ws*P[RUOTE+4]+wm*P[RUOTE+7]+wh*P[RUOTE+10])*.0014f*z;}
     l=cub(L+.3963377774f*a+.2158037573f*q);m=cub(L-.1055613458f*a-.0638541728f*q);s=cub(L-.0894841775f*a-1.2914855480f*q);const float*I=c.ia;
     r=I[0]*l+I[1]*m+I[2]*s;g=I[3]*l+I[4]*m+I[5]*s;b=I[6]*l+I[7]*m+I[8]*s;o.r[i]=fpow(r,.45454547f);o.g[i]=fpow(g,.45454547f);o.b[i]=fpow(b,.45454547f);}}
 // ---------- maschere ----------
-static void pesoUno(const Foto&f,const Geo&g,const float*L,double s,int X,int Y,int W,int H,const VF&lum,VF&w){w.resize((size_t)W*H);int t=(int)L[L_TIPO];const Maschera*mk=nullptr;{int k=(int)L[L_MASK];if(k>=0&&k<(int)f.masch.size()&&f.masch[k].w>1)mk=&f.masch[k];}bool ras=t==3||t==6,due=mk&&!ras&&mk->d.size()>=(size_t)mk->w*mk->h*2;
+static void pesoUno(const Foto&f,const Geo&g,const float*L,double s,int X,int Y,int W,int H,const VF&lum,VF&w,const VF*tin){w.resize((size_t)W*H);int t=(int)L[L_TIPO];const Maschera*mk=nullptr;{int k=(int)L[L_MASK];if(k>=0&&k<(int)f.masch.size()&&f.masch[k].w>1)mk=&f.masch[k];}bool ras=t==3||t==6,due=mk&&!ras&&mk->d.size()>=(size_t)mk->w*mk->h*2;
   float asp=(float)f.w/f.h;float x0=L[L_X0]*asp,y0=L[L_Y0],x1=L[L_X1]*asp,y1=L[L_Y1];float dx=x1-x0,dy=y1-y0,dd=std::max(1e-6f,dx*dx+dy*dy);float sf=std::max(.02f,L[L_SFUMA]/100);
   #pragma omp parallel for schedule(static)
   for(int y=0;y<H;y++)for(int x=0;x<W;x++){size_t i=(size_t)y*W+x;double u,v;src(g,(X+x+.5)/s,(Y+y+.5)/s,u,v);float a=u/f.w*asp,b=v/f.h,k=1;auto rs=[&](size_t o){float p=cl((float)(u/f.w)*mk->w-.5f,0,mk->w-1.001f),q=cl((float)(v/f.h)*mk->h-.5f,0,mk->h-1.001f);int pi=(int)p,qi=(int)q;p-=pi;q-=qi;const uint8_t*z=&mk->d[o+(size_t)qi*mk->w+pi];return ((z[0]*(1-p)+z[1]*p)*(1-q)+(z[mk->w]*(1-p)+z[mk->w+1]*p)*q)/255;};
     if(t==1){k=1-sst(0,1,((a-x0)*dx+(b-y0)*dy)/dd);}
     else if(t==2){float rx=std::max(.005f,std::fabs(dx)),ry=std::max(.005f,std::fabs(dy));float r=std::sqrt((a-x0)*(a-x0)/(rx*rx)+(b-y0)*(b-y0)/(ry*ry));k=1-sst(1-sf,1+sf*.25f,r);}
-    else if(ras)k=mk?rs(0):0;
+    else if(ras)k=mk?rs(0):0;else if(t==9)k=tin&&!tin->empty()?pesoColore((*tin)[i*2],(*tin)[i*2+1],L[L_X0],L[L_X1],L[L_Y1]):0;
     if(L[L_LMIN]>0||L[L_LMAX]<255){float l=lum[i]*255;float q=8+sf*40;k*=(L[L_LMIN]>0?sst(L[L_LMIN]-q,L[L_LMIN]+q,l):1)*(L[L_LMAX]<255?1-sst(L[L_LMAX]-q,L[L_LMAX]+q,l):1);}
     if(L[L_INV]>0)k=1-k;if(due){k*=1-rs((size_t)mk->w*mk->h);k=std::max(k,rs(0));}w[i]=k;}}
-static void pesoMasch(const Foto&f,const Geo&g,const float*Lv,int nL,int n,double s,int X,int Y,int W,int H,const VF&lum,VF&w){const float*L=Lv+n*L_N;pesoUno(f,g,L,s,X,Y,W,H,lum,w);int c=(int)L[L_COMB],o=(int)L[L_CON];if(c>0&&o>=0&&o<nL&&o!=n){VF z;pesoUno(f,g,Lv+o*L_N,s,X,Y,W,H,lum,z);for(size_t i=0;i<w.size();i++)w[i]=c==1?std::max(w[i],z[i]):c==2?w[i]*(1-z[i]):std::min(w[i],z[i]);}float op=L[L_OPAC]/100;if(op!=1)for(float&z:w)z*=op;}
+static void pesoMasch(const Foto&f,const Geo&g,const float*Lv,int nL,int n,double s,int X,int Y,int W,int H,const VF&lum,VF&w,const VF*tin){const float*L=Lv+n*L_N;pesoUno(f,g,L,s,X,Y,W,H,lum,w,tin);int c=(int)L[L_COMB],o=(int)L[L_CON];if(c>0&&o>=0&&o<nL&&o!=n){VF z;pesoUno(f,g,Lv+o*L_N,s,X,Y,W,H,lum,z,tin);for(size_t i=0;i<w.size();i++)w[i]=c==1?std::max(w[i],z[i]):c==2?w[i]*(1-z[i]):std::min(w[i],z[i]);}float op=L[L_OPAC]/100;if(op!=1)for(float&z:w)z*=op;}
 static void unisci(const Foto&f,const float*P,const float*L,float*Q){memcpy(Q,L+L_P,sizeof(float)*NPAR);for(int i=DIST;i<=CROP+3;i++)Q[i]=P[i];Q[SPAZIO]=P[SPAZIO];Q[KELVIN]=P[KELVIN];Q[TINTA]=P[TINTA];float k=P[KELVIN]>0?P[KELVIN]:f.kelvin0,t=P[KELVIN]>0?P[TINTA]:f.tinta0;if(L[L_CALDO]!=0||L[L_VERDE]!=0){Q[KELVIN]=cl(1e6f/(1e6f/k-L[L_CALDO]*1.2f),1900,16000);Q[TINTA]=t+L[L_VERDE];}}
 static inline uint32_t mesc(uint32_t x){x^=x>>16;x*=0x7feb352d;x^=x>>15;x*=0x846ca68b;x^=x>>16;return x;}
 static void soloPersona(const Foto&f,const Scontorno&S,const Geo&g,const float*P,double s,int X,int Y,Pl&in,VF&al);
-static void sviluppa(Foto&f,const Geo&g,const float*P,const float*Lv,int nL,double s,int X,int Y,int W,int H,int mostra,Pl&acc,VF&mostraW,VF*alfa){double u=std::max(f.w,f.h)/6016.*s;Pl in;campiona(f,g,s,X,Y,W,H,in);rumore(f,P,s,in);if(alfa){auto S=std::atomic_load(&f.scont);if(S)soloPersona(f,*S,g,P,s,X,Y,in,*alfa);}vignetta(f,g,P,s,X,Y,W,H,in);VF lum;
-  for(int k=-1;k<nL;k++){float Q[NPAR];VF pm;if(k>=0){const float*L=Lv+k*L_N;int t=(int)L[L_TIPO];if(t<=0||t>6||L[L_OPAC]<=0){if(k!=mostra||t>6)continue;}pesoMasch(f,g,Lv,nL,k,s,X,Y,W,H,lum,pm);if(k==mostra)mostraW=pm;float mx=0;for(float v:pm)mx=std::max(mx,v);if(mx<.002f)continue;unisci(f,P,L,Q);}else memcpy(Q,P,sizeof Q);
+static void sviluppa(Foto&f,const Geo&g,const float*P,const float*Lv,int nL,double s,int X,int Y,int W,int H,int mostra,Pl&acc,VF&mostraW,VF*alfa){double u=std::max(f.w,f.h)/6016.*s;Pl in;campiona(f,g,s,X,Y,W,H,in);rumore(f,P,s,in);if(alfa){auto S=std::atomic_load(&f.scont);if(S)soloPersona(f,*S,g,P,s,X,Y,in,*alfa);}vignetta(f,g,P,s,X,Y,W,H,in);VF lum,tin;bool perCol=false;for(int k=0;k<nL;k++)perCol|=(int)Lv[k*L_N+L_TIPO]==9;
+  for(int k=-1;k<nL;k++){float Q[NPAR];VF pm;if(k>=0){const float*L=Lv+k*L_N;int t=(int)L[L_TIPO];bool no=t<=0||(t>6&&t!=9);if(no||L[L_OPAC]<=0){if(k!=mostra||no)continue;}pesoMasch(f,g,Lv,nL,k,s,X,Y,W,H,lum,pm,&tin);if(k==mostra)mostraW=pm;float mx=0;for(float v:pm)mx=std::max(mx,v);if(mx<.002f)continue;unisci(f,P,L,Q);}else memcpy(Q,P,sizeof Q);
     Prep q;prepara(f,Q,q);Mappe m;mappe(f,g,q,m);Pl o;VF yy;toni(q,&m,s,X,Y,in,o,yy);if(k<0)lum=yy;dettaglio(f,q,m,s,X,Y,o,yy);Col c;preparaCol(Q,c);
+    if(k<0&&perCol){tin.resize(yy.size()*2);
+      #pragma omp parallel for schedule(static)
+      for(size_t i=0;i<yy.size();i++){float r=fpow(std::max(0.f,o.r[i]),2.2f),g1=fpow(std::max(0.f,o.g[i]),2.2f),b=fpow(std::max(0.f,o.b[i]),2.2f);const float*A=c.a;float l=std::cbrt(A[0]*r+A[1]*g1+A[2]*b),m1=std::cbrt(A[3]*r+A[4]*g1+A[5]*b),s1=std::cbrt(A[6]*r+A[7]*g1+A[8]*b);float a=1.9779984951f*l-2.4285922050f*m1+.4505937099f*s1,q1=.0259040371f*l+.7827717662f*m1-.8086757660f*s1;float h=fatan2(q1,a)*57.29578f,C=std::sqrt(a*a+q1*q1),Lq=.5f;if(h<0)h+=360;coloreProfilo(c.prof,Lq,C,h);tin[i*2]=h;tin[i*2+1]=C;}}
     if(c.qual){VF a,b;bool pe=Q[PELLE]>0;if(pe){size_t n=yy.size();a.resize(n);b.resize(n);float tr=1-Q[PELLE_TRAMA]/60;sfoca(&yy[0],&b[0],W,H,std::max(.3f,(float)(3.2*u*tr)));VF A,B;guidato(b,W,H,std::max(2,(int)(20*u)),.0022f,A,B);for(size_t i=0;i<n;i++)a[i]=A[i]*b[i]+B[i];}colore(Q,c,o,pe?&a:nullptr,pe?&b:nullptr);}
-    if(k<0)acc=std::move(o);else{size_t n=pm.size();
+    if(k<0){acc=std::move(o);}else{size_t n=pm.size();
       #pragma omp parallel for simd schedule(static)
       for(size_t i=0;i<n;i++){float z=pm[i];acc.r[i]+=(o.r[i]-acc.r[i])*z;acc.g[i]+=(o.g[i]-acc.g[i])*z;acc.b[i]+=(o.b[i]-acc.b[i])*z;}}}}
 static void rifaiMip(Foto&f,int x,int y,int w,int h);
 #include "persona.inc"
 #include "sfondo.inc"
 void rendi(Foto&f,const float*P,const float*Lv,int nL,double s,int x,int y,int w,int h,uint8_t*o8,int stride,uint16_t*o16,int mostra){
-  Geo g=geo(f,P);double u=std::max(f.w,f.h)/6016.*s;int mg=(int)std::ceil(8+(s>.6?34:14)*1.0);bool grande=false;for(int k=-1;k<nL;k++){const float*q=k<0?P:Lv+k*L_N+L_P;if(q[CHI]<0||q[PELLE]>0)grande=true;}if(grande)mg=std::max(mg,(int)(60*u)+8);
+  KBIANCO=P[KELVIN]>0?P[KELVIN]:f.kelvin0;Geo g=geo(f,P);std::vector<float>QS(NPAR);if(std::atomic_load(&f.pers)&&luceDelloSfondo(f,g,P,&QS[0]))P=&QS[0];double u=std::max(f.w,f.h)/6016.*s;int mg=(int)std::ceil(8+(s>.6?34:14)*1.0);bool grande=false;for(int k=-1;k<nL;k++){const float*q=k<0?P:Lv+k*L_N+L_P;if(q[CHI]<0||q[PELLE]>0)grande=true;}if(grande)mg=std::max(mg,(int)(60*u)+8);
   int X=x-mg,Y=y-mg,W=w+2*mg,H=h+2*mg;Pl acc;VF mostraW,al;bool sf=P[SF+S_TIPO]>0&&std::atomic_load(&f.scont);sviluppa(f,g,P,Lv,nL,s,X,Y,W,H,mostra,acc,mostraW,sf?&al:nullptr);ritocca(f,g,P,Lv,nL,s,X,Y,acc);luci(f,g,P,s,X,Y,W,H,sf?&al:nullptr,acc);if(sf)incolla(f,g,P,s,X,Y,W,H,al,acc);if(dietro(P)&&std::atomic_load(&f.pers))velo(f,g,P,s,X,Y,W,H,acc);
   if(mostra==-2||mostra==-3){auto S=std::atomic_load(&f.scont);if(S){mostraW.clear();for(int j=0;j<H;j++)for(int t=0;t<W;t++){double a,b;src(g,(X+t+.5)/s,(Y+j+.5)/s,a,b);float z=alfaDi(*S,a/f.w,b/f.h);size_t i=(size_t)j*W+t;if(mostra==-2){acc.r[i]=acc.r[i]*z+.95f*(1-z);acc.g[i]=acc.g[i]*z+.12f*(1-z);acc.b[i]=acc.b[i]*z+.10f*(1-z);}else acc.r[i]=acc.g[i]=acc.b[i]=z;}}}
   // uscita
@@ -307,7 +314,7 @@ void rendi(Foto&f,const float*P,const float*Lv,int nL,double s,int x,int y,int w
 // ---------- strumenti ----------
 static void mediaCam(Foto&f,const float*P,float u,float v,float*c){Geo g=geo(f,P);double a,b;src(g,u*g.W,v*g.H,a,b);const Livello&m=f.mip[std::min<int>(1,f.mip.size()-1)];int x=a/f.w*m.w,y=b/f.h*m.h,R=std::max(3,m.w/500);double s[3]={0,0,0};int n=0;for(int j=-R;j<=R;j++)for(int i=-R;i<=R;i++){int X=std::min(m.w-1,std::max(0,x+i)),Y=std::min(m.h-1,std::max(0,y+j));const uint16_t*p=&m.d[((size_t)Y*m.w+X)*3];for(int k=0;k<3;k++)s[k]+=dec(p[k]);n++;}for(int k=0;k<3;k++)c[k]=s[k]/n;}
 void contagocce(Foto&f,const float*P,float u,float v,float&K,float&t){float c[3];mediaCam(f,P,u,v,c);float a[3];neutro(f,f.kelvin0,f.tinta0,a);for(int i=0;i<3;i++)c[i]=std::max(1e-5f,c[i])*a[i];float g=c[1];for(float&x:c)x/=g;cercaKT(f,c,K,t);}
-void coloreIn(Foto&f,const float*P,float u,float v,float*o){Geo g=geo(f,P);std::vector<uint8_t>b(16*16*4);float Q[NPAR];memcpy(Q,P,sizeof Q);Q[INC_ON]=0;Q[SF]=0;Q[SPAZIO]=1;double s=std::min(1.,900/std::max(g.W,g.H));rendi(f,Q,nullptr,0,s,(int)(u*g.W*s)-8,(int)(v*g.H*s)-8,16,16,&b[0],64,nullptr);float r[3]={0,0,0};for(int i=0;i<256;i++)for(int c=0;c<3;c++)r[c]+=linSp(b[i*4+c]/255.f,0)/256;
+void coloreIn(Foto&f,const float*P,float u,float v,float*o){Geo g=geo(f,P);std::vector<uint8_t>b(16*16*4);float Q[NPAR];memcpy(Q,P,sizeof Q);Q[INC_ON]=0;Q[SF]=0;Q[SPAZIO]=1;Q[MOSTRA_COL]=0;double s=std::min(1.,900/std::max(g.W,g.H));rendi(f,Q,nullptr,0,s,(int)(u*g.W*s)-8,(int)(v*g.H*s)-8,16,16,&b[0],64,nullptr);float r[3]={0,0,0};for(int i=0;i<256;i++)for(int c=0;c<3;c++)r[c]+=linSp(b[i*4+c]/255.f,0)/256;
   float t[9];mul3(OKM,P3_XYZ65,t);float l[3];ap(t,r,l);for(float&x:l)x=std::cbrt(x);float L=.2104542553f*l[0]+.7936177850f*l[1]-.0040720468f*l[2],a=1.9779984951f*l[0]-2.4285922050f*l[1]+.4505937099f*l[2],q=.0259040371f*l[0]+.7827717662f*l[1]-.8086757660f*l[2];float h=std::atan2(q,a)*57.29578f;o[0]=L;o[1]=std::hypot(a,q);o[2]=h<0?h+360:h;}
 void autom(Foto&f,const float*P,float*o){const Livello&m=f.mip.back();float Q[NPAR];memcpy(Q,P,sizeof Q);Q[ESP]=0;Prep q;prepara(f,Q,q);std::vector<float>v;for(size_t i=0;i<(size_t)m.w*m.h;i++){float c[3]={dec(m.d[i*3]),dec(m.d[i*3+1]),dec(m.d[i*3+2])},r[3];ap(q.M,c,r);v.push_back(std::max(1e-5f,YP[0]*r[0]+YP[1]*r[1]+YP[2]*r[2]));}std::sort(v.begin(),v.end());auto pc=[&](double p){return v[(size_t)((v.size()-1)*p)];};
   float med=std::log2(.17f/pc(.5)),alt=std::log2(.75f/pc(.985));float e=med*.6f;e=std::min(e,alt+.5f);e=cl(e,-2.5f,2.5f);o[0]=std::round(e*20)/20;float hi=pc(.985)*std::pow(2.f,o[0]),lo=pc(.1)*std::pow(2.f,o[0]);o[1]=-std::round(cl((hi-.62f)*75,0,60));o[2]=std::round(cl((.03f-lo)*1200,0,35));}

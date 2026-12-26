@@ -41,7 +41,7 @@ void fluido(Foto&f,int modo,const float*xy,int n,float rg,float forza){if(modo==
   for(size_t i=0;i<p.size();i++){float cx=p[i].first,cy=p[i].second,mx=0,my=0;if(i){mx=cx-p[i-1].first;my=cy-p[i-1].second;}if(modo==0&&!i)continue;float peso=1;if(modo>0&&modo<4){if(!i){if(n>1)continue;}else peso=std::min(1.f,std::hypot(mx,my)/(rg*.18f));} // cresce col cammino fatto, non col numero di pezzi in cui arriva il tratto
     int x0=std::max(0,(int)((cx-rg)*CL)),x1=std::min(c->w-1,(int)((cx+rg)*CL)+1),y0=std::max(0,(int)((cy-rg)*CL)),y1=std::min(c->h-1,(int)((cy+rg)*CL)+1);if(x1<=x0||y1<=y0)continue;int W=x1-x0+1;std::vector<float>o((size_t)W*(y1-y0+1)*2);
     for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){float u=x/(float)CL,w=y/(float)CL,r2=((u-cx)*(u-cx)+(w-cy)*(w-cy))/(rg*rg);float*t=&o[((size_t)(y-y0)*W+x-x0)*2];const float*z=&c->d[((size_t)y*c->w+x)*2];t[0]=z[0];t[1]=z[1];if(r2>=1)continue;float g=(1-r2)*(1-r2);if(modo>=4){uint8_t&b=f.blocca[(size_t)y*c->w+x];float q=std::min(1.f,g*2.2f);b=(uint8_t)(modo==4?std::max((float)b,q*255):std::min((float)b,255-q*255));continue;}g*=(1-r2*.6f)*forza*peso*blocco(f,x,y);
-      if(modo==3){t[0]*=1-g*.5f;t[1]*=1-g*.5f;continue;}float dx=0,dy=0;if(modo==0){dx=-mx*g;dy=-my*g;}else{float k=(modo==1?.055f:-.055f)*g;dx=(u-cx)*k;dy=(w-cy)*k;}float a,b;leggiC(*c,u+dx,w+dy,a,b);t[0]=a+dx;t[1]=b+dy;}
+      if(modo==3){t[0]*=1-g*.5f;t[1]*=1-g*.5f;continue;}float dx=0,dy=0;if(modo==0){dx=-mx*g;dy=-my*g;}else{float k=(modo==1?.10f:-.10f)*g;dx=(u-cx)*k;dy=(w-cy)*k;}float a,b;leggiC(*c,u+dx,w+dy,a,b);t[0]=a+dx;t[1]=b+dy;}
     if(modo<4)for(int y=y0;y<=y1;y++)memcpy(&c->d[((size_t)y*c->w+x0)*2],&o[(size_t)(y-y0)*W*2],W*8);}
   std::atomic_store(&f.pennello,c);}
 // cursori del viso: spostamenti calcolati dai punti riconosciuti
