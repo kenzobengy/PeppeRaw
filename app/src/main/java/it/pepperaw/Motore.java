@@ -45,5 +45,9 @@ public final class Motore {
     /** Disegni pronti: 0 il murale, da 1 a 10 le finestre. Colori non premoltiplicati. */
     public static native void murale(int n,Bitmap b);
     public static native void sfondo(long h,Bitmap b,int spazio);
+    /** Oggetto preso con due tratti di dito: d ha due piani w*hh, prendi e lascia fuori. */
+    public static native byte[] selezione(long h,int w,int hh,byte[] d,boolean senzaPersona);
+    /** Dove sta la luce vera dietro la persona: x, y e quanto la foto somiglia a un controluce. */
+    public static native float[] trovaLuce(long h,float[] p);
     public static native float[] armonizza(long h,float[] p);
 }

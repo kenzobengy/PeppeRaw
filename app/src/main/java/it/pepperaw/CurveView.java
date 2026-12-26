@@ -32,7 +32,7 @@ public class CurveView extends View {
                 if(dop&&v>0&&v<l.size()-1){ l.remove(v); att=-1; preso=secco=false; a.cambiata(true); invalidate(); return false; }
                 if(preso){ getParent().requestDisallowInterceptTouchEvent(true); att=v; invalidate(); } return true;
             case MotionEvent.ACTION_MOVE: if(secco&&Math.hypot(e.getX()-ux,e.getY()-uy)>slop) secco=false; if(!preso||Math.hypot(e.getX()-ux,e.getY()-uy)<slop*.5f&&ultimo>0) return true; ultimo=0; float lo=att==0?0:l.get(att-1)[0]+.02f,hi=att==l.size()-1?1:l.get(att+1)[0]-.02f; l.get(att)[0]=Math.max(lo,Math.min(hi,x)); l.get(att)[1]=y; a.cambiata(false); invalidate(); return true;
-            case MotionEvent.ACTION_UP: performClick(); if(secco&&e.getEventTime()-e.getDownTime()<450&&l.size()<12){ int i=0; while(i<l.size()&&l.get(i)[0]<x) i++; if(i>0&&i<l.size()&&x-l.get(i-1)[0]>.015f&&l.get(i)[0]-x>.015f){ float[] t=Regola.tabella(l,257); l.add(i,new float[]{x,t[Math.round(x*256)]}); att=i; } secco=false; a.cambiata(true); invalidate(); } else if(preso){ preso=false; a.cambiata(true); } return true;
+            case MotionEvent.ACTION_UP: performClick(); if(secco&&e.getEventTime()-e.getDownTime()<800&&l.size()<12){ int i=0; while(i<l.size()&&l.get(i)[0]<x) i++; if(i>0&&i<l.size()&&x-l.get(i-1)[0]>.015f&&l.get(i)[0]-x>.015f){ float[] t=Regola.tabella(l,257); l.add(i,new float[]{x,t[Math.round(x*256)]}); att=i; } secco=false; a.cambiata(true); invalidate(); } else if(preso){ preso=false; a.cambiata(true); } return true;
             case MotionEvent.ACTION_CANCEL: secco=false; if(preso){ preso=false; a.cambiata(true); } return true; default: return true; } }
     @Override public boolean performClick(){ return super.performClick(); }
 }

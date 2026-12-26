@@ -6,12 +6,12 @@ import org.json.*;
 /** Tutte le regolazioni di una foto. L'originale non viene mai toccato: si salva solo questo. */
 public class Regola {
     // stessi indici di motore.h
-    public static final int ESP=0,CON=1,LUM=2,SAT=3,ALTE=4,OMBRE=5,BIANCO=6,NERO=7,CHI=8,CHI_MET=9,STR=10,KELVIN=11,TINTA=12,FOSCHIA=13,VIGN=14,NIT=15,NIT_RAG=16,NIT_SOG=17,RUM_L=18,RUM_DET=19,RUM_C=20,GRANA=21,GRANA_DIM=22,PROT_PELLE=23,PELLE=24,PELLE_TRAMA=25,BN=26,BN_R=27,HSL=33,RUOTE=57,INC_H=68,INC_UH=69,INC_US=70,INC_UL=71,INC_DH=72,INC_DS=73,INC_DL=74,INC_ON=75,LIV_LO=76,LIV_G=77,LIV_HI=78,LIV_OLO=79,LIV_OHI=80,DIST=81,CA_R=82,CA_B=83,CAD_LUCE=84,ROT90=85,FLIP=86,ANGOLO=87,CROP=88,SPAZIO=92,ALONI=93,INC_S=94,CURVE=100,NCUR=33,VIS=265,VN=36,NVISI=4,FLU_FORZA=409,SF=410,LUCI=434,LUN=12,NLUCI=4,LSOG=482,GUN=10,NSOG=3,LDIE=512,DUN=12,NDIE=2,COL4=536,CN=10,NCOL=4,C_ON=0,C_H=1,C_AMP=2,C_SFU=3,C_DT=4,C_DS=5,C_DL=6,PROF=576,S_ILL=577,S_ISIL=578,MOSTRA_COL=579,SIL=580,Z_X=581,Z_Y=582,Z_FORZA=583,Z_ALONE=584,Z_DISCO=585,Z_BORDO=586,Z_FUMO=587,Z_RIFL=588,Z_RIEMP=589,Z_BUIOS=590,Z_BUIOF=591,Z_TINTA=592,Z_SAT=593,Z_SOLE=594,Z_FONTE=595,Z_MACC=596,Z_VELO=597,NPAR=600;
+    public static final int ESP=0,CON=1,LUM=2,SAT=3,ALTE=4,OMBRE=5,BIANCO=6,NERO=7,CHI=8,CHI_MET=9,STR=10,KELVIN=11,TINTA=12,FOSCHIA=13,VIGN=14,NIT=15,NIT_RAG=16,NIT_SOG=17,RUM_L=18,RUM_DET=19,RUM_C=20,GRANA=21,GRANA_DIM=22,PROT_PELLE=23,PELLE=24,PELLE_TRAMA=25,BN=26,BN_R=27,HSL=33,RUOTE=57,INC_H=68,INC_UH=69,INC_US=70,INC_UL=71,INC_DH=72,INC_DS=73,INC_DL=74,INC_ON=75,LIV_LO=76,LIV_G=77,LIV_HI=78,LIV_OLO=79,LIV_OHI=80,DIST=81,CA_R=82,CA_B=83,CAD_LUCE=84,ROT90=85,FLIP=86,ANGOLO=87,CROP=88,SPAZIO=92,ALONI=93,INC_S=94,CURVE=100,NCUR=33,VIS=265,VN=36,NVISI=4,FLU_FORZA=409,SF=410,LUCI=434,LUN=12,NLUCI=4,LSOG=482,GUN=10,NSOG=3,LDIE=512,DUN=12,NDIE=2,COL4=536,CN=10,NCOL=4,C_ON=0,C_H=1,C_AMP=2,C_SFU=3,C_DT=4,C_DS=5,C_DL=6,PROF=576,S_ILL=577,S_ISIL=578,MOSTRA_COL=579,SIL=580,Z_X=581,Z_Y=582,Z_FORZA=583,Z_ALONE=584,Z_DISCO=585,Z_BORDO=586,Z_FUMO=587,Z_RIFL=588,Z_RIEMP=589,Z_BUIOS=590,Z_BUIOF=591,Z_TINTA=592,Z_SAT=593,Z_SOLE=594,Z_FONTE=595,Z_MACC=596,Z_VELO=597,Z_VERA=598,LISCIA=599,Z_FASCI=600,NPAR=620;
     public static final int R_BORSE=0,R_OMBRA=1,R_MACCHIE=2,R_UNIF=3,R_TRAMA=4,R_CONT=5,R_IR_S=6,R_IR_D=7,R_SC_S=8,R_SC_D=9,R_DENTI=10,R_FORZA=11,O_GR_S=12,O_GR_D=16,O_DIST=20,N_AL=21,N_LA=22,B_SORR=23,B_LA=24,B_AL=25,B_SUP=26,B_INF=27,V_FRONTE=28,V_MENTO=29,V_MAND=30,V_LA=31,V_AL=32;
     public static final int S_TIPO=0,S_DIST=1,S_GRAND=2,S_X=3,S_Y=4,S_SFOC=5,S_TINTA=6,S_TSAT=7,S_LUM=8,S_CON=9,S_CAL=10,S_SAT=11,S_GRANA=12,S_AVV=13,S_FUS=14,S_OMBRA=15,S_CHIAZZE=16,S_BORDO=17,S_MORB=18,S_SPEC=19,S_ALONE=20,S_NOPIA=22;
-    public static final int L_TIPO=0,L_INV=1,L_OPAC=2,L_X0=3,L_Y0=4,L_X1=5,L_Y1=6,L_SFUMA=7,L_LMIN=8,L_LMAX=9,L_MASK=10,L_CALDO=11,L_VERDE=12,L_COMB=13,L_CON=14,L_AUTO=15,L_VISO=16,L_P=20,L_N=20+NPAR;
-    public static final int SFUMATURA=1,CERCHIO=2,PENNELLO=3,TONO=4,INTERO=5,AUTO=6,CEROTTO=7,TIMBRO=8,COLORE=9;
-    public static final String[] TIPI={"","Sfumatura","Cerchio","Pennello","Tono","Intera foto","Automatica","Cerotto","Timbro","Colore"};
+    public static final int L_TIPO=0,L_INV=1,L_OPAC=2,L_X0=3,L_Y0=4,L_X1=5,L_Y1=6,L_SFUMA=7,L_LMIN=8,L_LMAX=9,L_MASK=10,L_CALDO=11,L_VERDE=12,L_COMB=13,L_CON=14,L_AUTO=15,L_VISO=16,L_COPRE=17,L_TINTA=18,L_UNIF=19,L_P=20,L_N=20+NPAR;
+    public static final int SFUMATURA=1,CERCHIO=2,PENNELLO=3,TONO=4,INTERO=5,AUTO=6,CEROTTO=7,TIMBRO=8,COLORE=9,OGGETTO=10;
+    public static final String[] TIPI={"","Sfumatura","Cerchio","Pennello","Tono","Intera foto","Automatica","Cerotto","Timbro","Colore","Oggetto"};
     public static final String[] AUTOM={"Soggetto","Sfondo","Viso","Pelle","Corpo","Capelli","Vestiti","Iridi","Bianco degli occhi","Labbra","Sopracciglia","Cielo"};
     private static final float[] DEF=neutro();
     private static float[] neutro(){ float[] p=new float[NPAR]; p[NIT]=100; p[NIT_RAG]=.8f; p[NIT_SOG]=1; p[RUM_L]=50; p[RUM_DET]=50; p[RUM_C]=50; p[LIV_HI]=255; p[LIV_OHI]=255; p[CROP+2]=1; p[CROP+3]=1; p[GRANA_DIM]=20; for(int c=0;c<5;c++) for(int i=0;i<NCUR;i++) p[CURVE+c*NCUR+i]=i/(float)(NCUR-1);
@@ -26,7 +26,7 @@ public class Regola {
     public static class Corr { public float raggio,morbido,dx,dy; public boolean trova=true; public float[] xy=new float[0]; }
     public static class Livello { public String nome; public float[] v=new float[L_P]; public float[] p=DEF.clone(); public ArrayList<ArrayList<float[]>> curve=new ArrayList<>(); public ArrayList<Tratto> tratti=new ArrayList<>(); public ArrayList<Corr> corr=new ArrayList<>(); public boolean acceso=true;
         Livello(){ for(int i=0;i<5;i++) curve.add(dritta()); }
-        public Livello(int tipo){ this(); nome=TIPI[tipo]; v[L_TIPO]=tipo; v[L_OPAC]=100; v[L_LMAX]=255; v[L_SFUMA]=50; v[L_CON]=-1; v[L_VISO]=-1; if(tipo==SFUMATURA){ v[L_X0]=.5f; v[L_Y0]=.15f; v[L_X1]=.5f; v[L_Y1]=.55f; } else if(tipo==CERCHIO){ v[L_X0]=.5f; v[L_Y0]=.45f; v[L_X1]=.7f; v[L_Y1]=.65f; } else if(tipo==TONO) v[L_LMIN]=170; }
+        public Livello(int tipo){ this(); nome=TIPI[tipo]; v[L_TIPO]=tipo; v[L_OPAC]=100; v[L_LMAX]=255; v[L_SFUMA]=50; v[L_CON]=-1; v[L_VISO]=-1; if(tipo==SFUMATURA){ v[L_X0]=.5f; v[L_Y0]=.15f; v[L_X1]=.5f; v[L_Y1]=.55f; } else if(tipo==CERCHIO){ v[L_X0]=.5f; v[L_Y0]=.45f; v[L_X1]=.7f; v[L_Y1]=.65f; } else if(tipo==TONO) v[L_LMIN]=170; else if(tipo==OGGETTO){ v[L_TINTA]=0x3F86C9; v[L_COPRE]=100; v[L_UNIF]=50; } }
         public static Livello auto(int quale){ Livello l=new Livello(AUTO); l.v[L_AUTO]=quale; l.nome=AUTOM[quale]; return l; }
         public int tipo(){ return (int)v[L_TIPO]; }
         public boolean ritocco(){ return tipo()==CEROTTO||tipo()==TIMBRO; } }
@@ -61,7 +61,7 @@ public class Regola {
     public boolean bloccaSfondo(){ if(blocca) return true; for(Tratto t:fluidi) if(t.modo==6) return true; return false; }
     /** Disegno che serve allo sfondo scelto: 0 il murale, da 1 a 10 le finestre, -1 nessuno. */
     public int disegno(){ int t=(int)p[SF]; return (t==10||t==13)&&p[SF+S_NOPIA]<=0?0:t>=21&&t<=30?t-20:-1; }
-    public boolean luci(){ if(p[SIL]>0) return true; for(int i=0;i<NLUCI;i++) if(p[LUCI+i*LUN]>0) return true; for(int i=0;i<NSOG;i++) if(p[LSOG+i*GUN]>0) return true; for(int i=0;i<NDIE;i++) if(p[LDIE+i*DUN]>0) return true; return false; }
+    public boolean luci(){ if(p[SIL]>0||p[LISCIA]>0) return true; for(int i=0;i<NLUCI;i++) if(p[LUCI+i*LUN]>0) return true; for(int i=0;i<NSOG;i++) if(p[LSOG+i*GUN]>0) return true; for(int i=0;i<NDIE;i++) if(p[LDIE+i*DUN]>0) return true; return false; }
 
     public Regola copia(){ return da(json()); }
     public boolean toccata(){ return !json().equals(new Regola().json()); }

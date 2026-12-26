@@ -1,0 +1,44 @@
+// ---------- selezione di un oggetto da due tratti di dito, e tinta coprente ----------
+/** Colori di una zona: poche nuvole nello spazio (luce, rosso-verde, giallo-blu). */
+struct Nuvole{int n=0;float m[8][3],v[8][3],p[8];};
+static void nuvole(const std::vector<std::array<float,3>>&a,int K,Nuvole&N){N.n=0;if(a.size()<4)return;size_t T=a.size();K=std::min(K,(int)std::max<size_t>(1,T/20));
+  std::vector<size_t>c{T/2};std::vector<float>d(T,1e9f);while((int)c.size()<K){size_t b=0;float bd=-1;for(size_t i=0;i<T;i++){float e=0;for(int k=0;k<3;k++){float z=a[i][k]-a[c.back()][k];e+=z*z;}d[i]=std::min(d[i],e);float r=d[i]*(.55f+.45f*((i*2654435761u)%1000)/1000.f);if(r>bd){bd=r;b=i;}}if(bd<1e-5f)break;c.push_back(b);}
+  K=c.size();float m[8][3];for(int k=0;k<K;k++)for(int j=0;j<3;j++)m[k][j]=a[c[k]][j];std::vector<int>q(T);for(int g=0;g<9;g++){double s[8][3]={},n[8]={};for(size_t i=0;i<T;i++){int b=0;float bd=1e9f;for(int k=0;k<K;k++){float e=0;for(int j=0;j<3;j++){float z=a[i][j]-m[k][j];e+=z*z;}if(e<bd){bd=e;b=k;}}q[i]=b;n[b]++;for(int j=0;j<3;j++)s[b][j]+=a[i][j];}for(int k=0;k<K;k++)if(n[k]>0)for(int j=0;j<3;j++)m[k][j]=(float)(s[k][j]/n[k]);}
+  double v[8][3]={},n[8]={};for(size_t i=0;i<T;i++){n[q[i]]++;for(int j=0;j<3;j++){double z=a[i][j]-m[q[i]][j];v[q[i]][j]+=z*z;}}for(int k=0;k<K;k++)if(n[k]>0){int o=N.n++;N.p[o]=(float)(n[k]/T);for(int j=0;j<3;j++){N.m[o][j]=m[k][j];N.v[o][j]=(float)(v[k][j]/n[k])+.00040f;}}}
+static inline float prob(const Nuvole&N,const float*c){float s=1e-7f;for(int k=0;k<N.n;k++){float e=0,d=1;for(int j=0;j<3;j++){float z=c[j]-N.m[k][j];e+=z*z/N.v[k][j];d*=N.v[k][j];}s+=N.p[k]*std::exp(-.5f*std::min(60.f,e))/std::sqrt(d);}return s;}
+/** d: due piani w*h, prendi e lascia. Esce la zona dell'oggetto, 0..255, sul lato lungo L. */
+bool selezione(Foto&f,int w0,int h0,const uint8_t*d,int L,int&W,int&H,std::vector<uint8_t>&o,bool senzaPersona){auto pe=senzaPersona?std::atomic_load(&f.pers):nullptr;VF x;int pw=0,ph=0;Nuvole A,B;static const int LV[3]={320,640,1280};bool primo=true;
+  for(int li=0;li<3;li++){int lato=std::min(LV[li],L);if(!primo&&lato<=std::max(pw,ph))break;Vista v;vista(f,lato,v);int w=v.w,h=v.h;size_t n=(size_t)w*h;std::vector<std::array<float,3>>c(n);for(size_t i=0;i<n;i++){float r=v.cod.r[i],g=v.cod.g[i],b=v.cod.b[i];c[i]={(r+g+b)/3*.75f,(r-g)*1.25f,((r+g)/2-b)*1.05f};}
+    VF s[2];for(int k=0;k<2;k++){VF a((size_t)w0*h0);for(size_t i=0;i<a.size();i++)a[i]=d[i+k*a.size()]/255.f;s[k].resize(n);
+      #pragma omp parallel for schedule(static)
+      for(int y=0;y<h;y++)for(int q=0;q<w;q++)s[k][(size_t)y*w+q]=bil(a,w0,h0,(q+.5f)*w0/w-.5f,(y+.5f)*h0/h-.5f);}
+    if(pe)for(int y=0;y<h;y++)for(int q=0;q<w;q++){size_t i=(size_t)y*w+q;if(s[0][i]<.3f&&pe->d[(size_t)std::min(pe->h-1,y*pe->h/h)*pe->w+std::min(pe->w-1,q*pe->w/w)]>225)s[1][i]=1;} // la persona c'e' gia'
+    // distanza dal tratto: l'oggetto sta li' attorno, non dall'altra parte della foto
+    VF dist(n,1e6f);for(size_t i=0;i<n;i++)if(s[0][i]>.5f)dist[i]=0;for(int y=0;y<h;y++)for(int q=0;q<w;q++){size_t i=(size_t)y*w+q;if(q)dist[i]=std::min(dist[i],dist[i-1]+1);if(y){dist[i]=std::min(dist[i],dist[i-w]+1);if(q)dist[i]=std::min(dist[i],dist[i-w-1]+1.414f);if(q<w-1)dist[i]=std::min(dist[i],dist[i-w+1]+1.414f);}}for(int y=h-1;y>=0;y--)for(int q=w-1;q>=0;q--){size_t i=(size_t)y*w+q;if(q<w-1)dist[i]=std::min(dist[i],dist[i+1]+1);if(y<h-1){dist[i]=std::min(dist[i],dist[i+w]+1);if(q)dist[i]=std::min(dist[i],dist[i+w-1]+1.414f);if(q<w-1)dist[i]=std::min(dist[i],dist[i+w+1]+1.414f);}}
+    float D=std::max(w,h);if(primo){std::vector<std::array<float,3>>a,b,e;for(size_t i=0;i<n;i++){if(s[0][i]>.6f&&s[1][i]<.3f)a.push_back(c[i]);else if(s[1][i]>.6f){if(!pe||i%4==0)b.push_back(c[i]);}else if(dist[i]>.10f*D&&i%3==0)e.push_back(c[i]);}if(a.size()<6)return false;nuvole(a,6,A);if(b.size()<40)for(auto&z:e)b.push_back(z);nuvole(b,8,B);}
+    int passi=primo?3:1;VF z(n);VF nx(n,0.f),ny(n,0.f);for(int pa=0;pa<passi;pa++){
+    if(pa){std::vector<std::array<float,3>>a,b;for(size_t i=0;i<n;i++){if(s[0][i]>.45f||(z[i]>.55f&&s[1][i]<.45f))a.push_back(c[i]);else if(s[1][i]>.45f||(z[i]<.35f&&dist[i]<.22f*D))b.push_back(c[i]);}if(a.size()>20&&b.size()>20){nuvole(a,8,A);nuvole(b,8,B);}}
+    VF t(n),u(n);
+    #pragma omp parallel for schedule(static)
+    for(size_t i=0;i<n;i++){float r=std::log(prob(A,&c[i][0])/prob(B,&c[i][0]))-5.f*sst(.05f,.22f,dist[i]/D);r=cl(r,-7,7);t[i]=1/(1+std::exp(-r*1.1f));u[i]=.010f+.05f*std::fabs(r)/7;if(s[1][i]>.45f){t[i]=0;u[i]=1e3f;}else if(s[0][i]>.45f){t[i]=1;u[i]=1e3f;}}
+    double me=0;size_t nm=0;auto df=[&](size_t i,size_t j){float e=0;for(int k=0;k<3;k++){float z=c[i][k]-c[j][k];e+=z*z;}return e;};for(size_t i=0;i+w<n;i+=7){me+=df(i,i+w);nm++;}float be=(float)(1/(2*std::max(1e-5,me/std::max<size_t>(1,nm))));be=std::min(be,2500.f);
+    #pragma omp parallel for schedule(static)
+    for(int y=0;y<h;y++)for(int q=0;q<w;q++){size_t i=(size_t)y*w+q;if(q<w-1)nx[i]=std::exp(-be*df(i,i+1))+.0015f;if(y<h-1)ny[i]=std::exp(-be*df(i,i+w))+.0015f;}
+    if(primo){if(!pa)z=t;}else for(int y=0;y<h;y++)for(int q=0;q<w;q++)z[(size_t)y*w+q]=bil(x,pw,ph,(q+.5f)*pw/w-.5f,(y+.5f)*ph/h-.5f);
+    int giri=primo?160:li==1?70:36;float om=primo?1.88f:1.7f;for(int g=0;g<giri;g++)for(int r=0;r<2;r++){
+      #pragma omp parallel for schedule(static)
+      for(int y=0;y<h;y++)for(int q=(y+r)&1;q<w;q+=2){size_t i=(size_t)y*w+q;float a=u[i]*t[i],b=u[i];if(q){a+=nx[i-1]*z[i-1];b+=nx[i-1];}if(q<w-1){a+=nx[i]*z[i+1];b+=nx[i];}if(y){a+=ny[i-w]*z[i-w];b+=ny[i-w];}if(y<h-1){a+=ny[i]*z[i+w];b+=ny[i];}z[i]=cl(z[i]+om*(a/b-z[i]),0,1);}}}
+    x=std::move(z);pw=w;ph=h;primo=false;}
+  // solo i pezzi toccati dal dito
+  size_t n=x.size();std::vector<uint8_t>si(n),vi(n,0);for(size_t i=0;i<n;i++)si[i]=x[i]>.42f;std::vector<int>st;for(int y=0;y<ph;y++)for(int q=0;q<pw;q++){size_t i=(size_t)y*pw+q;int a=std::min(w0-1,q*w0/pw),b=std::min(h0-1,y*h0/ph);if(si[i]&&!vi[i]&&d[(size_t)b*w0+a]>128){vi[i]=1;st.push_back(i);while(!st.empty()){int z=st.back();st.pop_back();int X=z%pw,Y=z/pw;const int e[4]={X?z-1:-1,X<pw-1?z+1:-1,Y?z-pw:-1,Y<ph-1?z+pw:-1};for(int k:e)if(k>=0&&si[k]&&!vi[k]){vi[k]=1;st.push_back(k);}}}}
+  VF m(n);for(size_t i=0;i<n;i++)m[i]=vi[i]?sst(.36f,.66f,x[i]):0;{VF a;maxF(m,a,pw,ph,1);for(size_t i=0;i<n;i++)if(m[i]<=0&&a[i]>0&&x[i]>.36f)m[i]=sst(.36f,.66f,x[i]);}sfoca(&m[0],&m[0],pw,ph,.7f);W=pw;H=ph;o.resize(n);for(size_t i=0;i<n;i++)o[i]=(uint8_t)(cl(m[i],0,1)*255+.5f);return true;}
+/** Tinta coprente di un livello: il colore di sotto (pelle compresa) sparisce, restano ombre, pieghe e trama. */
+static void tintaLivello(Foto&f,const Geo&g,const float*P,const float*Lv,int nL,int k,double s,int X,int Y,int W,int H,const VF&pm,Pl&a){const float*L=Lv+k*L_N;float cop=L[L_COPRE]/100,uni=L[L_UNIF]/100;int rgb=(int)L[L_TINTA];if(cop<=0)return;
+  float M[9];spazioP3(0,M);float e[3];for(int c=0;c<3;c++)e[c]=linSp(((rgb>>(16-8*c))&255)/255.f,0);float col[3];for(int c=0;c<3;c++)col[c]=std::max(.0015f,M[c*3]*e[0]+M[c*3+1]*e[1]+M[c*3+2]*e[2]);
+  // luce della zona, letta sempre alla stessa scala: anteprima ed esportazione danno lo stesso risultato
+  double s0=std::min(1.,420/std::max(g.W,g.H));int w=std::max(2,(int)(g.W*s0)),h=std::max(2,(int)(g.H*s0));size_t n=(size_t)w*h;Pl b;VF mw,m;{std::vector<float>Z(Lv,Lv+(size_t)nL*L_N);for(int i=0;i<nL;i++)Z[(size_t)i*L_N+L_COPRE]=0;Z[(size_t)k*L_N+L_OPAC]=100;sviluppa(f,g,P,&Z[0],nL,s0,0,0,w,h,k,b,mw,nullptr);m=mw;}if(m.size()!=n)return;
+  VF Yv(n),A(n),Bb(n);std::vector<float>me;for(size_t i=0;i<n;i++){Yv[i]=YP[0]*fpow(std::max(0.f,b.r[i]),2.2f)+YP[1]*fpow(std::max(0.f,b.g[i]),2.2f)+YP[2]*fpow(std::max(0.f,b.b[i]),2.2f);float q=m[i]*m[i];A[i]=Yv[i]*q;Bb[i]=q;if(m[i]>.7f)me.push_back(Yv[i]);}if(me.size()<8)return;std::nth_element(me.begin(),me.begin()+me.size()/2,me.end());float md=std::max(.01f,me[me.size()/2]);VF A2=A,B2=Bb;sfoca(&A[0],&A[0],w,h,2.2f);sfoca(&Bb[0],&Bb[0],w,h,2.2f);sfoca(&A2[0],&A2[0],w,h,9.f);sfoca(&B2[0],&B2[0],w,h,9.f);for(size_t i=0;i<n;i++){float q=Bb[i];A[i]=(A[i]+md*1e-4f+A2[i]/std::max(1e-5f,B2[i])*1e-3f)/(q+1e-3f+1e-4f);}
+  float ga=1-.62f*uni;
+  #pragma omp parallel for schedule(static)
+  for(int y=0;y<H;y++)for(int x=0;x<W;x++){size_t i=(size_t)y*W+x;float z=pm[i]*cop;if(z<=.002f)continue;float px=(float)((X+x+.5)/s*s0-.5),py=(float)((Y+y+.5)/s*s0-.5);float Yb=std::max(.002f,bil(A,w,h,px,py));float*C[3]={&a.r[i],&a.g[i],&a.b[i]};float c[3];for(int j=0;j<3;j++)c[j]=fpow(std::max(0.f,*C[j]),2.2f);float Yo=YP[0]*c[0]+YP[1]*c[1]+YP[2]*c[2];float gr=cl(Yo/Yb,.05f,4.f),S=fpow(std::max(.004f,Yb/md),ga)*fpow(gr,1-.12f*uni);
+    for(int j=0;j<3;j++){float v=col[j]*S;float ec=std::max(0.f,S-1.35f);v+=ec*.16f*(1-std::min(1.f,col[j]))*col[1];if(v>.80f)v=.80f+.20f*(1-std::exp(-(v-.80f)/.20f));*C[j]=fpow(c[j]+(v-c[j])*z,.45454547f);}}}

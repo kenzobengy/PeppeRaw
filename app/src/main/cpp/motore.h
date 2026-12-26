@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <array>
 #include <mutex>
 #include <thread>
 #include <stdexcept>
@@ -30,10 +31,12 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        S_ILL=577,S_ISIL,// luce dello sfondo sul soggetto e silhouette, 0..100
        MOSTRA_COL=579,  // solo a schermo: 1..4 mostra la selezione, il resto in grigio
        // silhouette: la stanza va al buio e resta una luce dietro
-       SIL=580, Z_ON=0,Z_X,Z_Y,Z_FORZA,Z_ALONE,Z_DISCO,Z_BORDO,Z_FUMO,Z_RIFL,Z_RIEMP,Z_BUIOS,Z_BUIOF,Z_TINTA,Z_SAT,Z_SOLE,Z_FONTE,Z_MACC,Z_VELO, // raggi, grandezza della fonte (dura 0 .. morbida 100), macchie e velo sull'obiettivo
-       NPAR=600 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
-enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_P=20,L_N=20+NPAR };
-// tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore (7 cerotto e 8 timbro lavorano sulla sorgente)
+       SIL=580, Z_ON=0,Z_X,Z_Y,Z_FORZA,Z_ALONE,Z_DISCO,Z_BORDO,Z_FUMO,Z_RIFL,Z_RIEMP,Z_BUIOS,Z_BUIOF,Z_TINTA,Z_SAT,Z_SOLE,Z_FONTE,Z_MACC,Z_VELO,Z_VERA, LISCIA=599, // liscia: toglie le pieghe del telo
+        // raggi, grandezza della fonte (dura 0 .. morbida 100), macchie e velo sull'obiettivo
+       Z_FASCI=20, // fasci di luce nel fumo, con le ombre del corpo (indice 600)
+       NPAR=620 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
+enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_COPRE=17,L_TINTA=18,L_UNIF=19,L_P=20,L_N=20+NPAR };
+// tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore 10 oggetto (7 cerotto e 8 timbro lavorano sulla sorgente)
 enum { M_SOGG=0,M_SFONDO,M_VISO,M_PELLE,M_CORPO,M_CAPELLI,M_VESTITI,M_IRIDI,M_SCLERE,M_LABBRA,M_SOPRAC,M_CIELO };
 struct Maschera { int w=0,h=0; std::vector<uint8_t> d; };
 struct Livello { int w=0,h=0; std::vector<uint16_t> d; };      // rgb intercalato, codifica radice
@@ -78,9 +81,10 @@ bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
 bool correggi(Foto&f,int modo,const float*xy,int n,float raggio,float morbido,float opac,bool trova,float&dx,float&dy);
 // Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 6 blocca lo sfondo 7 sblocca tutto
 void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si);
+bool selezione(Foto&f,int w,int h,const uint8_t*prendiLascia,int lato,int&W,int&H,std::vector<uint8_t>&o,bool senzaPersona=false); // oggetto da due tratti
 void scontorna(Foto&f); void mettiMurale(int n,const uint8_t*rgba,int w,int h,int stride); bool haMurale(int n);
 void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);
 void mettiSfondo(Foto&f,const uint8_t*rgba,int w,int h,int stride,int spazio);
-void armonizza(Foto&f,const float*P,float*o); void biancoAuto(Foto&f,float&K,float&t);
+bool trovaLuce(Foto&f,const float*P,float*o); void armonizza(Foto&f,const float*P,float*o); void biancoAuto(Foto&f,float&K,float&t);
 void salvaPersona(const Foto&f,std::vector<uint8_t>&o); bool leggiPersona(Foto&f,const uint8_t*p,size_t n);
 }
