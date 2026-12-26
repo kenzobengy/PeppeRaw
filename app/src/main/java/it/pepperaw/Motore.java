@@ -34,6 +34,10 @@ public final class Motore {
     public static native float[] correggi(long h,int modo,float[] xy,float raggio,float morbido,float opacita,boolean trova,float dx,float dy);
     /** 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 9 zone; -1 azzera. */
     public static native void fluido(long h,int modo,float[] xy,float raggio,float forza);
+    /** Griglia nx per ny del riquadro dato (pixel della foto finita): da che punto della sorgente viene ogni nodo. */
+    public static native float[] mappa(long h,float[] p,double x0,double y0,double x1,double y1,int nx,int ny);
+    /** Zona bloccata, 0..255 sulla foto originale; null se non c'è niente di bloccato. */
+    public static native byte[] blocco(long h,int[] misure);
     public static native void bloccaSfondo(long h,boolean si);
     public static native boolean scontorna(long h);
     public static native void ritoccaScontorno(long h,int w,int hh,byte[] d);

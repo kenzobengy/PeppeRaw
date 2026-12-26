@@ -55,7 +55,9 @@ public class Regola {
     /** Le parti che non sono cursori, per sapere cosa rifare nel motore: correzioni, maschere, forma, protezione, scontorno, sfondo. */
     public String[] parti(){ try{ JSONObject o=new JSONObject(json()); JSONArray z=o.getJSONArray("livelli"),c=new JSONArray(),m=new JSONArray(); for(int i=0;i<z.length();i++){ JSONObject k=z.getJSONObject(i); Livello l=livelli.get(i); if(l.ritocco()){ if(l.acceso) c.put(new JSONArray().put(l.tipo()).put(l.v[L_OPAC]).put(k.getJSONArray("corr"))); } m.put(new JSONArray().put(l.tipo()).put(l.v[L_AUTO]).put(l.v[L_VISO]).put(k.getJSONArray("tratti"))); } return new String[]{c.toString(),m.toString(),""+o.getJSONArray("fluidi")+o.getJSONArray("zone")+blocca,o.getJSONArray("protetti").toString(),""+o.getJSONArray("scontorno"),p[SF]==99?sfondo:""}; }catch(JSONException e){ throw new IllegalStateException(e); } }
     /** Serve riconoscere la persona per queste regolazioni? */
-    public boolean serveIA(){ for(Livello l:livelli) if(l.tipo()==AUTO) return true; if(p[SF]>0||blocca) return true; for(int k=0;k<NVISI;k++) for(int i=0;i<=V_AL;i++) if(i!=R_FORZA&&p[VIS+k*VN+i]!=0) return true; return luci(); }
+    public boolean serveIA(){ for(Livello l:livelli) if(l.tipo()==AUTO) return true; if(p[SF]>0||bloccaSfondo()) return true; for(int k=0;k<NVISI;k++) for(int i=0;i<=V_AL;i++) if(i!=R_FORZA&&p[VIS+k*VN+i]!=0) return true; return luci(); }
+    /** Lo sfondo è bloccato grazie al riconoscimento della persona? */
+    public boolean bloccaSfondo(){ if(blocca) return true; for(Tratto t:fluidi) if(t.modo==6) return true; return false; }
     public boolean luci(){ for(int i=0;i<NLUCI;i++) if(p[LUCI+i*LUN]>0) return true; for(int i=0;i<NSOG;i++) if(p[LSOG+i*GUN]>0) return true; for(int i=0;i<NDIE;i++) if(p[LDIE+i*DUN]>0) return true; return false; }
 
     public Regola copia(){ return da(json()); }

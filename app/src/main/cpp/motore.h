@@ -48,6 +48,7 @@ std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&er
 std::shared_ptr<Foto> apriPixel(const uint8_t*rgba,int w,int h,int stride,int spazio);          // JPEG e simili
 std::shared_ptr<Foto> apriTiff(const uint8_t*buf,size_t n,std::string&err);
 bool miniatura(const uint8_t*buf,size_t n,std::vector<uint8_t>&jpg,int&flip);
+void mappa(const Foto&f,const float*P,double x0,double y0,double x1,double y1,int nx,int ny,float*o);
 void misure(const Foto&f,const float*P,int&w,int&h);
 // disegna il riquadro x,y,w,h della foto finita ridotta di "scala"; out8 RGBA oppure out16 RGB
 void rendi(Foto&f,const float*P,const float*L,int nL,double scala,int x,int y,int w,int h,uint8_t*out8,int stride,uint16_t*out16,int mostraMasch=-1);
@@ -66,7 +67,7 @@ void impostaPersona(Foto&f,std::shared_ptr<Persona> p);
 bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
 // correzione: modo 0 cerotto, 1 timbro. xy sulla foto originale; dx,dy (lato lungo=1) si calcolano se auto
 bool correggi(Foto&f,int modo,const float*xy,int n,float raggio,float morbido,float opac,bool trova,float&dx,float&dy);
-// Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca
+// Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 6 blocca lo sfondo 7 sblocca tutto
 void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si);
 void scontorna(Foto&f); void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);
 void mettiSfondo(Foto&f,const uint8_t*rgba,int w,int h,int stride,int spazio);

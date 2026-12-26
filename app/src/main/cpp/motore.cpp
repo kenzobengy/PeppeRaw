@@ -144,6 +144,8 @@ static inline void src(const Geo&g,double x,double y,double&u,double&v){ // x,y 
 void misure(const Foto&f,const float*P,int&w,int&h){Geo g=geo(f,P);w=(int)std::floor(g.W+1e-6);h=(int)std::floor(g.H+1e-6);}
 void versoPiano(const Foto&f,const float*P,float u,float v,float&su,float&sv){Geo g=geo(f,P);g.w1.reset();g.w2.reset();double a,b;src(g,u*g.W,v*g.H,a,b);su=a/f.w;sv=b/f.h;}
 void versoSorgente(const Foto&f,const float*P,float u,float v,float&su,float&sv){Geo g=geo(f,P);double a,b;src(g,u*g.W,v*g.H,a,b);su=a/f.w;sv=b/f.h;}
+/** Da dove viene ogni punto di una griglia della foto finita (pixel della sorgente): serve a deformare subito l'immagine a schermo. */
+void mappa(const Foto&f,const float*P,double x0,double y0,double x1,double y1,int nx,int ny,float*o){Geo g=geo(f,P);for(int j=0;j<ny;j++)for(int i=0;i<nx;i++,o+=2){double u,v;src(g,x0+(x1-x0)*i/(nx-1),y0+(y1-y0)*j/(ny-1),u,v);o[0]=(float)u;o[1]=(float)v;}}
 struct Pl{int w,h;VF r,g,b;void prendi(int W,int H){w=W;h=H;size_t n=(size_t)W*H;r.resize(n);g.resize(n);b.resize(n);}};
 static void campiona(const Foto&f,const Geo&g,double s,int X,int Y,int W,int H,Pl&o){o.prendi(W,H);int L=0;double q=1/s;while(L+1<(int)f.mip.size()&&q>=1.999){q/=2;L++;}
   const Livello&m=f.mip[L];double sx=(double)m.w/f.w,sy=(double)m.h/f.h;bool dir=L==0&&s==1&&g.ca==1&&g.k==0&&g.cr==1&&g.cb==1&&!g.w1&&!g.w2;bool cub=s>.70&&!dir;bool ca=g.cr!=1||g.cb!=1;
