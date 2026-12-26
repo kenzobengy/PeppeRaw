@@ -9,5 +9,5 @@
 - **Fascio del faro:** da aperto a stretto come con uno snoot o un nido d'ape, e lo punti dove vuoi trascinandolo sulla foto.
 - **Fumo davanti alla modella:** a 0 il fumo sta solo dietro e il soggetto resta nero; alzandolo il corpo ci fa ombra.
 - **Viso più naturale** con le luci sul soggetto: spariscono le macchie e l'effetto maschera. I ritratti già fatti con quelle luci cambiano un po'; quelli con silhouette e luci davanti insieme escono più chiari: basta abbassare la Forza.
-- **Capelli:** i riccioli staccati non si accendono più come fili bianchi.
+- **Contorni più puliti:** spariscono i pezzetti del vecchio fondale rimasti fra i capelli e sulle spalle, e i riccioli staccati non si accendono più come fili bianchi. Vale anche quando cambi lo sfondo.
 - **Anteprime:** dopo l'importazione scegli anche quanto farle grandi.
