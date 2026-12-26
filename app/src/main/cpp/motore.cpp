@@ -9,6 +9,7 @@
 #include <atomic>
 #include <memory>
 #include <zlib.h>
+#undef far
 #include "libraw/libraw.h"
 #include <omp.h>
 namespace peppe {
