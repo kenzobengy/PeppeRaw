@@ -161,6 +161,38 @@ static void luci(Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W,int
 static float capsula(float x,float y,float ax,float ay,float bx,float by){float vx=bx-ax,vy=by-ay,t=cl(((x-ax)*vx+(y-ay)*vy)/std::max(1e-6f,vx*vx+vy*vy),0,1);return std::hypot(x-ax-t*vx,y-ay-t*vy);}
 static const float VERN[8][3]={{.020f,.30f,.36f},{.72f,.13f,.075f},{.80f,.46f,.035f},{.022f,.050f,.17f},{.74f,.64f,.46f},{.66f,.17f,.30f},{.075f,.36f,.17f},{.25f,.10f,.42f}};
 static void mattoni(float X,float Y,float*o,float&fuga){float r=std::floor(Y/.075f),bx=X/.25f+((int)r&1?.5f:0);float u=(bx-std::floor(bx))*.25f,v=Y-r*.075f;float e=std::min(std::min(u,.25f-u),std::min(v,.075f-v));fuga=1-sst(.003f,.009f,e+.003f*(nuv(X*40,Y*40)-.5f));float k=caso((int)std::floor(bx),(int)r+500),n=.75f+.5f*nuv(X*22,Y*22);float b[3]={(.21f+.13f*k)*n,(.075f+.05f*k)*n,(.045f+.030f*k)*n},m[3]={.27f,.25f,.22f};for(int c=0;c<3;c++)o[c]=b[c]*(1-fuga)+m[c]*n*fuga;}
+/** La parola CONTROLUCE disegnata a mano libera: ogni lettera ha tratti, inclinazione e misura sue e copre in parte la precedente. */
+struct Lett{float x,y,l,h,in,sp;int n;float p[14][2];int stacco;}; // stacco: tratto da non unire (-1 nessuno)
+static const Lett SCRITTA[10]={
+ {-2.02f,.98f,.44f,.66f,.10f,.078f,8,{{.98f,.80f},{.72f,1.f},{.32f,.96f},{.04f,.66f},{.05f,.30f},{.34f,.02f},{.78f,.02f},{1.06f,.26f}},-1},
+ {-1.60f,.90f,.42f,.52f,-.06f,.080f,9,{{.50f,1.f},{.14f,.86f},{.0f,.50f},{.16f,.12f},{.54f,.0f},{.90f,.16f},{1.f,.54f},{.84f,.88f},{.50f,1.f}},-1},
+ {-1.19f,.96f,.42f,.68f,.05f,.070f,5,{{.02f,-.08f},{.10f,1.f},{.55f,.48f},{.92f,.02f},{.98f,1.14f}},-1},
+ {-.80f,.90f,.44f,.74f,-.08f,.074f,6,{{-.12f,.86f},{.45f,.98f},{1.12f,1.04f},{.52f,.96f},{.46f,.45f},{.60f,-.06f}},2},
+ {-.42f,.95f,.42f,.64f,.12f,.072f,9,{{.06f,-.06f},{.08f,.50f},{.10f,1.f},{.62f,1.04f},{.90f,.76f},{.62f,.50f},{.14f,.46f},{.60f,.30f},{1.10f,-.10f}},-1},
+ {.02f,1.02f,.40f,.50f,.0f,.082f,9,{{.46f,1.f},{.08f,.80f},{.02f,.44f},{.22f,.08f},{.60f,.0f},{.94f,.24f},{.98f,.62f},{.78f,.92f},{.46f,1.f}},-1},
+ {.44f,.92f,.36f,.76f,.09f,.076f,5,{{.10f,1.10f},{.06f,.55f},{.12f,.04f},{.62f,.0f},{1.18f,.12f}},-1},
+ {.83f,.96f,.42f,.58f,-.05f,.074f,8,{{.0f,1.08f},{.02f,.50f},{.14f,.12f},{.48f,-.04f},{.82f,.12f},{.96f,.50f},{.98f,.94f},{1.12f,1.10f}},-1},
+ {1.26f,.90f,.40f,.64f,.08f,.076f,7,{{1.0f,.92f},{.60f,1.04f},{.14f,.80f},{.0f,.44f},{.18f,.08f},{.60f,-.04f},{1.02f,.14f}},-1},
+ {1.66f,.94f,.42f,.70f,.04f,.070f,9,{{1.10f,1.06f},{.50f,1.f},{.06f,.92f},{.10f,.52f},{.74f,.56f},{.10f,.50f},{.06f,.06f},{.60f,.0f},{1.34f,.10f}},-1}};
+static float lettera(const Lett&L,float X,float Y){float y=Y-L.y,x=X-L.x-L.in*y;if(x<-.35f||x>L.l*1.5f+.30f||y<-.40f||y>L.h*1.2f+.35f)return 9;float d=9;for(int i=0;i+1<L.n;i++){if(i==L.stacco)continue;float ax=L.p[i][0]*L.l,ay=L.p[i][1]*L.h,bx=L.p[i+1][0]*L.l,by=L.p[i+1][1]*L.h;d=std::min(d,capsula(x,y,ax,ay,bx,by)-L.sp*(1.16f-.30f*cl(y/L.h,0,1)));}return d;}
+static void graffito(float X,float Y,float us,float ten,float gr,float w,float*o){
+  X+=.035f*(nuv(X*2.6f+70,Y*2.6f)-.5f);Y+=.035f*(nuv(X*2.6f+9,Y*2.6f+80)-.5f); // mano libera
+  auto metti=[&](const float*c,float a,float k){for(int j=0;j<3;j++)o[j]=o[j]*(1-a)+c[j]*k*a;};float tr=.007f;auto dentro=[&](float d,float m){return 1-sst(-m,m,d);};float te=1-us*.55f;
+  const float ne[3]={.013f,.012f,.018f},bi[3]={.80f,.80f,.76f},vi[3]={.17f,.055f,.30f};float m=std::max(w,tr);
+  float d[10],mn=9;for(int k=0;k<10;k++){d[k]=lettera(SCRITTA[k],X,Y);mn=std::min(mn,d[k]);}
+  // vecchia firma scolorita e nuvola di fondo
+  {float q=nuv(X*1.2f+20,Y*1.4f),al=1-sst(.06f,.42f,mn+.30f*(q-.5f));const float a[3]={.09f,.33f,.42f},b[3]={.45f,.52f,.50f};float c[3];float t=cl(q*1.9f-.45f,0,1);for(int j=0;j<3;j++)c[j]=a[j]*(1-t)+b[j]*t;metti(c,al*.72f*(1-us*.7f),ten);}
+  // spessore in prospettiva, poi un unico bordo chiaro attorno alla parola
+  float e=9;for(int k=0;k<10;k++)for(int i=1;i<=4;i++)e=std::min(e,lettera(SCRITTA[k],X-.022f*i,Y+.026f*i));metti(bi,dentro(std::min(e,mn)-.052f,m)*.90f*te,ten);metti(ne,dentro(e-.026f,m)*.96f*te,ten);{float r=.75f+.5f*nuv(X*7,Y*7);metti(vi,dentro(e-.006f,m)*.96f*te,ten*r);}
+  static const int ord[10]={0,2,4,6,8,1,3,5,7,9};for(int q=0;q<10;q++){int k=ord[q];if(d[k]>.05f)continue;const Lett&L=SCRITTA[k];float y=(Y-L.y)/L.h,x=X-L.x;metti(ne,dentro(d[k]-.022f,m)*.97f*te,ten);
+    float t=cl(y+.30f*(nuv(X*3+k*7,Y*3)-.5f)+.10f*(caso(k,201)-.5f),0,1),c[3];const float A[3]={.76f,.10f,.23f},B[3]={.85f,.33f,.05f},C[3]={.86f,.66f,.10f};for(int j=0;j<3;j++)c[j]=t<.45f?A[j]+(B[j]-A[j])*t/.45f:B[j]+(C[j]-B[j])*(t-.45f)/.55f;metti(c,dentro(d[k],m)*te,ten);
+    // bolle, riflesso solo dal lato della luce, sfumatura scura in basso
+    float in=dentro(d[k]+.014f,m)*te;for(int i=0;i<4;i++){float bx=caso(k,210+i)*L.l,by=caso(k,220+i)*L.h*.55f,R=.010f+.022f*caso(k,230+i);metti(C,in*dentro(std::hypot(x-bx-L.in*(Y-L.y),Y-L.y-by)-R,m)*.75f,ten);}
+    float dl=lettera(L,X-.020f,Y+.024f);metti(bi,in*dentro(std::fabs(dl+.012f)-.0065f,m)*sst(.004f,.020f,dl-d[k])*sst(.46f,.56f,nuv(X*5+k*3,Y*5))*.92f,ten);metti(ne,in*sst(-.030f,.0f,d[k])*(1-cl(y*1.6f,0,1))*.35f,ten);
+    // colature, poche e di lunghezza diversa
+    if(caso(k,240)>.45f){float gx=L.x+(.15f+.7f*caso(k,241))*L.l,gy=L.y+.02f,le=.10f+.38f*caso(k,242);if(Y<gy&&Y>gy-le){float r=.0045f+.003f*caso(k,243);metti(c,dentro(std::fabs(X-gx)-r,m*.7f)*.85f*te,ten);}else metti(c,dentro(std::hypot(X-gx,Y-gy+le)-.009f,m*.7f)*.85f*te,ten);}}
+  // firma veloce sotto
+  {float d1=9,px=0,py=0;for(int i=0;i<26;i++){float t=i/25.f,ax=.62f+t*.62f+.035f*std::sin(t*31),ay=.62f+.055f*std::sin(t*23+1)*(1.1f-.5f*t)+.05f*t;if(i)d1=std::min(d1,capsula(X,Y,px,py,ax,ay));px=ax;py=ay;}d1=std::min(d1,capsula(X,Y,.60f,.52f,1.36f,.60f));metti(ne,dentro(d1-.007f,m)*.85f*te,ten);}}
 static void muro(int tipo,bool pulito,float X,float Y,float px,float*o){bool grigi=tipo==13;float fuga=0,gr=nuv(X*9+3,Y*9),ma=nuv(X*.9f+5,Y*.9f+2),fi=nuv(X*45,Y*45);float w=std::max(.004f,px);
   auto metti=[&](const float*c,float a,float k){for(int j=0;j<3;j++)o[j]=o[j]*(1-a)+c[j]*k*a;};auto dentro=[&](float d){return 1-sst(-w,w,d);};
   if(tipo==10||grigi){mattoni(X,Y,o,fuga);if(grigi){float l=o[0]*.42f+o[1]*.58f;l=fuga>.5f?l*.80f:l*1.45f*(.80f+.4f*ma);o[0]=l*.97f;o[1]=l;o[2]=l*1.03f;}}else{float b=(tipo==12?.24f:.40f)*(.70f+.6f*ma)*(.86f+.28f*fi);o[0]=b;o[1]=b*.98f;o[2]=b*.93f;}
@@ -173,11 +205,7 @@ static void muro(int tipo,bool pulito,float X,float Y,float px,float*o){bool gri
     float f=Y+.30f*std::sin(X*1.55f+.6f)+.12f*std::sin(X*3.7f+2+Y)+.10f*(ma-.5f);float z=f/.27f;int k=(int)std::floor(z);float v=z-k;static const int or_[7]={3,0,6,2,1,5,4};const float*c=VERN[or_[((k%7)+7)%7]];metti(c,1-us*.8f,ten);const float cr[3]={.72f,.66f,.52f};metti(cr,dentro(std::min(v,1-v)*.27f-.011f)*(1-us),ten);
     for(int q=-2;q<=3;q++){float cx=q*1.05f-.35f+.2f*caso(q+9,3),cy=1.35f+.75f*(caso(q+9,4)-.35f),R=.20f+.16f*caso(q+9,5),d=std::hypot(X-cx,Y-cy);const float*a=VERN[(int)(caso(q+9,6)*2.99f)],*b=VERN[4];metti(b,dentro(d-R-.03f)*(1-us),ten);metti(a,dentro(d-R)*(1-us),ten);metti(b,dentro(std::fabs(d-R*.62f)-.012f)*(1-us),ten);}}
   else if((tipo==10||grigi)&&pulito){}
-  else if(tipo==10||grigi){ // scritta astratta, gonfia, con contorno e ombra
-    auto lettere=[&](float x,float y){float d=9;int g0=(int)std::floor(x/.46f);for(int g=g0-1;g<=g0+1;g++){float ox=(g+.5f)*.46f,oy=1.30f+.10f*(caso(g+60,1)-.5f);float p[5][2];for(int i=0;i<5;i++){p[i][0]=ox+(i%2?.17f:-.17f)*(.55f+.6f*caso(g+60,i+2));p[i][1]=oy+(.42f-.21f*i)*(.85f+.3f*caso(g+60,i+12));}for(int i=0;i<4;i++)if(i<2||caso(g+60,i+30)>.18f)d=std::min(d,capsula(x,y,p[i][0],p[i][1],p[i+1][0],p[i+1][1])-(.080f+.02f*caso(g+60,i+22)));if(caso(g+60,40)>.4f)d=std::min(d,capsula(x,y,ox-.17f,oy-.38f,ox+.17f,oy-.38f)-.075f);}return d;};
-    float nb=nuv(X*1.4f+20,Y*1.4f);const float nu[3]={.60f,.62f,.60f};float al=1-sst(.10f,.34f,lettere(X,Y)+.12f*(nb-.5f));metti(nu,al*.80f*(1-us*.6f),ten);
-    float d2=lettere(X+.055f,Y+.055f),d=lettere(X,Y);const float ne[3]={.012f,.012f,.018f};metti(VERN[7],dentro(d2-.030f)*.96f*(1-us*.5f),ten);metti(ne,dentro(d-.026f)*.97f*(1-us*.5f),ten);float t=cl((Y-.85f)/.95f+.12f*(gr-.5f),0,1),c[3];for(int j=0;j<3;j++){float a=VERN[1][j],b=VERN[2][j],e=VERN[0][j]*1.5f;c[j]=t<.5f?e+(a-e)*t*2:a+(b-a)*(t-.5f)*2;}metti(c,dentro(d)*(1-us*.5f),ten);const float lu[3]={.82f,.82f,.78f};metti(lu,dentro(std::fabs(d+.040f)-.007f)*sst(.52f,.60f,nuv(X*3.3f+8,Y*3.3f))*.9f,ten);
-    if(Y<.80f){int g=(int)std::floor(X/.17f);float gx=(g+.2f+.6f*caso(g,71))*.17f,le=.85f-.55f*caso(g,72);if(caso(g,73)>.45f&&Y>le)metti(ne,dentro(std::fabs(X-gx)-.006f)*.8f,ten);}}
+  else if(tipo==10||grigi)graffito(X,Y,us,ten,gr,w,o);
   else { // cemento con nuvole di spray, colature e segni
     float jx=std::fabs(X/1.25f+.3f-std::floor(X/1.25f+.3f)-.5f)*1.25f,jy=std::fabs(Y-1.22f);for(int q=0;q<9;q++){float cx=-2.6f+q*.65f+.4f*(caso(q,81)-.5f),cy=.75f+1.25f*caso(q,82),R=.20f+.30f*caso(q,83),d=std::hypot((X-cx)*(.8f+.4f*caso(q,84)),Y-cy);float a=std::exp(-d*d/(R*R)*1.6f)*(.75f+.6f*(gr-.5f));a=cl(a*1.05f-.03f,0,.88f);const float*c=VERN[(int)(caso(q,85)*7.99f)];
       float cg=0;for(int k=0;k<3;k++){float gx=cx+(caso(q,k+90)-.5f)*R*1.1f,le=cy-R*(.8f+1.6f*caso(q,k+95));if(Y<cy&&Y>le)cg=std::max(cg,dentro(std::fabs(X-gx)-.005f-.003f*caso(q,k+99)));}metti(c,std::max(a,cg*.75f),.8f+.4f*gr);}
