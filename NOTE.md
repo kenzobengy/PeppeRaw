@@ -1,16 +1,15 @@
-**PeppeRaw V02** – livelli, maschere automatiche, ritocco, sfondi e luci
+**PeppeRaw V03** – si installa sopra la V02, le foto già sviluppate restano.
 
-- **Pagine come Capture One**, con barra in basso sul telefono e pannelli a lato sul tablet; strumenti spostabili tenendoli premuti, pagina Preferiti
-- **Cursori nuovi**: più grandi, a tacche luminose, con − e +, si muovono da qualsiasi punto
-- **Bianco automatico** e valori pronti (candela, tungsteno, flash, ombra…), più i tuoi
-- **Livelli** con tutti i comandi di Regola, fino a 16, opacità, combinazione di maschere
-- **Maschere automatiche**: soggetto, sfondo, viso, pelle, capelli, vestiti, occhi, labbra, cielo. Si ricalcolano quando incolli o applichi uno stile
-- **Ritocco del viso**: borse, macchie, pelle, contorno, iride, sclera, denti
-- **Cerotto e timbro** a tratto, con sorgente spostabile, come livelli
-- **Fluidifica** per viso e corpo
-- **Cambio sfondo** con sfondi pronti o foto tue, scontorno ritoccabile, Armonizza
-- **Luci simulate**: sullo sfondo, sul soggetto, da dietro (finestra, occhio di bue)
-
-Tutto il riconoscimento avviene sul telefono, senza internet. Per questo l'app è più pesante.
-
-Per installarla: scarica `PeppeRaw_V02.apk` qui sotto, aprilo e conferma: si installa sopra la V01 e tiene le tue regolazioni.
+- **Fotocamera RAW:** scatta solo in DNG, salva in DCIM/PeppeRaw e apre subito lo sviluppo. ISO, tempo, fuoco e bianco a mano, istogramma dal vivo, griglia e livella. Se il telefono blocca un obiettivo, un pulsante apre la sua fotocamera e poi propone i RAW nuovi.
+- **Libreria:** le foto del telefono con le più recenti davanti; ordine, tipo, cartelle, album Scattate, Importate e Sviluppate.
+- **Importa** da scheda SD, chiavetta e ZIP, anche divisi in pezzi e anche con Condividi da altre app.
+- **Fluidifica** in diretta sotto il dito, Gonfia e Stringi graduali, zone bloccate in rosso, Blocca lo sfondo, Annulla tratto e Riporta all'originale.
+- **Pennelli:** grandezza, morbidezza e forza si vedono sulla foto mentre muovi i cursori.
+- **Curva:** canali sempre visibili, curve pronte, curve tue, grafico grande sulla foto.
+- **Istogramma** con i triangolini quando luci o neri vanno fuori.
+- **Profili colore:** Standard, Ritratto, Paesaggio, Neutro, Lineare, Nikon Standard.
+- **Editor colore:** contagocce, scheda Avanzato, Mostra selezione, livello da un colore.
+- **Stili, profili e luci** con la miniatura della tua foto.
+- **Luci** in Kelvin o colorate, dodici set pronti, sfondo che illumina il soggetto.
+- **Sfondi nuovi:** Finestra al centro, Palco, muri street, mattoni grigi e murale.
+- Borse, sclera, ombre, silhouette e scontorno migliorati.
