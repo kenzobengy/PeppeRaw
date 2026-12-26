@@ -34,6 +34,8 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        SIL=580, Z_ON=0,Z_X,Z_Y,Z_FORZA,Z_ALONE,Z_DISCO,Z_BORDO,Z_FUMO,Z_RIFL,Z_RIEMP,Z_BUIOS,Z_BUIOF,Z_TINTA,Z_SAT,Z_SOLE,Z_FONTE,Z_MACC,Z_VELO,Z_VERA, LISCIA=599, // liscia: toglie le pieghe del telo
         // raggi, grandezza della fonte (dura 0 .. morbida 100), macchie e velo sull'obiettivo
        Z_FASCI=20, // fasci di luce nel fumo, con le ombre del corpo (indice 600)
+       Z_FUMOD=21, // quanto fumo c'e' anche davanti alla persona: 0 solo dietro (601)
+       GF=602,GFN=3, // fascio delle luci sul soggetto: larghezza in gradi (120 = aperto), dove punta rispetto al viso in metri (destra, su)
        NPAR=620 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
 enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_COPRE=17,L_TINTA=18,L_UNIF=19,L_P=20,L_N=20+NPAR };
 // tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore 10 oggetto (7 cerotto e 8 timbro lavorano sulla sorgente)

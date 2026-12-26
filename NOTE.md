@@ -5,5 +5,9 @@
 - **Album riservati** anche dentro un catalogo aperto: si vede solo il nome col lucchetto, e le foto spariscono anche da «Tutte», dagli altri album e dalla Galleria.
 - **Esportare una foto riservata:** scegli se resta riservata, nell'album «Esportate» dentro PeppeRaw, o se va in Galleria. Da PeppeRaw la mandi direttamente ad altre app.
 - **Avvisi su Telegram**, se li accendi: ogni 3 PIN sbagliati e quando il PIN cambia, col tuo bot.
-- **Silhouette e luci davanti:** la luce che aggiungi sul soggetto adesso lo schiarisce davvero, senza spegnere il controluce. Le foto che avevano già tutte e due escono più chiare: basta abbassare la Forza della luce.
+- **Luci come in studio:** con la silhouette accesa costruisci tu lo schema davanti, un faro alla volta. Ogni faro illumina il soggetto senza spegnere il controluce, anche quando scegli un set pronto.
+- **Fascio del faro:** da aperto a stretto come con uno snoot o un nido d'ape, e lo punti dove vuoi trascinandolo sulla foto.
+- **Fumo davanti alla modella:** a 0 il fumo sta solo dietro e il soggetto resta nero; alzandolo il corpo ci fa ombra.
+- **Viso più naturale** con le luci sul soggetto: spariscono le macchie e l'effetto maschera. I ritratti già fatti con quelle luci cambiano un po'; quelli con silhouette e luci davanti insieme escono più chiari: basta abbassare la Forza.
+- **Capelli:** i riccioli staccati non si accendono più come fili bianchi.
 - **Anteprime:** dopo l'importazione scegli anche quanto farle grandi.
