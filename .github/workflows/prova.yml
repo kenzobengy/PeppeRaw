@@ -3,7 +3,15 @@ name: Prova
 on: { push: { branches: [lavoro] } }
 permissions: { contents: write }
 jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: bash .github/controllo.sh
   compila:
+    needs: controllo
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { api: [30, 34] } }
     steps:

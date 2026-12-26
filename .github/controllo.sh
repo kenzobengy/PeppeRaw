@@ -1,0 +1,5 @@
+#!/bin/bash
+# Solo il Java, contro l'Android vero: in un minuto dice se ci sono errori
+set -e; mkdir -p /tmp/k/g; cd /tmp/k; curl -sSfo o.aar https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.20.0/onnxruntime-android-1.20.0.aar; unzip -oq o.aar classes.jar; cd - >/dev/null
+J=$ANDROID_HOME/platforms/android-35/android.jar; A=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $A/aapt2 compile --dir app/src/main/res -o /tmp/k/r.zip; sed 's/<manifest /<manifest package="it.pepperaw" /' app/src/main/AndroidManifest.xml > /tmp/k/m.xml; $A/aapt2 link -I $J --manifest /tmp/k/m.xml --java /tmp/k/g --min-sdk-version 29 --target-sdk-version 34 -o /tmp/k/x.apk /tmp/k/r.zip
+set +e; javac -encoding UTF-8 -Xmaxerrs 60 --release 17 -nowarn -Xlint:-options -cp $J:/tmp/k/classes.jar -d /tmp/k/c $(find /tmp/k/g app/src/main/java app/src/androidTest/java -name '*.java') > /tmp/k/log 2>&1 || { grep -A1 "error:" /tmp/k/log | cut -c1-330 | head -c 9000 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error::/'; exit 1; }
