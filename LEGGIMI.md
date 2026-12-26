@@ -9,5 +9,5 @@ Sviluppo di foto RAW per Android. © 2026 Giuseppe Madonia
 - `app/src/main/cpp/ia.cpp`: riconoscimento; `persona.inc`: ritocco e Fluidifica; `sfondo.inc`: scontorno, maschere, sfondi e luci
 - `profili.inc`, `profili_dati.inc`: profili colore (Nikon Standard ricavato dai JPEG della D750)
 - `ScattoActivity.java`: fotocamera; `Libreria.java`, `Zip.java`: foto del telefono, importazione e ZIP
-- `Cataloghi.java`, `CataloghiUI.java`, `Blocco.java`: cataloghi, album, riservati; `Passaggio.java`, `Busta.java`, `Rullino.java`: catalogo delle foto del telefono, catalogo in un file, password e pezzi; `Anteprime.java` e `cpp/anteprima.inc`: anteprime di lavoro
+- `Cataloghi.java`, `CataloghiUI.java`, `Blocco.java`, `PinSchermo.java`, `Avvisi.java`, `Fuori.java`: cataloghi, album, riservati, PIN, avvisi Telegram e invio delle foto riservate; `Passaggio.java`, `Busta.java`, `Rullino.java`: catalogo delle foto del telefono, catalogo in un file, password e pezzi; `Anteprime.java` e `cpp/anteprima.inc`: anteprime di lavoro
 - `strumenti/murale.py`: disegna `assets/murale.webp`
