@@ -38,6 +38,8 @@ F(jfloatArray,correggi)(JNIEnv*e,jclass,jlong h,jint modo,jfloatArray xy,jfloat 
 F(void,fluido)(JNIEnv*e,jclass,jlong h,jint modo,jfloatArray xy,jfloat r,jfloat fz){if(modo<0){azzeraFluido(**(FotoP*)h);return;}Fl p(e,xy);try{if(modo==9)fluidoZone(**(FotoP*)h,p.p,p.n/6);else fluido(**(FotoP*)h,modo,p.p,p.n/2,r,fz);}catch(...){}}
 F(jfloatArray,mappa)(JNIEnv*e,jclass,jlong h,jfloatArray P,jdouble x0,jdouble y0,jdouble x1,jdouble y1,jint nx,jint ny){Fl p(e,P);std::vector<float>o((size_t)nx*ny*2);mappa(**(FotoP*)h,p.p,x0,y0,x1,y1,nx,ny,&o[0]);auto a=e->NewFloatArray(o.size());if(a)e->SetFloatArrayRegion(a,0,o.size(),&o[0]);return a;}
 F(jbyteArray,blocco)(JNIEnv*e,jclass,jlong h,jintArray mis){auto&f=**(FotoP*)h;bool on=false;for(uint8_t v:f.blocca)if(v>8){on=true;break;}if(!on)return nullptr;int v[2]={f.blw,f.blh};e->SetIntArrayRegion(mis,0,2,v);return bytes(e,f.blocca);}
+F(jboolean,haMurale)(JNIEnv*,jclass){return haMurale();}
+F(void,murale)(JNIEnv*e,jclass,jobject b){AndroidBitmapInfo i;void*p;if(AndroidBitmap_getInfo(e,b,&i)||i.format!=ANDROID_BITMAP_FORMAT_RGBA_8888||AndroidBitmap_lockPixels(e,b,&p))return;try{mettiMurale((uint8_t*)p,i.width,i.height,i.stride);}catch(...){}AndroidBitmap_unlockPixels(e,b);}
 F(void,bloccaSfondo)(JNIEnv*,jclass,jlong h,jboolean si){bloccaSfondo(**(FotoP*)h,si);}
 F(jboolean,scontorna)(JNIEnv*,jclass,jlong h){try{scontorna(**(FotoP*)h);return true;}catch(...){return false;}}
 F(void,ritoccaScontorno)(JNIEnv*e,jclass,jlong h,jint w,jint hh,jbyteArray d){if(!d){ritoccaScontorno(**(FotoP*)h,0,0,nullptr);return;}std::vector<uint8_t>v(e->GetArrayLength(d));e->GetByteArrayRegion(d,0,v.size(),(jbyte*)v.data());if(v.size()>=(size_t)w*hh*4)ritoccaScontorno(**(FotoP*)h,w,hh,v.data());}

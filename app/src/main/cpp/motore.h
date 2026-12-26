@@ -69,7 +69,8 @@ bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
 bool correggi(Foto&f,int modo,const float*xy,int n,float raggio,float morbido,float opac,bool trova,float&dx,float&dy);
 // Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 6 blocca lo sfondo 7 sblocca tutto
 void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si);
-void scontorna(Foto&f); void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);
+void scontorna(Foto&f); void mettiMurale(const uint8_t*rgba,int w,int h,int stride); bool haMurale();
+void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);
 void mettiSfondo(Foto&f,const uint8_t*rgba,int w,int h,int stride,int spazio);
 void armonizza(Foto&f,const float*P,float*o); void biancoAuto(Foto&f,float&K,float&t);
 void salvaPersona(const Foto&f,std::vector<uint8_t>&o); bool leggiPersona(Foto&f,const uint8_t*p,size_t n);
