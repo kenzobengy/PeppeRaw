@@ -5,7 +5,7 @@
 - **Cataloghi, album e sotto-album:** si creano, si rinominano e si spostano. Importando scegli dove mettere le foto, o crei il posto al momento.
 - **Rullino:** un catalogo che si riempie da solo con le foto fatte col telefono, anche con la sua fotocamera.
 - **Condividi veloce:** undici stili vintage, pellicola e colori già applicati alla tua foto, formato per post o storia, e via su Instagram o altre app.
-- **Strumenti in colonna** a destra con le foto verticali, così la foto si vede intera e più grande; si cambia da ⋮, Posizione dei comandi.
+- **Strumenti in colonna** a destra con le foto verticali, così la foto si vede intera e più grande; con un pulsante si spostano sotto o a destra quando vuoi.
 - **Fluidifica:** vicino a una zona bloccata la foto sotto il dito non fa più le punte.
 - **Fotocamera:** la foto si apre con la luce che vedevi sullo schermo; comandi anche in orizzontale.
 - **Cataloghi riservati:** le foto escono dalla Galleria e il catalogo si apre con l'impronta o il PIN. Stanno solo dentro PeppeRaw: tieni una copia degli originali anche altrove.
