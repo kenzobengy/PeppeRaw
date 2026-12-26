@@ -10,7 +10,7 @@ import org.json.*;
 /** Il catalogo in un file solo (.peppecat, dentro è uno ZIP): si porta su un altro dispositivo, ci si lavora e si riporta indietro. */
 final class Passaggio {
     private Passaggio(){}
-    static final int MODIFICHE=0,ANTEPRIME=1,ORIGINALI=2; static final String EST=".peppecat";
+    static final int MODIFICHE=0,ANTEPRIME=1,ORIGINALI=2,SOLO_ORIGINALI=3; static final String EST=".peppecat";
     static boolean file(String n){ return n!=null&&n.toLowerCase(Locale.ROOT).replaceAll("( ?\\(\\d+\\))","").contains(EST); }
     /** Ciò che cambia lavorando una foto. */
     static final class Stato { String regola=""; int stelle; TreeSet<String> album=new TreeSet<>();
@@ -22,14 +22,14 @@ final class Passaggio {
     static class Fermato extends IOException { Fermato(){ super("Fermato"); } }
 
     /** Peso previsto in byte. */
-    static long peso(Context c,List<Cataloghi.Foto> ff,int cosa){ int l=Anteprime.lato(c); if(l<=0) l=2560; long s=3000L*ff.size(); if(cosa==MODIFICHE) return s; for(Cataloghi.Foto f:ff) { boolean r=Archivio.raw(f.nome)&&!f.soloAnteprima(); s+=f.soloAnteprima()?Cataloghi.ricevuta(c,f.uri).length():(cosa==ORIGINALI||!r?f.dim:0)+(r?(long)(Anteprime.mega(l)*1e6):0); } return s; }
+    static long peso(Context c,List<Cataloghi.Foto> ff,int cosa){ int l=Anteprime.lato(c); if(l<=0) l=2560; long s=3000L*ff.size(); if(cosa==MODIFICHE) return s; for(Cataloghi.Foto f:ff) { boolean r=Archivio.raw(f.nome)&&!f.soloAnteprima(); s+=f.soloAnteprima()?Cataloghi.ricevuta(c,f.uri).length():(cosa>=ORIGINALI||!r?f.dim:0)+(r&&cosa!=SOLO_ORIGINALI?(long)(Anteprime.mega(l)*1e6):0); } return s; }
     /** Scrive il file; restituisce le foto che non è riuscito a mettere, null se nessuna. */
     /** solo: l'album da mandare senza il resto dell'albero, null per l'albero intero. */
     static String scrivi(Context c,Cataloghi.Cat k,String solo,List<Cataloghi.Foto> l,int cosa,OutputStream fuori,Cataloghi.Passo p) throws Exception {
         TreeSet<String> sf=new TreeSet<>(); String er=null; int no=0;
         try(ZipOutputStream z=new ZipOutputStream(new BufferedOutputStream(fuori,1<<17))){ z.setLevel(Deflater.BEST_SPEED); JSONObject o=solo==null?Cataloghi.json(k,l):Cataloghi.solo(k,solo,l); JSONArray a=o.getJSONArray("foto"); boolean co=false; for(Cataloghi.Foto f:l) co|=!f.soloAnteprima()&&Archivio.raw(f.nome); if(co&&cosa==ORIGINALI) o.put("coppia",true); for(int i=0;i<l.size();i++){ Cataloghi.Foto f=l.get(i); Stato s=Stato.di(c,f); f.passato(List.of(s.impronta())); JSONObject x=a.getJSONObject(i); x.remove("u"); x.put("h",new JSONArray(f.storia)).put("s",s.stelle).put("r",s.regola); if(!s.regola.isEmpty()){ String q=Regola.da(s.regola).sfondo; if(q!=null&&!q.isEmpty()) sf.add(q); } }
             voce(z,"catalogo.json",w->w.write(o.toString().getBytes("UTF-8"))); for(String n:sf){ File g=Archivio.fileSfondo(c,n); if(g.exists()) voce(z,"sfondi/"+n,w->copia(g,w)); }
-            if(cosa!=MODIFICHE){ z.setLevel(Deflater.NO_COMPRESSION); int i=0; for(Cataloghi.Foto f:l){ if(!p.a(i++,l.size(),f.nome)) throw new Fermato(); String q=Archivio.impronta(f.chiave()); try{ if(f.soloAnteprima()){ File g=Cataloghi.ricevuta(c,f.uri); if(!g.exists()) throw new IOException("anteprima persa"); voce(z,"anteprime/"+q,w->copia(g,w)); } else if(cosa==ORIGINALI||!Archivio.raw(f.nome)){ long n=Cataloghi.lunga(c,f.uri); if(n<=0) throw new IOException("originale non raggiungibile"); voce(z,"originali/"+q,Cataloghi.da(c,f.uri)); if(Archivio.raw(f.nome)){ File g=null; try{ g=Anteprime.perPassaggio(c,f); }catch(IOException e){ android.util.Log.w("PeppeRaw","senza anteprima "+f.nome,e); } if(g!=null){ final File h=g; voce(z,"anteprime/"+q,w->copia(h,w)); } } } else { File g=Anteprime.perPassaggio(c,f); voce(z,"anteprime/"+q,w->copia(g,w)); } }catch(Fuori e){ throw e.vero; }catch(Exception|OutOfMemoryError e){ if(Cataloghi.pieno(e)) throw e; no++; if(er==null) er=f.nome+": "+Cataloghi.motivo(e); } } }
+            if(cosa!=MODIFICHE){ z.setLevel(Deflater.NO_COMPRESSION); int i=0; for(Cataloghi.Foto f:l){ if(!p.a(i++,l.size(),f.nome)) throw new Fermato(); String q=Archivio.impronta(f.chiave()); try{ if(f.soloAnteprima()){ File g=Cataloghi.ricevuta(c,f.uri); if(!g.exists()) throw new IOException("anteprima persa"); voce(z,"anteprime/"+q,w->copia(g,w)); } else if(cosa>=ORIGINALI||!Archivio.raw(f.nome)){ long n=Cataloghi.lunga(c,f.uri); if(n<=0) throw new IOException("originale non raggiungibile"); voce(z,"originali/"+q,Cataloghi.da(c,f.uri)); if(cosa==ORIGINALI&&Archivio.raw(f.nome)){ File g=null; try{ g=Anteprime.perPassaggio(c,f); }catch(IOException e){ android.util.Log.w("PeppeRaw","senza anteprima "+f.nome,e); } if(g!=null){ final File h=g; voce(z,"anteprime/"+q,w->copia(h,w)); } } } else { File g=Anteprime.perPassaggio(c,f); voce(z,"anteprime/"+q,w->copia(g,w)); } }catch(Fuori e){ throw e.vero; }catch(Exception|OutOfMemoryError e){ if(Cataloghi.pieno(e)) throw e; no++; if(er==null) er=f.nome+": "+Cataloghi.motivo(e); } } }
             voce(z,"fine",w->w.write(1));
         }
         Cataloghi.salva(c,k); return no==0?null:(no==1?"1 foto è rimasta fuori. ":no+" foto sono rimaste fuori. ")+er; }
