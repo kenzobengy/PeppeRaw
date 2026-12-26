@@ -32,7 +32,7 @@ final class Cataloghi {
     private static ArrayList<Cat> tutti;
     private static File dir(Context c,String n){ File f=new File(n.equals("cataloghi")?c.getFilesDir():c.getNoBackupFilesDir(),n); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella "+n); return f; }
     static String id(){ return Long.toString(System.currentTimeMillis(),36)+Integer.toString(new Random().nextInt(46656),36); }
-    static synchronized ArrayList<Cat> elenco(Context c){ if(tutti==null){ tutti=new ArrayList<>(); File[] f=dir(c,"cataloghi").listFiles((d,n)->n.endsWith(".json")); if(f!=null) for(File x:f) try{ tutti.add(leggi(new JSONObject(Archivio.leggi(x)))); }catch(Exception e){ android.util.Log.w("PeppeRaw","catalogo "+x,e); } } ArrayList<Cat> l=new ArrayList<>(tutti); l.sort((a,b)->a.nome.compareToIgnoreCase(b.nome)); return l; }
+    static synchronized ArrayList<Cat> elenco(Context c){ if(tutti==null){ tutti=new ArrayList<>(); File[] f=dir(c,"cataloghi").listFiles((d,n)->n.endsWith(".json")); if(f!=null) for(File x:f) try{ tutti.add(leggi(new JSONObject(Archivio.leggi(x)))); }catch(Exception e){ android.util.Log.w("PeppeRaw","catalogo "+x,e); } } ArrayList<Cat> l=new ArrayList<>(tutti); String ru=Rullino.id(c); l.sort((a,b)->a.id.equals(ru)!=b.id.equals(ru)?(a.id.equals(ru)?-1:1):a.nome.compareToIgnoreCase(b.nome)); return l; }
     static Cat uno(Context c,String id){ for(Cat k:elenco(c)) if(k.id.equals(id)) return k; return null; }
     static synchronized void scorda(){ tutti=null; }
     static Cat nuovo(Context c,String nome){ return nuovo(c,id(),nome); }
