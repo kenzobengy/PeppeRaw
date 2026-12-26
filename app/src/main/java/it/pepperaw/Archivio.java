@@ -97,6 +97,20 @@ public class Archivio {
         m.put("Pellicola calda",s(Regola.CON,6,Regola.NERO,20,Regola.SAT,-10,Regola.RUOTE+2,215,Regola.RUOTE+3,18,Regola.RUOTE+8,62,Regola.RUOTE+9,22,Regola.GRANA,18));
         m.put("Bianco e nero",s(Regola.BN,1,Regola.BN_R,12,Regola.BN_R+1,8,Regola.BN_R+4,-20,Regola.CON,8,Regola.CHI,8));
         m.put("Bianco e nero deciso",s(Regola.BN,1,Regola.BN_R,20,Regola.BN_R+4,-35,Regola.CON,20,Regola.NERO,-25,Regola.CHI,18,Regola.STR,12,Regola.GRANA,22)); return m; }
+    /** Stili per le foto fatte al volo: vintage, pellicola, colori. I numeri sono indici di Regola e valori. */
+    public static LinkedHashMap<String,Regola> veloci(){ LinkedHashMap<String,Regola> m=new LinkedHashMap<>();
+        m.put("Estate '78",s(1,-10f,3,-12f,6,-15f,79,30f,80,242f,57,62f,58,14f,59,20f,60,12f,65,74f,66,26f,21,22f,14,-18f));
+        m.put("Istantanea",s(1,6f,3,-14f,79,26f,80,238f,59,190f,60,22f,62,30f,63,8f,65,60f,66,24f,14,-22f,21,12f));
+        m.put("Rosa sbiadito",s(1,-14f,3,-10f,5,14f,79,38f,80,248f,59,285f,60,16f,62,340f,63,12f,65,22f,66,18f,21,16f));
+        m.put("Pellicola verde",s(1,8f,3,-16f,79,20f,59,165f,60,24f,62,80f,63,10f,65,60f,66,16f,21,26f,14,-14f));
+        m.put("Cinema",s(1,12f,3,6f,79,8f,59,205f,60,34f,62,30f,63,8f,65,66f,66,20f,14,-16f));
+        m.put("Notte neon",s(1,16f,3,26f,79,14f,59,265f,60,48f,62,310f,63,18f,65,190f,66,26f,14,-20f));
+        m.put("Colori pieni",s(1,10f,3,38f,5,12f,4,-20f,8,10f,10,8f,23,1f));
+        m.put("Tramonto",s(1,6f,3,16f,57,48f,58,20f,59,300f,60,16f,65,56f,66,36f,14,-12f));
+        m.put("Aria chiara",s(1,-12f,2,12f,3,-6f,4,-15f,5,28f,79,14f,8,-8f,57,200f,58,5f,65,40f,66,8f));
+        m.put("Seppia",s(26,1f,1,6f,79,22f,80,244f,57,62f,58,38f,21,20f,14,-20f));
+        m.put("Bianco e nero sgranato",s(26,1f,1,26f,7,-20f,8,16f,10,12f,21,48f,22,30f,14,-22f,79,6f));
+        return m; }
     private static Regola s(float... v){ Regola r=new Regola(); for(int i=0;i<v.length;i+=2) r.p[(int)v[i]]=v[i+1]; return r; }
     public static LinkedHashMap<String,Regola> miei(Context c){ LinkedHashMap<String,Regola> m=new LinkedHashMap<>(); try{ String t=leggi(new File(c.getFilesDir(),"stili.json")); if(t!=null){ JSONArray a=new JSONArray(t); for(int i=0;i<a.length();i++) m.put(a.getJSONObject(i).getString("nome"),Regola.da(a.getJSONObject(i).getString("r"))); } }catch(JSONException ignored){} return m; }
     /** Le silhouette salvate dall'utente: nome, numeri della silhouette (da Z_X), sfondo e bianco e nero. */
