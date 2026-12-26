@@ -11,7 +11,7 @@ import org.json.*;
 
 /** Regolazioni, stelline, stili e apertura dei file. */
 public class Archivio {
-    public static class Voce { public Uri uri; public String nome="",dove="",cartella=""; public long data,dim; Zip zip; Zip.Dentro dentro; public int stelle,tag; public boolean lavorata; }
+    public static class Voce { public Uri uri; public String nome="",dove="",cartella=""; public long data,dim,arrivo; Zip zip; Zip.Dentro dentro; public int stelle,tag; public boolean lavorata; }
     private static final Set<String> RAW=new HashSet<>(Arrays.asList("nef","nrw","raf","dng","arw","sr2","cr2","cr3","crw","rw2","orf","pef","srw","3fr","iiq","rwl","erf","mrw","x3f","gpr"));
     public static String est(String n){ int i=n.lastIndexOf('.'); return i<0?"":n.substring(i+1).toLowerCase(Locale.ROOT); }
     public static boolean raw(String n){ return RAW.contains(est(n)); }
@@ -65,6 +65,7 @@ public class Archivio {
     static void scontorno(long h,Regola r){ segni(h,r); if(r.p[Regola.SF]>0||r.luci()) Motore.scontorna(h); }
     static void fluido(long h,Regola r){ Motore.fluido(h,-1,null,0,0); Motore.bloccaSfondo(h,r.blocca); for(Regola.Tratto x:r.fluidi) Motore.fluido(h,x.modo,x.xy,x.raggio,x.forza); if(!r.zone.isEmpty()){ float[] z=new float[r.zone.size()*6]; for(int i=0;i<r.zone.size();i++) System.arraycopy(r.zone.get(i),0,z,i*6,6); Motore.fluido(h,9,z,0,0); } }
     private static synchronized void murale(Context c,int n){ if(Motore.haMurale(n)) return; try(InputStream i=c.getAssets().open(n==0?"murale.webp":"finestra"+n+".webp")){ BitmapFactory.Options o=new BitmapFactory.Options(); o.inPremultiplied=false; Bitmap b=BitmapFactory.decodeStream(i,null,o); if(b!=null){ Motore.murale(n,b); b.recycle(); } }catch(IOException|OutOfMemoryError e){ android.util.Log.w("PeppeRaw","murale",e); } }
+    static File fileSfondo(Context c,String n){ return new File(dir(c,"sfondi"),n); }
     static void sfondo(Context c,long h,Regola r){ if(r.disegno()>=0) murale(c,r.disegno()); if(r.p[Regola.SF]!=99||r.sfondo.isEmpty()){ return; } try{ File f=new File(dir(c,"sfondi"),r.sfondo); Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(f),(d,i,s)->{ d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.DISPLAY_P3)); }); if(b.getConfig()!=Bitmap.Config.ARGB_8888) b=b.copy(Bitmap.Config.ARGB_8888,false); Motore.sfondo(h,b,1); b.recycle(); }catch(Exception e){ android.util.Log.w("PeppeRaw","sfondo",e); } }
     /** Copia una foto fra gli sfondi personali, al massimo a 3000 punti. */
     static String aggiungiSfondo(Context c,Uri u) throws IOException { Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.getContentResolver(),u),(d,i,s)->{ d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); float k=3000f/Math.max(i.getSize().getWidth(),i.getSize().getHeight()); if(k<1) d.setTargetSize(Math.max(1,Math.round(i.getSize().getWidth()*k)),Math.max(1,Math.round(i.getSize().getHeight()*k))); }); String n="s"+System.currentTimeMillis()+".jpg"; try(OutputStream o=new FileOutputStream(new File(dir(c,"sfondi"),n))){ if(!b.compress(Bitmap.CompressFormat.JPEG,94,o)) throw new IOException("Immagine non salvata"); } return n; }
