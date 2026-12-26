@@ -338,6 +338,7 @@ public class EditorActivity extends Activity implements FotoView.Fonte {
         SILH.put("Tende dorate",new float[][]{{21,2.0f,50,-3,2,10,34,34},{0.68f,0.35f,80,0,0,85,0,9,0,92,0,2300,0,45,10,30,75}});
         SILH.put("Velo bianco",new float[][]{{22,2.0f,62,0,0,0,0,0},{0.5f,0.35f,60,0,0,50,0,0,0,98,0,5500,0,0,60,0,4}});
         SILH.put("Velo blu",new float[][]{{22,2.0f,62,0,0,0,212,55},{0.5f,0.35f,60,0,0,60,0,0,0,98,0,212,55,0,60,0,6}});
+        SILH.put("Velo seppia",new float[][]{{22,2.0f,62,0,0,0,34,42},{0.5f,0.35f,60,0,0,60,0,0,0,98,0,34,42,0,60,0,6}});
         SILH.put("Vetrata blu",new float[][]{{23,2.0f,62,8,0,0,0,0},{0.3f,0.2f,60,0,0,65,0,3,0,95,0,9500,0,0,60,0,18}});
         SILH.put("Crepuscolo",new float[][]{{24,2.2f,62,6,0,0,0,0},{0.6f,0.5f,40,0,0,45,0,0,0,100,0,5000,0,0,40,0,0}});
         SILH.put("Finestra sul verde",new float[][]{{25,2.2f,62,0,0,0,0,0},{0.5f,0.4f,50,0,0,50,0,0,0,99,0,6500,0,0,40,0,0}});

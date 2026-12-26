@@ -10,7 +10,7 @@
 - **Profili colore:** Standard, Ritratto, Paesaggio, Neutro, Lineare, Nikon Standard.
 - **Editor colore:** contagocce, scheda Avanzato, Mostra selezione, livello da un colore.
 - **Stili, profili e luci** con la miniatura della tua foto.
-- **Silhouette** vera: stanza al buio e luce dietro, con buio sul soggetto e sullo sfondo, luce riflessa, riempimento, contorno, fumo, grandezza della fonte e ventuno silhouette pronte, di cui dodici con la finestra.
+- **Silhouette** vera: stanza al buio e luce dietro, con buio sul soggetto e sullo sfondo, luce riflessa, riempimento, contorno, fumo, grandezza della fonte e ventidue silhouette pronte, di cui tredici con la finestra.
 - **Riflessi sull'obiettivo** nelle luci da dietro: raggi, macchie e velo, da regolare o togliere.
 - **Luci** in Kelvin o colorate, undici set pronti, sfondo che illumina il soggetto.
 - **Sfondi nuovi:** Finestra al centro, Palco, muri street, mattoni grigi e murale.
