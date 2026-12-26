@@ -21,7 +21,7 @@ final class Anteprime {
     /** Megabyte di una foto 3:2, misurati sui NEF della D750. */
     static float mega(int lato){ return lato*(float)lato*1.08e-6f; }
     private static File dir(Context c){ File f=new File(c.getNoBackupFilesDir(),"lavoro"); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella lavoro"); return f; }
-    static File file(Context c,Uri u,int resa){ return new File(dir(c),Archivio.chiave(u)+"_"+resa+".prw"); }
+    static File file(Context c,Uri u,int resa){ return new File(dir(c),Archivio.chiave(Cataloghi.vero(u))+"_"+resa+".prw"); }
     private static File[] tutte(Context c){ File[] f=dir(c).listFiles(); return f==null?new File[0]:f; }
     static long spazio(Context c){ long s=0; for(File f:tutte(c)) s+=f.length(); return s; }
     static int quante(Context c){ return tutte(c).length; }
@@ -31,7 +31,7 @@ final class Anteprime {
 
     /** Apre la foto per lavorarci: dall'anteprima se c'è ed è ancora buona, altrimenti dal RAW, salvandola per la prossima volta. */
     static long apri(Context c,Uri u,String nome,int resa) throws IOException {
-        int l=lato(c); if(l<=0||!Archivio.raw(nome)||"peppe".equals(u.getScheme())) return Archivio.apri(c,u,nome,resa); return apri(c,u,resa,l); }
+        int l=lato(c); if(l<=0||!Archivio.raw(nome)||"peppe".equals(u.getScheme())) return Archivio.apri(c,u,nome,resa); return apri(c,Cataloghi.vero(u),resa,l); }
     private static long apri(Context c,Uri u,int resa,int l) throws IOException { File a=file(c,u,resa);
         try(ParcelFileDescriptor o=c.getContentResolver().openFileDescriptor(u,"r")){ if(o==null) throw new IOException("File non raggiungibile");
             if(a.exists()) try(ParcelFileDescriptor p=ParcelFileDescriptor.open(a,ParcelFileDescriptor.MODE_READ_ONLY)){ long h=Motore.apriAnteprima(p.getFd(),o.getFd(),l); if(h!=0){ if(!a.setLastModified(System.currentTimeMillis())) android.util.Log.w("PeppeRaw","data"); return h; } }
