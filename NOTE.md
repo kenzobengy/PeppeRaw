@@ -10,6 +10,7 @@
 - **Profili colore:** Standard, Ritratto, Paesaggio, Neutro, Lineare, Nikon Standard.
 - **Editor colore:** contagocce, scheda Avanzato, Mostra selezione, livello da un colore.
 - **Stili, profili e luci** con la miniatura della tua foto.
-- **Luci** in Kelvin o colorate, dodici set pronti, sfondo che illumina il soggetto.
+- **Silhouette** vera: stanza al buio e luce dietro, con buio sul soggetto e sullo sfondo, luce riflessa, riempimento, contorno, fumo e nove preset.
+- **Luci** in Kelvin o colorate, undici set pronti, sfondo che illumina il soggetto.
 - **Sfondi nuovi:** Finestra al centro, Palco, muri street, mattoni grigi e murale.
 - Borse, sclera, ombre, silhouette e scontorno migliorati.
