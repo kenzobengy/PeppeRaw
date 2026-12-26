@@ -4,4 +4,4 @@
 - **All'apertura nessuna foto in vista:** solo i nomi dei cataloghi. Le foto del telefono stanno dietro «Tutte le foto del telefono».
 - **Cataloghi, album e sotto-album:** si creano, si rinominano e si spostano. Importando scegli dove mettere le foto, o crei il posto al momento.
 - **Cataloghi riservati:** le foto escono dalla Galleria e il catalogo si apre con l'impronta o il PIN. Stanno solo dentro PeppeRaw: tieni una copia degli originali anche altrove.
-- **Porta su un altro dispositivo:** il catalogo in un file solo, da salvare o mandare con altre app. Di là ci lavori anche senza i RAW, poi riporti le modifiche. Se una foto è cambiata da tutte e due le parti, scegli tu quale tenere.
+- **Porta su un altro dispositivo:** tutto il catalogo, un album con l'albero, o solo l'album; con o senza foto, con password se la vuoi e in più file se è grande. Lo salvi o lo mandi con altre app. Di là ci lavori anche senza i RAW, poi riporti le modifiche. Se una foto è cambiata da tutte e due le parti, scegli tu quale tenere.

@@ -19,7 +19,11 @@ final class Cataloghi {
         /** L'album e tutti quelli sotto. */
         HashSet<String> ramo(String i){ HashSet<String> s=new HashSet<>(); s.add(i); for(Album a:figli(i)) s.addAll(ramo(a.id)); return s; }
         String percorso(String i){ Album a=album(i); return a==null?nome:percorso(a.padre)+" › "+a.nome; }
-        int quante(String i){ HashSet<String> r=ramo(i); int n=0; for(Foto f:foto.values()) for(String a:f.album) if(r.contains(a)){ n++; break; } return n; } }
+        int quante(String i){ return dentro(i).size(); }
+        /** Sta in un album che c'è davvero? */
+        boolean sistemata(Foto f){ for(String a:f.album) if(album(a)!=null) return true; return false; }
+        /** Le foto di un album e dei suoi sotto-album; "" = tutte. */
+        ArrayList<Foto> dentro(String i){ if(i.isEmpty()) return new ArrayList<>(foto.values()); HashSet<String> r=ramo(i); ArrayList<Foto> l=new ArrayList<>(); for(Foto f:foto.values()) for(String a:f.album) if(r.contains(a)){ l.add(f); break; } return l; } }
 
     private static ArrayList<Cat> tutti;
     private static File dir(Context c,String n){ File f=new File(n.equals("cataloghi")?c.getFilesDir():c.getNoBackupFilesDir(),n); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella "+n); return f; }
@@ -36,8 +40,12 @@ final class Cataloghi {
     /** Toglie l'album e i suoi sotto-album; le foto restano nel catalogo. */
     static synchronized void togliAlbum(Context c,Cat k,String id){ HashSet<String> r=k.ramo(id); k.album.removeIf(a->r.contains(a.id)); for(Foto f:k.foto.values()) f.album.removeAll(r); salva(c,k); }
 
-    static JSONObject json(Cat k) throws JSONException { JSONArray a=new JSONArray(),f=new JSONArray(); for(Album x:k.album) a.put(new JSONObject().put("id",x.id).put("n",x.nome).put("p",x.padre)); for(Foto x:k.foto.values()) f.put(new JSONObject().put("u",x.uri.toString()).put("n",x.nome).put("d",x.dim).put("t",x.data).put("h",new JSONArray(x.storia)).put("a",new JSONArray(x.album))); return new JSONObject().put("v",1).put("id",k.id).put("nome",k.nome).put("riservato",k.riservato).put("album",a).put("foto",f); }
-    static Cat leggi(JSONObject o) throws JSONException { Cat k=new Cat(); k.id=o.getString("id"); if(!k.id.matches("[a-z0-9]{1,40}")) throw new JSONException("catalogo rovinato"); k.nome=o.getString("nome"); k.riservato=o.optBoolean("riservato"); JSONArray a=o.getJSONArray("album"); for(int i=0;i<a.length();i++){ JSONObject x=a.getJSONObject(i); Album q=new Album(); q.id=x.getString("id"); q.nome=x.getString("n"); q.padre=x.optString("p"); k.album.add(q); } ordina(k); a=o.getJSONArray("foto"); for(int i=0;i<a.length();i++){ JSONObject x=a.getJSONObject(i); Foto f=new Foto(); f.uri=Uri.parse(x.optString("u","peppe://nessuna")); f.nome=x.getString("n"); f.dim=x.getLong("d"); f.data=x.optLong("t"); JSONArray z=x.optJSONArray("h"); for(int j=0;z!=null&&j<z.length();j++) f.storia.add(z.getString(j)); z=x.optJSONArray("a"); for(int j=0;z!=null&&j<z.length();j++) if(k.album(z.getString(j))!=null) f.album.add(z.getString(j)); k.foto.put(f.chiave(),f); } return k; }
+    static JSONObject json(Cat k) throws JSONException { return json(k,k.foto.values()); }
+    /** Tutto l'albero, ma solo le foto dette. */
+    static JSONObject json(Cat k,Collection<Foto> quali) throws JSONException { JSONArray a=new JSONArray(),f=new JSONArray(); for(Album x:k.album) a.put(new JSONObject().put("id",x.id).put("n",x.nome).put("p",x.padre)); for(Foto x:quali) f.put(new JSONObject().put("u",x.uri.toString()).put("n",x.nome).put("d",x.dim).put("t",x.data).put("h",new JSONArray(x.storia)).put("a",new JSONArray(x.album))); return new JSONObject().put("v",1).put("id",k.id).put("nome",k.nome).put("riservato",k.riservato).put("album",a).put("foto",f); }
+    /** Solo un ramo: senza i nomi degli altri album né del catalogo. */
+    static JSONObject solo(Cat k,String album,Collection<Foto> quali) throws JSONException { JSONObject o=json(k,quali); HashSet<String> r=k.ramo(album); JSONArray a=new JSONArray(); for(Album x:k.album) if(r.contains(x.id)) a.put(new JSONObject().put("id",x.id).put("n",x.nome).put("p",x.id.equals(album)?"":x.padre)); return o.put("album",a).put("nome",k.album(album).nome).put("solo",true); }
+    static Cat leggi(JSONObject o) throws JSONException { Cat k=new Cat(); k.id=o.getString("id"); if(!k.id.matches("[a-z0-9]{1,40}")) throw new JSONException("catalogo rovinato"); k.nome=o.getString("nome"); k.riservato=o.optBoolean("riservato"); JSONArray a=o.getJSONArray("album"); for(int i=0;i<a.length();i++){ JSONObject x=a.getJSONObject(i); Album q=new Album(); q.id=x.getString("id"); q.nome=x.getString("n"); q.padre=x.optString("p"); k.album.add(q); } ordina(k); a=o.getJSONArray("foto"); for(int i=0;i<a.length();i++){ JSONObject x=a.getJSONObject(i); Foto f=new Foto(); f.uri=Uri.parse(x.optString("u","peppe://nessuna")); f.nome=x.getString("n"); f.dim=x.getLong("d"); f.data=x.optLong("t"); JSONArray z=x.optJSONArray("h"); for(int j=0;z!=null&&j<z.length();j++) f.storia.add(z.getString(j)); z=x.optJSONArray("a"); for(int j=0;z!=null&&j<z.length();j++) f.album.add(z.getString(j)); k.foto.put(f.chiave(),f); } return k; }
     /** Un album senza padre, o padre di se stesso, torna in cima. */
     static void ordina(Cat k){ for(Album a:k.album){ HashSet<String> v=new HashSet<>(); Album p=a; while(p!=null&&!p.padre.isEmpty()&&v.add(p.id)) p=k.album(p.padre); if(p==null||!p.padre.isEmpty()) a.padre=""; } }
 
