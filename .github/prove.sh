@@ -2,6 +2,7 @@
 mkdir -p esiti
 adb install -r app/build/outputs/apk/debug/*.apk; adb install -r app/build/outputs/apk/androidTest/debug/*.apk
 adb logcat -c
+adb shell settings put secure immersive_mode_confirmations confirmed
 P="it.pepperaw.test/it.pepperaw.Prova"
 # .github/filtro: per provare solo alcune cose mentre si cerca un errore (i nomi con . al posto degli spazi)
 F=""; [ -s .github/filtro ] && F="-e filtro $(cat .github/filtro)"
