@@ -1,7 +1,8 @@
-**PeppeRaw V08** – si installa sopra la V07, foto, cataloghi e regolazioni restano. Non manca niente: cambia solo dove stanno i comandi.
+**FotoLuce V09** – il nuovo nome di PeppeRaw. Si installa sopra la V08: foto, cataloghi e regolazioni restano.
 
-- **Ogni strumento** si apre con i comandi che servono di più. Il resto sta in sottomenù con la freccetta: tocchi e si aprono, ritocchi e si chiudono. L'app ricorda quelli che lasci aperti.
-- **Pallino colorato** su un menù chiuso: lì dentro hai modificato qualcosa.
-- **«?»** accanto al nome dello strumento: mostra e nasconde le spiegazioni.
-- **Pagina Regola** in gruppi: Luce, Colore, Effetti. **Pagina Finitura:** Luce e dettaglio (1–6), Pelle (7–9), Colore (10–13), sempre in ordine.
-- **Sul tablet,** «Chiudi tutti» richiude gli strumenti della pagina.
+- **Manda da scegliere:** dal menu di un album (o del catalogo) prepari le anteprime per chi ha posato. Un link con Google Drive, che va bene per tutti i telefoni, oppure un file HTML da mandare in chat. Chi lo riceve guarda le foto, mette i cuori e te li rimanda.
+- **Mi piace ricevuti:** condividi il messaggio con FotoLuce e i cuori vanno sulle foto giuste, anche se le hai spostate in un altro album. Nel filtro trovi le scelte, tutte o di una persona sola.
+- **Cuori da JPG o ZIP:** per le scelte già fatte con altri programmi. Conta il nome dei file.
+- **Avviso di versione nuova** all'apertura.
+
+Le cartelle sul telefono si chiamano ancora PeppeRaw, così ritrovi tutto dov'era.

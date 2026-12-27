@@ -1,4 +1,4 @@
-# PeppeRaw
+# FotoLuce (prima PeppeRaw)
 Sviluppo di foto RAW per Android. © 2026 Giuseppe Madonia
 
 - `app/src/main/cpp/motore.*`: il motore, C++ portabile (Android, Mac, Windows)
@@ -12,3 +12,4 @@ Sviluppo di foto RAW per Android. © 2026 Giuseppe Madonia
 - `Cataloghi.java`, `CataloghiUI.java`, `Blocco.java`, `PinSchermo.java`, `Avvisi.java`, `Fuori.java`: cataloghi, album, riservati, PIN, avvisi Telegram e invio delle foto riservate; `Passaggio.java`, `Busta.java`, `Rullino.java`: catalogo delle foto del telefono, catalogo in un file, password e pezzi; `Anteprime.java` e `cpp/anteprima.inc`: anteprime di lavoro
 - `Coppia.java`, `CoppiaActivity.java`: due dispositivi insieme (Bluetooth RFCOMM e rete locale, ECDH con codice di conferma, AES-GCM); `cpp/finitura.inc`: i passaggi della pagina Finitura
 - `strumenti/murale.py`: disegna `assets/murale.webp`
+- `docs/index.html`: la pagina per scegliere le foto, pubblicata con GitHub Pages e dentro l'app; `Scelte.java`, `SceltaUI.java`: preparazione del file, link con Drive e cuori ricevuti

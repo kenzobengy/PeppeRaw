@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Scegli le tue foto</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#121518;color:#eceff1;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #4fb3f0;outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a4148;font-weight:500}
+.p{background:#4fb3f0;border-color:#4fb3f0;color:#08131b}
+.t{color:#9aa4ad}
+#apri{max-width:34rem;margin:0 auto;padding:12vh 22px 40px}
+#apri h1{font-size:1.6rem;line-height:1.2;margin:0 0 .6rem}
+#apri .b{display:block;width:100%;margin-top:14px;text-align:center}
+#apri a.b{line-height:44px;text-decoration:none;color:inherit}
+#barra{height:6px;border-radius:3px;background:#2a3036;margin-top:18px;overflow:hidden}#barra i{display:block;height:100%;width:0;background:#4fb3f0}
+#griglia{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:2;background:#121518f2;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:12px}
+header h1{font-size:1.1rem;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#filtro[aria-pressed=true]{border-color:#ff5d6c;color:#ff8a95}
+#celle{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;padding:0 4px}
+@media(max-width:520px){#celle{grid-template-columns:repeat(3,1fr);gap:3px;padding:0 3px}}
+.c{position:relative;aspect-ratio:1;background:#1d2226;overflow:hidden}
+.c>button:first-child{display:block;width:100%;height:100%}
+.c img{width:100%;height:100%;object-fit:cover;display:block}
+.k{position:absolute;right:0;bottom:0;width:48px;height:48px;display:grid;place-items:center}
+.k svg,#cuore svg{width:26px;height:26px;fill:#0006;stroke:#fff;stroke-width:1.8;filter:drop-shadow(0 1px 2px #000a)}
+.on svg{fill:#ff4d5e!important;stroke:#ff4d5e!important}
+#piede{position:fixed;left:0;right:0;bottom:0;z-index:2;background:#121518f2;border-top:1px solid #2a3036;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+#piede span{flex:1}
+#grande{position:fixed;inset:0;z-index:5;background:#0b0d0f;display:flex;flex-direction:column}
+#su{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+#su span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#foto{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+#foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.fr{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:90px;font-size:34px;color:#fffc;text-shadow:0 1px 4px #000}
+#pr{left:0}#dp{right:0}
+@media(hover:none){.fr{display:none}}
+#cuore{position:absolute;right:14px;bottom:14px;width:60px;height:60px;border-radius:50%;background:#0b0d0fb0;display:grid;place-items:center}#cuore svg{width:32px;height:32px}
+#striscia{display:flex;gap:4px;overflow-x:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));scrollbar-width:none}
+#striscia::-webkit-scrollbar{display:none}
+.m{position:relative;flex:none;width:58px;height:58px;border-radius:4px;overflow:hidden;opacity:.55;background:#1d2226}
+.m img{width:100%;height:100%;object-fit:cover;display:block}
+.m.qui{opacity:1;box-shadow:0 0 0 2px #4fb3f0;margin:0 2px}
+.m svg{position:absolute;right:2px;bottom:2px;width:17px;height:17px;fill:#ff4d5e;stroke:#0b0d0f;stroke-width:2;display:none}.m.on{opacity:.85}.m.on.qui{opacity:1}.m.on svg{display:block}
+@media(orientation:landscape) and (max-height:520px){.libera #striscia,.libera #su{display:none}#su{padding:2px 10px}.m{width:44px;height:44px}}
+#manda{position:fixed;inset:0;z-index:9;background:#000a;display:grid;place-items:end center}
+@media(min-width:600px){#manda{place-items:center}}
+#manda>div{background:#1b2024;width:100%;max-width:27rem;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){#manda>div{border-radius:16px}}
+#manda h2{margin:0 0 4px;font-size:1.25rem}
+#manda input{width:100%;height:48px;font:inherit;color:inherit;background:#121518;border:1px solid #3a4148;border-radius:10px;padding:0 14px;margin:6px 0 4px}
+#manda .b{width:100%;margin-top:10px}
+#detto{min-height:1.4em;margin:12px 0 0}
+</style></head><body>
+<div id="apri"><h1 id="ti">Scegli le tue foto</h1><p class="t" id="nota">Un momento…</p>
+<noscript><p><b>Qui le foto non si possono mostrare.</b></p><p>Su Android apri il file con Chrome. Su iPhone e iPad apri il link che ti ha mandato il fotografo e scegli questo file da lì.</p></noscript>
+<div id="barra" hidden><i></i></div><input type="file" id="file" hidden><button class="b p" id="scegli" hidden>Scegli il file</button><a class="b" id="scarica" hidden target="_blank" rel="noopener">Scarica il file da Drive</a></div>
+<main id="griglia" hidden><header><h1 id="tit"></h1><button class="b" id="filtro" aria-pressed="false">Solo scelte</button></header><div id="celle"></div><p class="t" id="vuoto" hidden style="padding:30px 16px;text-align:center">Non hai ancora scelto nessuna foto. Tocca il cuore su quelle che ti piacciono.</p><div id="piede"><span id="quante"></span><button class="b p" id="vai">Manda al fotografo</button></div></main>
+<div id="grande" hidden><div id="su"><button class="b" id="torna">Griglia</button><span id="pos"></span><span id="q2" style="flex:none" class="t"></span></div><div id="foto"><img id="im" alt=""><button class="fr" id="pr" aria-label="Foto precedente">‹</button><button class="fr" id="dp" aria-label="Foto successiva">›</button><button id="cuore" aria-label="Mi piace"></button></div><div id="striscia"></div></div>
+<div id="manda" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div><h2 id="mt">Manda al fotografo</h2><p class="t" id="mq" style="margin:0 0 12px"></p><label for="nome">Il tuo nome</label><input id="nome" maxlength="40" autocomplete="given-name"><button class="b p" data-v="wa">WhatsApp</button><button class="b" data-v="tg">Telegram</button><button class="b" data-v="em">Email</button><button class="b" data-v="co">Copia il messaggio</button><button class="b" data-v="sa">Salva la scelta in un file</button><p class="t" id="detto" role="status"></p><button class="b" id="chiudi">Torna alle foto</button></div></div>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),PAGINA='https://kenzobengy.github.io/PeppeRaw/',CU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.6 2.5 8.9 2.5 6.1 4.6 4 7.3 4c1.8 0 3.6 1 4.7 2.7C13.1 5 14.9 4 16.7 4c2.7 0 4.8 2.1 4.8 4.9 0 3.7-3 6.9-9.5 11.6z"/></svg>';
+let D,H,scelte=new Set(),lista=[],qui=0,mandate='',url=new Map(),solo=false;
+const q=new URLSearchParams(location.hash.slice(1));
+/* Contenitore: "PEPPESC1", lunghezza dell'elenco, elenco, immagini una dopo l'altra. Cifrato: "PEPPESC2", 12 byte, dati. */
+const mg=(b,i)=>String.fromCharCode(...b.subarray(i,i+8));
+function da64(s){ const n=new Uint8Array(Math.floor(s.length*3/4)); let o=0; for(let i=0;i<s.length;i+=1<<20){ const b=atob(s.slice(i,i+(1<<20))); for(let k=0;k<b.length;k++) n[o++]=b.charCodeAt(k); } return n.subarray(0,o); }
+function url64(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); return da64(s+'==='.slice((s.length+3)%4)); }
+async function leggi(b){
+  if(b.length<20) throw Error('vuoto');
+  if(mg(b,0)==='PEPPESC2'){ if(!q.get('c')) throw Error('chiave'); let k; try{ k=await crypto.subtle.importKey('raw',url64(q.get('c')),'AES-GCM',false,['decrypt']); b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(8,20)},k,b.subarray(20))); }catch(e){ throw Error('chiave'); } }
+  if(mg(b,0)!=='PEPPESC1'){ const i=cerca(b); if(i<0) throw Error('altro'); let s=''; const t=new TextDecoder(); let e=b.indexOf(60,i); if(e<0) e=b.length; for(let k=i;k<e;k+=1<<20) s+=t.decode(b.subarray(k,Math.min(e,k+(1<<20)))); b=da64(s.trim()); if(mg(b,0)!=='PEPPESC1') throw Error('altro'); }
+  const n=new DataView(b.buffer,b.byteOffset).getUint32(8); H=JSON.parse(new TextDecoder().decode(b.subarray(12,12+n))); D=b.subarray(12+n); const u=H.f[H.f.length-1]; if(!u||u[5]+u[6]>D.length) throw Error('monco'); inizia(); }
+/* Dove cominciano i dati dentro una pagina già piena. */
+function cerca(b){ const m=new TextEncoder().encode('id="da'+'ti" type="text/plain">'); for(let i=0,f=Math.min(b.length,400000);i<f;i++){ if(b[i]!==m[0]) continue; let k=1; while(k<m.length&&b[i+k]===m[k]) k++; if(k===m.length) return i+k; } return -1; }
+const ERR={vuoto:'Il file è vuoto.',chiave:'Il link non è completo: chiedi al fotografo di rimandartelo.',altro:'Questo non è il file delle foto. Scegli quello che ti ha mandato il fotografo.',monco:'Il file è incompleto: scaricalo di nuovo.'};
+function errore(e){ $('nota').textContent=ERR[e&&e.message]||'Qualcosa non ha funzionato. Riprova.'; $('barra').hidden=true; $('scegli').hidden=false; }
+/* k=0 miniatura, k=1 grande */
+function img(i,k){ const c=i+'_'+k; if(!url.has(c)){ const f=H.f[i],o=k?5:3; url.set(c,URL.createObjectURL(new Blob([D.subarray(f[o],f[o]+f[o+1])],{type:'image/jpeg'}))); if(k){ const g=[...url.keys()].filter(x=>x.endsWith('_1')); if(g.length>8){ URL.revokeObjectURL(url.get(g[0])); url.delete(g[0]); } } } return url.get(c); }
+const MEM=()=>'scelte_'+H.id;
+function ricorda(){ try{ localStorage.setItem(MEM(),JSON.stringify([...scelte])); }catch(e){} }
+function inizia(){ $('apri').hidden=true; $('griglia').hidden=false; document.title=H.t; $('tit').textContent=H.t; try{ for(const i of JSON.parse(localStorage.getItem(MEM())||'[]')) if(i<H.f.length) scelte.add(i); $('nome').value=localStorage.getItem('scelte_nome')||''; }catch(e){}
+  mandate=chiave(); const c=$('celle'); const io=new IntersectionObserver(l=>{ for(const x of l) if(x.isIntersecting){ const m=x.target; m.src=img(+m.dataset.i,0); io.unobserve(m); } },{rootMargin:'600px'});
+  H.f.forEach((f,i)=>{ const d=document.createElement('div'); d.className='c'; d.dataset.i=i; const b=document.createElement('button'),m=document.createElement('img'); b.setAttribute('aria-label','Apri '+f[0]); m.alt=''; m.dataset.i=i; b.append(m); b.onclick=()=>apri(i); const k=document.createElement('button'); k.className='k'; k.innerHTML=CU; k.onclick=()=>gira(i); d.append(b,k); c.append(d); io.observe(m);
+    const s=document.createElement('button'); s.className='m'; s.dataset.i=i; s.setAttribute('aria-label',f[0]); const n=document.createElement('img'); n.alt=''; n.dataset.i=i; s.append(n); s.insertAdjacentHTML('beforeend',CU); s.onclick=()=>mostra(i); $('striscia').append(s); });
+  aggiorna(); }
+const chiave=()=>[...scelte].sort((a,b)=>a-b).join();
+const quante=n=>n===0?'Nessuna scelta':n===1?'1 scelta':n+' scelte';
+function gira(i){ scelte.has(i)?scelte.delete(i):scelte.add(i); ricorda(); aggiorna(); }
+function aggiorna(){ const n=scelte.size; $('quante').textContent=quante(n)+' su '+H.f.length; $('q2').textContent='♥ '+n; for(const d of $('celle').children){ const i=+d.dataset.i,s=scelte.has(i); d.hidden=solo&&!s; const k=d.lastChild; k.classList.toggle('on',s); k.setAttribute('aria-pressed',s); k.setAttribute('aria-label','Mi piace '+H.f[i][0]); }
+  for(const m of $('striscia').children) m.classList.toggle('on',scelte.has(+m.dataset.i)); $('vuoto').hidden=!solo||n>0; $('filtro').setAttribute('aria-pressed',solo); $('filtro').textContent=solo?'Tutte':'Solo scelte'; const c=$('cuore'),s=scelte.has(qui); c.innerHTML=CU; c.classList.toggle('on',s); c.setAttribute('aria-pressed',s); }
+$('filtro').onclick=()=>{ solo=!solo; aggiorna(); scrollTo(0,0); };
+/* Foto grande: scorre fra tutte, o solo fra le scelte se la griglia mostra quelle. */
+let dove=0;
+function apri(i){ dove=scrollY; lista=H.f.map((_,k)=>k).filter(k=>!solo||scelte.has(k)); for(const m of $('striscia').children) m.hidden=!lista.includes(+m.dataset.i); $('grande').hidden=false; $('grande').classList.remove('libera'); document.body.style.overflow='hidden'; try{ history.pushState({g:1},''); }catch(e){} mostra(i); if(innerWidth>innerHeight&&innerHeight<=520) $('grande').classList.add('libera'); }
+function mostra(i){ qui=i; $('im').src=img(i,1); $('im').alt=H.f[i][0]; const p=lista.indexOf(i); $('pos').textContent=(p+1)+' di '+lista.length; for(const m of $('striscia').children){ const k=+m.dataset.i,s=k===i; m.classList.toggle('qui',s); s?m.setAttribute('aria-current','true'):m.removeAttribute('aria-current'); if(Math.abs(lista.indexOf(k)-p)<16&&!m.firstChild.src) m.firstChild.src=img(k,0); if(s) $('striscia').scrollTo({left:m.offsetLeft-$('striscia').offsetWidth/2+m.offsetWidth/2,behavior:'smooth'}); } for(const k of [lista[p+1],lista[p-1]]) if(k!==undefined) new Image().src=img(k,1); aggiorna(); }
+$('striscia').addEventListener('scroll',()=>{ const a=$('striscia'); for(const m of a.children) if(!m.hidden&&!m.firstChild.src&&m.offsetLeft>a.scrollLeft-400&&m.offsetLeft<a.scrollLeft+a.offsetWidth+400) m.firstChild.src=img(+m.dataset.i,0); },{passive:true});
+function passo(d){ const p=lista.indexOf(qui)+d; if(p>=0&&p<lista.length) mostra(lista[p]); }
+function chiudi(){ if($('grande').hidden) return; $('grande').hidden=true; document.body.style.overflow=''; scrollTo(0,dove); const c=$('celle').children[qui]; if(c&&!c.hidden){ const r=c.getBoundingClientRect(); if(r.top<60||r.bottom>innerHeight-80) c.scrollIntoView({block:'center'}); } }
+$('torna').onclick=()=>{ try{ if(history.state&&history.state.g){ history.back(); return; } }catch(e){} chiudi(); }; addEventListener('popstate',chiudi);
+$('pr').onclick=()=>passo(-1); $('dp').onclick=()=>passo(1); $('cuore').onclick=()=>gira(qui);
+let x0=null,y0=0,mos=false; const F=$('foto');
+F.addEventListener('touchstart',e=>{ if(e.touches.length>1||visualViewport&&visualViewport.scale>1.05){ x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; mos=false; },{passive:true});
+F.addEventListener('touchmove',e=>{ if(x0===null) return; if(e.touches.length>1){ x0=null; $('im').style.transform=''; return; } const d=e.touches[0].clientX-x0; if(Math.abs(d)>8) mos=true; if(mos) $('im').style.transform='translateX('+d+'px)'; },{passive:true});
+F.addEventListener('touchend',e=>{ $('im').style.transform=''; if(x0===null) return; const d=e.changedTouches[0].clientX-x0; if(Math.abs(d)>50&&Math.abs(d)>Math.abs(e.changedTouches[0].clientY-y0)) passo(d<0?1:-1); x0=null; });
+$('im').onclick=()=>{ if(!mos&&innerWidth>innerHeight&&innerHeight<=520) $('grande').classList.toggle('libera'); };
+addEventListener('keydown',e=>{ if(!$('manda').hidden){ if(e.key==='Escape') $('manda').hidden=true; return; } if($('grande').hidden) return; if(e.key==='ArrowLeft') passo(-1); else if(e.key==='ArrowRight') passo(1); else if(e.key==='Escape') $('torna').click(); });
+/* Il messaggio: nomi leggibili e un codice che resiste alle chat (solo lettere minuscole e cifre). */
+const A32='abcdefghijklmnopqrstuvwxyz234567';
+function b32(b){ let s='',v=0,n=0; for(const x of b){ v=v<<8|x; n+=8; while(n>=5){ s+=A32[v>>n-5&31]; n-=5; } v&=(1<<n)-1; } return n?s+A32[v<<5-n&31]:s; }
+function messaggio(){ const g=$('nome').value.trim(),l=[...scelte].sort((a,b)=>a-b),m=new Uint8Array(Math.ceil(H.f.length/8)); for(const i of l) m[i>>3]|=128>>(i&7); return 'Scelte di '+g+'\nAlbum: '+H.t+'\n'+(l.length===1?'1 foto':l.length+' foto')+(l.length<=150?': '+l.map(i=>H.f[i][0]).join(', '):'')+'\n\nCodice per il programma: pr1.'+H.id+'.'+b32(new TextEncoder().encode(g))+'.'+b32(m)+'.fine'; }
+$('vai').onclick=()=>{ if(!scelte.size){ $('quante').textContent='Prima tocca il cuore su almeno una foto'; return; } $('mq').textContent=quante(scelte.size)+'. Manda o salva prima di chiudere la pagina.'; $('detto').textContent=''; $('manda').hidden=false; };
+$('chiudi').onclick=()=>{ $('manda').hidden=true; };
+$('manda').onclick=async e=>{ if(e.target===$('manda')){ $('manda').hidden=true; return; } const v=e.target.dataset.v; if(!v) return; if(!$('nome').value.trim()){ $('detto').textContent='Scrivi il tuo nome, così il fotografo sa chi ha scelto.'; $('nome').focus(); return; } try{ localStorage.setItem('scelte_nome',$('nome').value.trim()); }catch(x){}
+  const m=messaggio(),u=encodeURIComponent(m); let ok=true; if(v==='wa') vaiA('https://wa.me/?text='+u); else if(v==='tg') vaiA('https://t.me/share/url?url='+encodeURIComponent(PAGINA)+'&text='+u); else if(v==='em') location.href='mailto:?subject='+encodeURIComponent('Scelte: '+H.t)+'&body='+u.replace(/%0A/g,'%0D%0A');
+  else if(v==='co'){ ok=await copia(m); $('detto').textContent=ok?'Copiato: incollalo nella chat col fotografo.':'Non riesco a copiarlo: usa un altro pulsante.'; }
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([m],{type:'text/plain'})); a.download='Scelte '+$('nome').value.trim().replace(/[^\p{L}\p{N} ]/gu,'')+'.txt'; document.body.append(a); a.click(); a.remove(); $('detto').textContent='Salvato nei download: mandalo al fotografo come vuoi.'; }
+  if(ok) mandate=chiave(); };
+function vaiA(u){ const w=window.open(u,'_blank'); if(!w) location.href=u; $('detto').textContent='Scegli la chat col fotografo e premi Invia.'; }
+async function copia(m){ try{ await navigator.clipboard.writeText(m); return true; }catch(e){ const t=document.createElement('textarea'); t.value=m; document.body.append(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(x){} t.remove(); return r; } }
+addEventListener('beforeunload',e=>{ if(H&&scelte.size&&chiave()!==mandate){ e.preventDefault(); e.returnValue=''; } });
+/* ----- da dove arrivano le foto ----- */
+$('scegli').onclick=()=>$('file').click();
+$('file').onchange=async()=>{ const f=$('file').files[0]; if(!f) return; $('nota').textContent='Apro le foto…'; $('scegli').hidden=true; try{ await leggi(new Uint8Array(await f.arrayBuffer())); }catch(e){ errore(e); } $('file').value=''; };
+async function drive(){ const B='https://www.googleapis.com/drive/v3/files',k='key='+encodeURIComponent(q.get('k')); $('nota').textContent='Carico le foto…'; const r=await fetch(B+'?'+k+'&fields=files(id,size)&orderBy=createdTime%20desc&q='+encodeURIComponent("'"+q.get('d')+"' in parents and name='"+q.get('n')+"' and trashed=false")); if(!r.ok) throw Error('drive'); const f=(await r.json()).files[0]; if(!f) throw Error('manca');
+  $('scarica').href='https://drive.google.com/uc?export=download&id='+f.id; const s=await fetch(B+'/'+f.id+'?alt=media&'+k); if(!s.ok) throw Error('drive'); const tot=+f.size||0,p=[]; let n=0; $('barra').hidden=false; const l=s.body.getReader(); for(;;){ const {done,value}=await l.read(); if(done) break; p.push(value); n+=value.length; if(tot) $('barra').firstChild.style.width=Math.min(100,100*n/tot)+'%'; } const b=new Uint8Array(n); let o=0; for(const x of p){ b.set(x,o); o+=x.length; } p.length=0; await leggi(b); }
+async function parti(){ const e=$('dati'); if(e){ try{ const s=e.textContent; e.remove(); await leggi(da64(s.trim())); }catch(x){ errore(Error('monco')); } return; }
+  if(/^[\w-]{10,}$/.test(q.get('d')||'')&&/^\w{4,40}\.foto$/.test(q.get('n')||'')&&q.get('k')){ try{ await drive(); }catch(x){ const m=x.message; if(ERR[m]){ errore(x); return; } errore(x); if(m==='manca'){ $('nota').textContent='Queste foto non ci sono più: chiedi al fotografo.'; $('scegli').hidden=true; } else { $('nota').textContent=$('scarica').href?'Non riesco a caricarle da sola. Scarica il file da Drive e poi sceglilo qui.':'Non riesco a caricare le foto. Controlla la connessione e riprova.'; if($('scarica').href) $('scarica').hidden=false; else { $('scegli').textContent='Riprova'; $('scegli').onclick=()=>location.reload(); } } } return; }
+  $('nota').textContent='Tocca il pulsante e scegli il file che ti ha mandato il fotografo. Le foto restano sul tuo dispositivo, non vanno su internet.'; $('scegli').hidden=false; }
+addEventListener('DOMContentLoaded',parti);
+</script>
+<!--FOTO--></body></html>

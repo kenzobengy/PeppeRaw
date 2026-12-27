@@ -20,6 +20,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           V=$(grep -oP "versionName '\K[^']+" app/build.gradle)
-          APK=app/build/outputs/apk/release/PeppeRaw_$V.apk
-          if gh release view "$V" >/dev/null 2>&1; then gh release upload "$V" "$APK" --clobber
-          else gh release create "$V" "$APK" --title "PeppeRaw $V" --notes-file NOTE.md; fi
+          D=app/build/outputs/apk/release; cp $D/FotoLuce_$V.apk $D/PeppeRaw_$V.apk # il vecchio nome serve a chi aggiorna dalla V08
+          APK="$D/FotoLuce_$V.apk $D/PeppeRaw_$V.apk"
+          if gh release view "$V" >/dev/null 2>&1; then gh release upload "$V" $APK --clobber
+          else gh release create "$V" $APK --title "FotoLuce $V" --notes-file NOTE.md; fi

@@ -7,7 +7,7 @@ import java.io.*;
 import java.util.*;
 import org.json.*;
 
-/** Cataloghi, album e sotto-album. Le foto restano dove sono: qui c'è solo l'elenco. In quelli riservati, invece, le foto stanno dentro PeppeRaw. */
+/** Cataloghi, album e sotto-album. Le foto restano dove sono: qui c'è solo l'elenco. In quelli riservati, invece, le foto stanno dentro FotoLuce. */
 final class Cataloghi {
     private Cataloghi(){}
     /** Foto riconosciuta da nome e dimensione, così la si ritrova anche su un altro dispositivo. "storia": impronte degli stati già scambiati, dal più vecchio. */
@@ -101,7 +101,7 @@ final class Cataloghi {
     private static void pulisci(Context c){ HashSet<String> s=new HashSet<>(); for(Cat k:elenco(c)) for(Foto f:k.foto.values()) if(f.soloAnteprima()) s.add(ricevuta(c,f.uri).getName()); File[] l=dir(c,"ricevute").listFiles(); if(l!=null) for(File f:l) if(!s.contains(f.getName())&&!f.delete()) f.deleteOnExit(); }
     static synchronized void togliFoto(Context c,Cat k,Foto f){ if(f.variante()) Archivio.scorda(c,f.uri); else for(Foto x:new ArrayList<>(k.foto.values())) if(x.variante()&&x.mia().equals(f.chiave())) k.foto.remove(x.chiave()); k.foto.remove(f.chiave()); salva(c,k); pulisci(c); }
 
-    // ----- riservate: dentro PeppeRaw, invisibili a Galleria e altre app -----
+    // ----- riservate: dentro FotoLuce, invisibili a Galleria e altre app -----
     static File cartellaRiservata(Context c){ return dir(c,"riservate"); }
     static boolean dentro(Context c,Uri u){ return "file".equals(u.getScheme())&&u.getPath()!=null&&u.getPath().startsWith(cartellaRiservata(c).getPath()+"/"); }
     /** Copia una foto fra le riservate e controlla che sia arrivata tutta. */

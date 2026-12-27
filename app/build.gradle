@@ -3,9 +3,11 @@ android {
     namespace 'it.pepperaw'
     compileSdk 35
     ndkVersion '27.2.12479018'
-    defaultConfig { applicationId 'it.pepperaw'; minSdk 29; targetSdk 34; versionCode 8; versionName 'V08'; testInstrumentationRunner 'it.pepperaw.Prova'
+    defaultConfig { applicationId 'it.pepperaw'; minSdk 29; targetSdk 34; versionCode 9; versionName 'V09'; testInstrumentationRunner 'it.pepperaw.Prova'
         externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release' } }
         }
+    // La pagina per scegliere le foto: la stessa pubblicata su GitHub Pages
+    sourceSets { main { assets.srcDirs += "$rootDir/docs" } }
     androidResources { noCompress 'onnx' }
     externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
     // Firma fissa: ogni versione si installa sopra la precedente
@@ -14,7 +16,7 @@ android {
         release { minifyEnabled false; signingConfig signingConfigs.peppe; ndk { abiFilters 'arm64-v8a','armeabi-v7a' } } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError true; disable 'ExpiredTargetSdkVersion','OldTargetApi','SetTextI18n','ClickableViewAccessibility' }
-    applicationVariants.all { v -> v.outputs.all { outputFileName = "PeppeRaw_${v.versionName}.apk" } }
+    applicationVariants.all { v -> v.outputs.all { outputFileName = "FotoLuce_${v.versionName}.apk" } }
 }
 
 // Riconoscimento di persona e viso, tutto sul telefono

@@ -12,13 +12,14 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-    <queries><intent><action android:name="android.media.action.STILL_IMAGE_CAMERA"/></intent></queries>
+    <queries><package android:name="com.google.android.apps.docs"/><intent><action android:name="android.media.action.STILL_IMAGE_CAMERA"/></intent></queries>
     <application android:name=".App" android:label="@string/app" android:icon="@mipmap/ic_launcher" android:theme="@style/Tema" android:allowBackup="true" android:largeHeap="true" android:hardwareAccelerated="true">
         <activity android:name=".HomeActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
             <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:mimeType="image/*"/></intent-filter>
             <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content"/><data android:mimeType="application/zip"/><data android:mimeType="application/x-zip-compressed"/></intent-filter>
             <intent-filter android:label="@string/app"><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/><data android:mimeType="application/zip"/><data android:mimeType="application/x-zip-compressed"/><data android:mimeType="application/octet-stream"/></intent-filter>
+            <intent-filter android:label="@string/app"><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
         </activity>
         <activity android:name=".EditorActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|density" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".VeloceActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>
