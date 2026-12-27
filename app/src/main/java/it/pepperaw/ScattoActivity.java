@@ -54,6 +54,11 @@ public class ScattoActivity extends Activity implements TextureView.SurfaceTextu
     private void opzioni(){ boolean[] v={griglia,livella,subito}; new AlertDialog.Builder(this).setTitle("Fotocamera").setMultiChoiceItems(new String[]{"Griglia dei terzi","Livella","Apri lo sviluppo dopo ogni scatto"},v,(d,i,x)->{ if(i==0) griglia=x; else if(i==1) livella=x; else subito=x; getSharedPreferences("scatto",0).edit().putBoolean("griglia",griglia).putBoolean("livella",livella).putBoolean("apri",subito).apply(); sopra.invalidate(); }).setPositiveButton("Fatto",null).setNeutralButton("Metti sulla schermata Home",(d,i)->scorciatoia()).setNegativeButton("Cosa concede questo telefono",(d,i)->concede()).show(); }
     /** L'icona che apre direttamente questa fotocamera. */
     private void scorciatoia(){ ShortcutManager m=getSystemService(ShortcutManager.class); boolean ok=false; try{ ok=m!=null&&m.isRequestPinShortcutSupported()&&m.requestPinShortcut(new ShortcutInfo.Builder(this,"scatto").build(),null); }catch(RuntimeException ignored){} if(!ok) Ui.avviso(this,"Fallo a mano","Vai sulla schermata Home, tieni premuta l'icona di FotoLuce e trascina fuori «Fotocamera»."); }
+    /** I tasti del volume scattano; tenerli premuti non fa partire una raffica. */
+    private static boolean volume(int k){ return k==KeyEvent.KEYCODE_VOLUME_UP||k==KeyEvent.KEYCODE_VOLUME_DOWN; }
+    @Override public boolean onKeyDown(int k,KeyEvent e){ if(!volume(k)) return super.onKeyDown(k,e); if(e.getRepeatCount()==0){ tastoVolume++; scatto(); } return true; }
+    @Override public boolean onKeyUp(int k,KeyEvent e){ return volume(k)||super.onKeyUp(k,e); }
+    int tastoVolume;
     private View gira; private int dietro=-1;
     /** Da dietro a davanti e ritorno, all'obiettivo che si usava. */
     private void gira(){ Obiettivo o=o(); if(o==null||occupato) return; int n=-1; if(!o.davanti){ dietro=quale; for(int i=ob.size()-1;i>=0;i--) if(ob.get(i).davanti) n=i; } else if(dietro>=0&&dietro<ob.size()) n=dietro; else for(int i=0;i<ob.size();i++) if(!ob.get(i).davanti&&(n<0||Math.abs(ob.get(i).eq-25)<Math.abs(ob.get(n).eq-25))) n=i; if(n>=0) usa(n); }
