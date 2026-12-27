@@ -9,3 +9,4 @@
 - **Le foto con sfondo, silhouette o luci si riaprono prima:** il ritaglio della persona resta salvato.
 - **Anteprime da sole, in sottofondo:** dopo l'importazione e per le foto vicine a quella aperta. Si spegne da «Anteprime di lavoro».
 - **Segno verde sulle miniature** delle foto già pronte, che si aprono subito.
+- **Lavora anche a schermo spento**; se il dispositivo la ferma, FotoLuce avvisa e porta alla richiesta per sbloccarla.
