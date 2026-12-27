@@ -5,6 +5,8 @@ La fotocamera di FotoLuce:
 - **Rotazione corretta:** girando il telefono l'immagine tiene sempre la misura giusta.
 - **Icona diretta** alla fotocamera da mettere sulla schermata Home.
 - **RAW dalla fotocamera davanti**, sui telefoni che lo concedono.
+- **Flash:** spento, automatico, acceso o luce fissa, con l'intensità sui telefoni che la concedono.
+- **Luce dello schermo** per i selfie, con calore e intensità a scelta.
 - **Zoom:** il RAW resta intero, in sviluppo trovi il ritaglio già fatto.
 - **Stili dal vivo:** li vedi mentre inquadri e in sviluppo sono già messi. «Reale» torna all'immagine vera. Nuovo stile «Autunno».
 - **Consiglio dello stile** dalla luce e dai colori della scena, da provare o da chiudere con la ✕.
