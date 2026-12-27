@@ -1,8 +1,6 @@
-**FotoLuce V09** – il nuovo nome di PeppeRaw. Si installa sopra la V08: foto, cataloghi e regolazioni restano.
+**FotoLuce V10** – si installa sopra la V09, foto, cataloghi e regolazioni restano.
 
-- **Manda da scegliere:** dal menu di un album (o del catalogo) prepari le anteprime per chi ha posato. Un link con Google Drive, che va bene per tutti i telefoni, oppure un file HTML da mandare in chat. Chi lo riceve guarda le foto, mette i cuori e te li rimanda.
-- **Mi piace ricevuti:** condividi il messaggio con FotoLuce e i cuori vanno sulle foto giuste, anche se le hai spostate in un altro album. Nel filtro trovi le scelte, tutte o di una persona sola.
-- **Cuori da JPG o ZIP:** per le scelte già fatte con altri programmi. Conta il nome dei file.
-- **Avviso di versione nuova** all'apertura.
-
-Le cartelle sul telefono si chiamano ancora PeppeRaw, così ritrovi tutto dov'era.
+- **Nuova pagina «Luci da set»**, accanto a Sfondo: set pronti, luci accese e «+ Luce» in un posto solo.
+- **«Luce posteriore silhouette»** sta nell'elenco con le altre: forza, posizione, contorno, colore, grandezza e riflessi si regolano lì.
+- **Silhouette** resta in Sfondo e pensa al buio e al fumo. In fondo c'è il pulsante che porta alle luci.
+- Le luci che si chiamavano «Da dietro» ora sono «Luce posteriore».
