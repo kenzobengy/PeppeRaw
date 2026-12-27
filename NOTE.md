@@ -1,8 +1,7 @@
-**PeppeRaw V07** – si installa sopra la V06, foto, cataloghi e regolazioni restano.
+**PeppeRaw V08** – si installa sopra la V07, foto, cataloghi e regolazioni restano. Non manca niente: cambia solo dove stanno i comandi.
 
-Pagina «Finitura»:
-
-- **7 Separazione frequenze:** cursore «Pulizia automatica» da 0 a 100, che uniforma macchie e rossori sulla pelle e lascia la trama (a 0 è spenta). Poi, se vuoi, a mano: «Dettaglio» per toccare brufoli, segni e peletti, «Colore» per dipingere sulle macchie rimaste, «Gomma» per cancellare. Puoi vedere solo il Dettaglio, solo il Colore o la pelle trovata.
-- **12 Contrasto canali A e B:** due cursori separati, uno per canale, e «Vedi canale A» / «Vedi canale B» in bianco e nero per scegliere quale usare. Le foto già fatte con la V06 restano uguali.
-
-Per lavorare con tablet e telefono insieme serve la V07 su tutti e due.
+- **Ogni strumento** si apre con i comandi che servono di più. Il resto sta in sottomenù con la freccetta: tocchi e si aprono, ritocchi e si chiudono. L'app ricorda quelli che lasci aperti.
+- **Pallino colorato** su un menù chiuso: lì dentro hai modificato qualcosa.
+- **«?»** accanto al nome dello strumento: mostra e nasconde le spiegazioni.
+- **Pagina Regola** in gruppi: Luce, Colore, Effetti. **Pagina Finitura:** Luce e dettaglio (1–6), Pelle (7–9), Colore (10–13), sempre in ordine.
+- **Sul tablet,** «Chiudi tutti» richiude gli strumenti della pagina.
