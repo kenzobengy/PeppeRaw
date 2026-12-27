@@ -12,3 +12,5 @@ La fotocamera di FotoLuce:
 - **Consiglio dello stile** dalla luce e dai colori della scena, da provare o da chiudere con la ✕.
 - **Foto appena scattata** a schermo per tre secondi: toccandola si apre.
 - **Avviso dopo lo scatto:** forse è mossa, forse è fuori fuoco, troppo buia, luci bruciate.
+
+Esportazione: **«Condividi subito»** manda una o più foto in JPEG a WhatsApp, già alla misura giusta, o alle altre app.
