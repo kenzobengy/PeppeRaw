@@ -13,4 +13,4 @@ La fotocamera di FotoLuce:
 - **Foto appena scattata** a schermo per tre secondi: toccandola si apre.
 - **Avviso dopo lo scatto:** forse è mossa, forse è fuori fuoco, troppo buia, luci bruciate.
 
-Esportazione: **«Condividi subito»** manda una o più foto in JPEG a WhatsApp, già alla misura giusta, o alle altre app.
+Esportazione: **«Condividi subito»** manda una o più foto in JPEG a WhatsApp e Instagram, già alla misura giusta, o alle altre app.
