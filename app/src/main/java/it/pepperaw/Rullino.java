@@ -19,7 +19,7 @@ final class Rullino {
     /** Il posto scelto; null = il Rullino, che nasce quando serve. */
     static CataloghiUI.Posto posto(Context c){ Cataloghi.Cat k=Cataloghi.uno(c,pr(c).getString("cat","")); String a=pr(c).getString("album",""); if(k!=null&&(a.isEmpty()||k.album(a)!=null)) return new CataloghiUI.Posto(k.id,a); k=Cataloghi.uno(c,id(c)); return k==null?null:new CataloghiUI.Posto(k.id,""); }
     private static void posto(Context c,CataloghiUI.Posto p){ pr(c).edit().putString("cat",p.cat).putString("album",p.album).apply(); }
-    private static CataloghiUI.Posto certo(Context c){ CataloghiUI.Posto p=posto(c); return p!=null?p:new CataloghiUI.Posto(prendi(c).id,""); }
+    static CataloghiUI.Posto certo(Context c){ CataloghiUI.Posto p=posto(c); return p!=null?p:new CataloghiUI.Posto(prendi(c).id,""); }
     /** Il nome del posto; dentro un album riservato, finché è chiuso, non si legge. */
     private static String nome(Context c){ CataloghiUI.Posto p=posto(c); if(p==null) return "Rullino"; Cataloghi.Cat k=Cataloghi.uno(c,p.cat); return CataloghiUI.chiuso(k,p.album)?k.riservato?k.nome:k.nome+" › album riservato":k.percorso(p.album); }
     static boolean daSolo(Context c){ return pr(c).getBoolean("solo",false); } private static boolean ante(Context c){ return pr(c).getBoolean("ante",true); }
