@@ -21,20 +21,43 @@ static std::shared_ptr<Foto::Fin> finDati(Foto&f){auto pe=std::atomic_load(&f.pe
   f.fin=R;return R;}
 static inline void leggiN(const float*d,int w,int h,int c,float u,float v,float*o){float x=cl(u*w-.5f,0,w-1.001f),y=cl(v*h-.5f,0,h-1.001f);int i=(int)x,j=(int)y;x-=i;y-=j;const float*a=d+((size_t)j*w+i)*c,*b=a+(size_t)w*c;for(int k=0;k<c;k++)o[k]=(a[k]*(1-x)+a[k+c]*x)*(1-y)+(b[k]*(1-x)+b[k+c]*x)*y;}
 static inline float leggiM(const Maschera&m,float u,float v){if(m.w<2||m.h<2||m.d.empty()||u<0||v<0||u>1||v>1)return 0;float x=cl(u*m.w-.5f,0,m.w-1.001f),y=cl(v*m.h-.5f,0,m.h-1.001f);int i=(int)x,j=(int)y;x-=i;y-=j;const uint8_t*a=&m.d[(size_t)j*m.w+i],*b=a+m.w;return ((a[0]*(1-x)+a[1]*x)*(1-y)+(b[0]*(1-x)+b[1]*x)*y)/255;}
+/** Per ogni segno sceglie da dove prendere la trama: il punto vicino piu' liscio e piu' simile, lontano dagli altri segni. */
+void segniFin(Foto&f,const float*v,int n){auto S=std::make_shared<std::vector<Foto::Segno>>();for(int i=0;i+3<=n;){Foto::Segno q;q.r=std::min(.0085f,v[i]);q.m=v[i+1];int k=(int)v[i+2];i+=3;if(k<1||i+k*2>n)break;q.xy.assign(v+i,v+i+k*2);i+=k*2;q.dx=q.dy=0;S->push_back(q);}
+  if(!S->empty()){Vista a;vista(f,1600,a);int w=a.w,h=a.h;double L=std::max(w,h);VF l((size_t)w*h);for(size_t i=0;i<l.size();i++)l[i]=lumi(a.cod.r[i],a.cod.g[i],a.cod.b[i]);
+    for(auto&q:*S){double R=std::max(2.,q.r*L),D=std::max(2.6*q.r*L,2.6);size_t np=q.xy.size()/2,m=np/2;double ax=q.xy[0]*w,ay=q.xy[1]*h,bx=q.xy[np*2-2]*w,by=q.xy[np*2-1]*h,ln=std::hypot(bx-ax,by-ay),best=1e9;double tx=ln>R?(bx-ax)/ln:0,ty=ln>R?(by-ay)/ln:0;
+      double c0=0;int k0=0;for(int t=0;t<24;t++){double an=t*6.2831853/24;int x=(int)(q.xy[m*2]*w+std::cos(an)*R*1.5),y=(int)(q.xy[m*2+1]*h+std::sin(an)*R*1.5);if(x>=0&&y>=0&&x<w&&y<h){c0+=l[(size_t)y*w+x];k0++;}}c0/=std::max(1,k0);
+      for(int t=0;t<16;t++){double an=t*6.2831853/16,ox=std::cos(an)*D,oy=std::sin(an)*D;if(ln>R&&std::fabs(ox*tx+oy*ty)>.55*D)continue;double s1=0,s2=0,e=0;int k=0;for(size_t j=0;j<np;j+=std::max<size_t>(1,np/6))for(int y=(int)-R;y<=R;y++)for(int x=(int)-R;x<=R;x++){if(x*x+y*y>R*R)continue;int X=(int)(q.xy[j*2]*w+ox+x),Y=(int)(q.xy[j*2+1]*h+oy+y);if(X<0||Y<0||X>=w||Y>=h){e+=1;k++;continue;}double z=l[(size_t)Y*w+X];s1+=z;s2+=z*z;k++;}
+        if(!k)continue;s1/=k;s2=std::max(0.,s2/k-s1*s1);double pe=std::sqrt(s2)*2+std::fabs(s1-c0)+e/k*3;for(auto&z:*S)if(&z!=&q)for(size_t j=0;j<z.xy.size();j+=2){double g=std::hypot(q.xy[m*2]*w+ox-z.xy[j]*w,q.xy[m*2+1]*h+oy-z.xy[j+1]*h);if(g<(q.r+z.r)*L)pe+=.15;}if(pe<best){best=pe;q.dx=ox/L;q.dy=oy/L;}}}}
+  std::atomic_store(&f.segni,S);}
+/** Toglie i segni: colore e ombra da tutto attorno, trama della pelle vicina. Coordinate c,e della foto per ogni punto. */
+static void ritoccaDettaglio(Foto&f,const std::vector<Foto::Segno>&S,Pl&a,int W,int H,double s,const VF&SP,const VF&SQ){double LL=std::max(f.w,f.h);
+  for(auto&q:S){float R=q.r*LL*s;if(R<.45f)continue;float Rf=q.r*LL;int x0=W,y0=H,x1=-1,y1=-1;const int G=std::max(2,(int)(R*.7f));size_t np=q.xy.size()/2;VF px(np),py(np);for(size_t j=0;j<np;j++){px[j]=q.xy[j*2]*f.w;py[j]=q.xy[j*2+1]*f.h;}
+    auto dist=[&](float p,float e){float b=1e18f;if(np==1)return std::hypot(p-px[0],e-py[0]);for(size_t j=0;j+1<np;j++){float vx=px[j+1]-px[j],vy=py[j+1]-py[j],l=vx*vx+vy*vy,t=l>0?cl(((p-px[j])*vx+(e-py[j])*vy)/l,0,1):0,dx=p-px[j]-t*vx,dy=e-py[j]-t*vy;b=std::min(b,dx*dx+dy*dy);}return std::sqrt(b);};
+    int mx=0,my=0;float mi=1e18f;for(int y=0;y<H;y+=G)for(int x=0;x<W;x+=G){size_t i=(size_t)y*W+x;float d=dist(SP[i],SQ[i]);if(d<Rf*2.2f){x0=std::min(x0,x);x1=std::max(x1,x);y0=std::min(y0,y);y1=std::max(y1,y);}if(d<mi){mi=d;mx=x;my=y;}}if(x1<0)continue;
+    // lo spostamento sulla foto diventa spostamento sullo schermo, comunque sia girata
+    int ax=std::min(mx,W-2),ay=std::min(my,H-2);size_t k=(size_t)ay*W+ax;float j0=SP[k+1]-SP[k],j1=SP[k+W]-SP[k],j2=SQ[k+1]-SQ[k],j3=SQ[k+W]-SQ[k],de=j0*j3-j1*j2;if(std::fabs(de)<1e-9f)continue;float ox=q.dx*LL,oy=q.dy*LL;int DX=(int)std::lround((ox*j3-oy*j1)/de),DY=(int)std::lround((oy*j0-ox*j2)/de);
+    int bo=(int)std::ceil(R*3.2f)+3;int X0=std::max(0,std::min(x0,x0+DX)-bo),Y0=std::max(0,std::min(y0,y0+DY)-bo),X1=std::min(W,std::max(x1,x1+DX)+bo),Y1=std::min(H,std::max(y1,y1+DY)+bo),w=X1-X0,h=Y1-Y0;if(w<3||h<3)continue;size_t n=(size_t)w*h;VF d(n),es(n),be(n),v(n),fo(n),lo(n);
+    #pragma omp parallel for schedule(static)
+    for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t i=(size_t)(y+Y0)*W+x+X0,o=(size_t)y*w+x;d[o]=dist(SP[i],SQ[i])/Rf;es[o]=sst(1.f,1.25f,d[o]);}
+    float sg=std::max(.6f,R*.95f);sfoca(&es[0],&be[0],w,h,sg);float in=1-cl(q.m/100,0,1)*.7f;
+    for(VF*z:{&a.r,&a.g,&a.b}){for(int y=0;y<h;y++)memcpy(&v[(size_t)y*w],&(*z)[(size_t)(y+Y0)*W+X0],sizeof(float)*w);for(size_t o=0;o<n;o++)fo[o]=v[o]*es[o];sfoca(&fo[0],&fo[0],w,h,sg);sfoca(&v[0],&lo[0],w,h,std::max(.5f,R*.55f));
+      #pragma omp parallel for schedule(static)
+      for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t o=(size_t)y*w+x;if(d[o]>=1.1f||be[o]<1e-3f)continue;float m=1-sst(in,1.1f,d[o]);int X=std::min(w-1,std::max(0,x+DX)),Y=std::min(h-1,std::max(0,y+DY));size_t t=(size_t)Y*w+X;float e=fo[o]/be[o]+v[t]-lo[t];(*z)[(size_t)(y+Y0)*W+x+X0]=cl(v[o]+(e-v[o])*m,0,1);}}}}
 static bool finAccesa(const float*P){for(int k=0;k<FPASSI;k++)if(P[FIN+k*2]>0)return true;return false;}
 /** Quanto guardano intorno i passaggi accesi, in punti a piena misura. */
-static float finBordo(const float*P){static const float B[FPASSI]={104,0,28,0,34,0,150,0,60,0,95,0,0};float s=0;for(int k=0;k<FPASSI;k++)if(P[FIN+k*2]>0)s+=B[k];return s;}
+static float finBordo(const Foto&f,const float*P){static const float B[FPASSI]={104,0,28,0,34,0,150,0,60,0,95,0,0};float s=0;for(int k=0;k<FPASSI;k++)if(P[FIN+k*2]>0)s+=B[k];if(P[FIN+F_FREQ*2]>0)if(auto S=std::atomic_load(&f.segni)){float r=0;for(auto&q:*S)r=std::max(r,q.r);s+=r*6016*8;}return s;}
 static void finitura(Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W,int H,Pl&a,VF&mostraW){int mo=(int)P[F_MOSTRA];if(!finAccesa(P)&&mo<=0)return;size_t n=(size_t)W*H;float u=(float)(std::max(f.w,f.h)/6016.*s);auto on=[&](int k){return P[FIN+k*2]>0&&P[FIN+k*2+1]>0;};auto Q=[&](int k){return cl(P[FIN+k*2+1]/100,0,1);};
   for(size_t i=0;i<n;i++){a.r[i]=cl(a.r[i],0,1);a.g[i]=cl(a.g[i],0,1);a.b[i]=cl(a.b[i],0,1);}VF L(n),t(n),b(n),A,B;auto lum=[&](VF&o){o.resize(n);
     #pragma omp parallel for schedule(static)
     for(size_t i=0;i<n;i++)o[i]=lumi(a.r[i],a.g[i],a.b[i]);};
   // maschere legate alla foto: pennelli (0 falso profilo, 1 ritocco, 2 schiarisci, 3 scurisci, 4 togli, 5 mappa aggiungi, 6 mappa togli), pelle, luce vera
-  auto D=(on(F_FREQ)||on(F_DB)||on(F_MAPPA)||mo>=10)?finDati(f):nullptr;VF pen[7],zone[6];bool sv=D!=nullptr;for(int k=0;k<7;k++){bool serve=!f.finPen[k].d.empty()&&(k==0?on(F_FALSO):k==1?on(F_RITOCCO):k<5?on(F_DB):on(F_MAPPA));if(serve||mo>=10&&!f.finPen[k].d.empty()){pen[k].assign(n,0.f);sv=true;}}if(D)for(auto&z:zone)z.assign(n,0.f);
+  bool freq=P[FIN+F_FREQ*2]>0;auto SG=freq?std::atomic_load(&f.segni):nullptr;if(SG&&SG->empty())SG=nullptr;
+  auto D=(on(F_FREQ)||on(F_DB)||on(F_MAPPA)||mo>=10)?finDati(f):nullptr;VF pen[8],zone[6],SP,SQ;if(SG){SP.resize(n);SQ.resize(n);}bool sv=D!=nullptr||SG;for(int k=0;k<8;k++){bool serve=!f.finPen[k].d.empty()&&(k==0?on(F_FALSO):k==1?on(F_RITOCCO):k<5?on(F_DB):k<7?on(F_MAPPA):freq);if(serve||mo>=10&&!f.finPen[k].d.empty()){pen[k].assign(n,0.f);sv=true;}}if(D)for(auto&z:zone)z.assign(n,0.f);
   std::shared_ptr<Tela>V;int lato=std::min(3,std::max(0,(int)P[F_DBLATO]));VF gl,go;if(D&&on(F_DB)&&lato>0){V=volume(f);if(V){gl.assign(n,0.f);go=gl;}}
   float dax=0,day=0;if(V){static const float DR[4][2]={{0,0},{-.86f,-.50f},{.86f,-.50f},{0,-1}};double p,q,p1,q1;src(g,g.W/2,g.H/2,p,q);src(g,g.W/2+DR[lato][0]*10,g.H/2+DR[lato][1]*10,p1,q1);double m=std::max(1e-6,std::hypot(p1-p,q1-q));dax=(p1-p)/m;day=(q1-q)/m;} // la direzione si dice guardando la foto finita
   if(sv){
     #pragma omp parallel for schedule(dynamic,16)
-    for(int y=0;y<H;y++)for(int x=0;x<W;x++){size_t i=(size_t)y*W+x;double p,q;src(g,(X+x+.5)/s,(Y+y+.5)/s,p,q);float c=p/f.w,e=q/f.h;for(int k=0;k<7;k++)if(!pen[k].empty())pen[k][i]=leggiM(f.finPen[k],c,e);if(D&&c>=0&&e>=0&&c<=1&&e<=1){float z[6];leggiN(&D->d[0],D->w,D->h,6,c,e,z);for(int k=0;k<6;k++)zone[k][i]=z[k];
+    for(int y=0;y<H;y++)for(int x=0;x<W;x++){size_t i=(size_t)y*W+x;double p,q;src(g,(X+x+.5)/s,(Y+y+.5)/s,p,q);float c=p/f.w,e=q/f.h;if(SG){SP[i]=p;SQ[i]=q;}for(int k=0;k<8;k++)if(!pen[k].empty())pen[k][i]=leggiM(f.finPen[k],c,e);if(D&&c>=0&&e>=0&&c<=1&&e<=1){float z[6];leggiN(&D->d[0],D->w,D->h,6,c,e,z);for(int k=0;k<6;k++)zone[k][i]=z[k];
         if(V){float m[5];leggiN(&V->d[0],V->w,V->h,5,c,e,m);float d=m[0]*dax+m[1]*day;gl[i]=z[0]*sst(.10f,.75f,d);go[i]=z[0]*sst(.10f,.75f,-d);}}}}
   // 1. Double Focus: due maschere di contrasto sulla luminosita' (500% r1, 55% r25), piu' forti nello scuro, solo attorno ai contorni
   if(on(F_FOCUS)){VF m(n);lum(L);
@@ -70,10 +93,19 @@ static void finitura(Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W
   if(on(F_LUCE)||mo>=1&&mo<=9){lum(L);float q=on(F_LUCE)?Q(F_LUCE):0;static const int E[9]={4,3,2,1,0,0,1,2,3};bool za[9];for(int k=0;k<9;k++){const float*c=P+F_CUR+k*17;za[k]=P[F_ZONE+k]!=0;for(int j=0;j<17;j++)za[k]|=std::fabs(c[j]-j/16.f)>.001f;}if(mo>=1&&mo<=9)mostraW.assign(n,0.f);
     #pragma omp parallel for schedule(static)
     for(size_t i=0;i<n;i++)for(int k=0;k<9;k++){if(!za[k]&&mo!=k+1)continue;float m=k<5?1-L[i]:L[i];for(int j=0;j<E[k];j++)m*=m;if(mo==k+1)mostraW[i]=m;if(!za[k]||q<=0)continue;const float*c=P+F_CUR+k*17;float sp=P[F_ZONE+k]/100*.15f*4;for(VF*z:{&a.r,&a.g,&a.b}){float v=(*z)[i],e=curva17(c,v);e+=sp*e*(1-e);(*z)[i]=cl(v+(e-v)*m*q,0,1);}}}
-  // 7. Separazione frequenze: via le macchie di mezza grandezza dalla pelle, restano trama e volume
-  if(on(F_FREQ)&&D){lum(L);VF hi(n),lo(n);guidato(L,W,H,std::max(1,(int)std::lround(7*u)),.0009f,A,B);for(size_t i=0;i<n;i++)hi[i]=A[i]*L[i]+B[i];guidato(hi,W,H,std::max(2,(int)std::lround(36*u)),.0065f,A,B);for(size_t i=0;i<n;i++)lo[i]=A[i]*hi[i]+B[i];
-    #pragma omp parallel for schedule(static)
-    for(size_t i=0;i<n;i++){float w=zone[0][i]*Q(F_FREQ);if(w>0)agg(i,(lo[i]-hi[i])*w);}}
+  // 7. Separazione frequenze: la trama da una parte, il colore dall'altra. Prima le macchie da sole sulla pelle, poi quello che si fa a mano
+  if(freq||mo==17||mo==18){float q=on(F_FREQ)&&D?Q(F_FREQ):0;bool co=freq&&!pen[7].empty();int r1=std::max(1,(int)std::lround(7*u)),r2=std::max(2,(int)std::lround(36*u));VF hi(n),lo(n);
+    if(SG)ritoccaDettaglio(f,*SG,a,W,H,s,SP,SQ);
+    if(q>0||co)for(VF*z:{&a.r,&a.g,&a.b}){VF&v=*z;guidato(v,W,H,r1,.0009f,A,B);for(size_t i=0;i<n;i++)hi[i]=A[i]*v[i]+B[i];
+      if(q>0){guidato(hi,W,H,r2,.0065f,A,B);
+        #pragma omp parallel for schedule(static)
+        for(size_t i=0;i<n;i++){float d=(A[i]*hi[i]+B[i]-hi[i])*zone[0][i]*q;v[i]=cl(v[i]+d,0,1);hi[i]+=d;}}
+      if(co){guidato(hi,W,H,r2,.020f,A,B);for(size_t i=0;i<n;i++)lo[i]=A[i]*hi[i]+B[i];
+        #pragma omp parallel for schedule(static)
+        for(size_t i=0;i<n;i++)v[i]=cl(v[i]+(lo[i]-hi[i])*pen[7][i],0,1);}}
+    if(mo==17||mo==18){for(VF*z:{&a.r,&a.g,&a.b}){VF&v=*z;guidato(v,W,H,r1,.0009f*4,A,B);
+        #pragma omp parallel for schedule(static)
+        for(size_t i=0;i<n;i++){float h=A[i]*v[i]+B[i];v[i]=mo==18?cl(h,0,1):cl(.5f+3*(v[i]-h),0,1);}}return;}}
   // 8. D&B: dove la luce cade davvero si rinforza, dove manca si approfondisce; poi il pennello. Curve 107->152 e 154->99, in luminosita'
   if(on(F_DB)&&(D||!pen[2].empty()||!pen[3].empty())){float ql=P[F_DBL]/100*Q(F_DB),qo=P[F_DBO]/100*Q(F_DB);bool ve=P[F_DBV]>0;
     #pragma omp parallel for schedule(static)
@@ -91,10 +123,13 @@ static void finitura(Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W
   if(on(F_OMBLUCI)){lum(L);guidato(L,W,H,std::max(1,(int)std::lround(30*u)),.02f,A,B);float q=Q(F_OMBLUCI)*5;
     #pragma omp parallel for schedule(static)
     for(size_t i=0;i<n;i++){float m=cl(A[i]*L[i]+B[i],0,1),o=1-sst(0,.5f,m),l=sst(.5f,1,m),e=std::exp2(.03f*q*o*2.2f-.10f*q*l*.55f);a.r[i]=cl(a.r[i]*e,0,1);a.g[i]=cl(a.g[i]*e,0,1);a.b[i]=cl(a.b[i]*e,0,1);}}
-  // 12. Contrasto coi canali a e b, in Luce soffusa
-  if(on(F_AB)){
+  // 12. Contrasto coi canali a e b, in Luce soffusa, ognuno con la sua quantita'. Da vedere sono rinforzati: da soli sarebbero quasi grigi
+  if(mo==15||mo==16){
     #pragma omp parallel for schedule(static)
-    for(size_t i=0;i<n;i++){float o[3];inLab(i,o);float q=Q(F_AB);for(int k=1;k<3;k++){float s2=cl((o[k]+128)/255.f,0,1);for(VF*z:{&a.r,&a.g,&a.b}){float v=(*z)[i],e=s2<.5f?2*v*s2+v*v*(1-2*s2):2*v*(1-s2)+std::sqrt(v)*(2*s2-1);(*z)[i]=v+(e-v)*q;}}}}
+    for(size_t i=0;i<n;i++){float o[3];inLab(i,o);a.r[i]=a.g[i]=a.b[i]=cl(.5f+2.5f*o[mo-14]/255,0,1);}return;}
+  if(on(F_AB)){float qa[2]={cl(P[F_ABA]/100,0,1),cl(P[F_ABB]/100,0,1)};
+    #pragma omp parallel for schedule(static)
+    for(size_t i=0;i<n;i++){float o[3];inLab(i,o);for(int k=1;k<3;k++){float q=qa[k-1],s2=cl((o[k]+128)/255.f,0,1);if(q<=0)continue;for(VF*z:{&a.r,&a.g,&a.b}){float v=(*z)[i],e=s2<.5f?2*v*s2+v*v*(1-2*s2):2*v*(1-s2)+std::sqrt(v)*(2*s2-1);(*z)[i]=v+(e-v)*q;}}}}
   // 13. Mappa sfumata: tre colori di pelle secondo la luminosita', si prende solo il colore
   VF mp;if(on(F_MAPPA)||mo==10){mp.assign(n,1.f);bool so=P[F_MPELLE]>0;for(size_t i=0;i<n;i++){float w=so?D?zone[0][i]:0:1;if(!pen[5].empty())w=std::max(w,pen[5][i]);if(!pen[6].empty())w*=1-pen[6][i];mp[i]=w;}}
   if(on(F_MAPPA)){const float*c=P+F_COL;

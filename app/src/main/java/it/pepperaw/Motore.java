@@ -26,6 +26,7 @@ public final class Motore {
     public static native boolean tiff(long h,float[] p,float[] livelli,double scala,int fd);
     /** modo 0 bianco (K, tinta), 1 colore (L, C, tonalità), 2 posizione sulla foto originale, 3 regolazione automatica */
     public static native float[] contagocce(long h,float[] p,float u,float v,int modo);
+    public static native void segni(long h,float[] v);
     public static native void maschera(long h,int k,int w,int hh,byte[] d);
     public static native boolean cerotto(long h,float u,float v,float raggio);
     public static native void togliCerotti(long h,int quanti);

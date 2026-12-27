@@ -38,7 +38,7 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        GF=602,GFN=3, // fascio delle luci sul soggetto: larghezza in gradi (120 = aperto), dove punta rispetto al viso in metri (destra, su)
        // Finitura: per ogni passaggio acceso e quantita'; poi le zone di luce, D&B, la mappa sfumata, e una curva di 17 punti per zona
        FIN=620,FPASSI=13, F_FOCUS=0,F_FALSO,F_MOLT,F_CANALI,F_RUMORE,F_LUCE,F_FREQ,F_DB,F_RITOCCO,F_LAB,F_OMBLUCI,F_AB,F_MAPPA,
-       F_ZONE=646, F_DBL=655,F_DBO,F_DBV,F_DBLATO, F_MPELLE=659,F_COL=660, F_MOSTRA=669, F_CUR=670,
+       F_ZONE=646, F_DBL=655,F_DBO,F_DBV,F_DBLATO, F_MPELLE=659,F_COL=660, F_MOSTRA=669, F_CUR=670, F_ABA=823,F_ABB=824,
        NPAR=830 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
 enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_COPRE=17,L_TINTA=18,L_UNIF=19,L_P=20,L_N=20+NPAR };
 // tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore 10 oggetto (7 cerotto e 8 timbro lavorano sulla sorgente)
@@ -60,7 +60,7 @@ struct Foto {
   std::vector<uint8_t> blocca; int blw=0,blh=0; std::shared_ptr<Livello> sfondo; Maschera prot,ritSc;   // ritSc: 0 togli, 128 niente, 255 tieni
   struct RitMap{std::vector<float> k;int w=0,h=0;float x0=0,y0=0,dx=0,dy=0;std::vector<float> d;}; std::vector<std::shared_ptr<RitMap>> ritm;
   std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; std::vector<float> chiaveLuce,chiaveVol;
-  struct Fin{int w=0,h=0;std::vector<float> d;const void*di=nullptr,*sc=nullptr;bool pelle=false;}; std::shared_ptr<Fin> fin; Maschera finPen[7]; // pelle, dove cade la luce, pennelli della Finitura
+  struct Fin{int w=0,h=0;std::vector<float> d;const void*di=nullptr,*sc=nullptr;bool pelle=false;}; std::shared_ptr<Fin> fin; Maschera finPen[8]; struct Segno{float r,m,dx,dy;std::vector<float> xy;}; std::shared_ptr<std::vector<Segno>> segni; // pelle, dove cade la luce, pennelli della Finitura
 };
 std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err);
 std::shared_ptr<Foto> apriPixel(const uint8_t*rgba,int w,int h,int stride,int spazio);          // JPEG e simili
@@ -87,6 +87,8 @@ bool analizza(Foto&f,const Blob&persona,const Blob&trova,const Blob&viso,const B
 void impostaPersona(Foto&f,std::shared_ptr<Persona> p);
 bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
 // correzione: modo 0 cerotto, 1 timbro. xy sulla foto originale; dx,dy (lato lungo=1) si calcolano se auto
+// i ritocchi sul Dettaglio della Separazione frequenze: per ognuno raggio, morbidezza, quanti punti, punti
+void segniFin(Foto&f,const float*v,int n);
 bool correggi(Foto&f,int modo,const float*xy,int n,float raggio,float morbido,float opac,bool trova,float&dx,float&dy);
 // Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 6 blocca lo sfondo 7 sblocca tutto
 void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si);
