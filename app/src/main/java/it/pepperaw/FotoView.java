@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 /** La foto sullo schermo: zoom, spostamento, disegno in secondo piano e maniglie degli strumenti. */
 public class FotoView extends View {
     public static final int GUARDA=0,RITAGLIO=1,LIVELLO=2,PENNELLO=3,CEROTTO=4,CONTAGOCCE=5,FLUIDO=6,PUNTI=7,VISO=8;
-    public interface Fonte { float[] p(); float[] l(); int vista(); void punto(float u,float v); void cambiato(boolean fine); void istogramma(int[] d); void tratto(float[] xy,boolean fine); void mosso(int i,float u,float v,boolean fine); void viso(int parte,float dx,float dy,boolean fine); /** Appena sviluppato a questa scala: serve più dettaglio di quello che ho? */ void scala(double s); }
+    public interface Fonte { float[] p(); float[] l(); int vista(); void punto(float u,float v); void cambiato(boolean fine); void istogramma(int[] d); void tratto(float[] xy,boolean fine); void mosso(int i,float u,float v,boolean fine); void viso(int parte,float dx,float dy,boolean fine); /** Il dito è passato di lato sulla foto intera: 1 la successiva, -1 la precedente. */ default void scorri(int d){} /** Appena sviluppato a questa scala: serve più dettaglio di quello che ho? */ void scala(double s); }
     /** Punto trascinabile: posizione 0..1 sulla foto finita, colore, scritta. */
     public static class Punto { public float u,v,r; public int col; public String nome; public Punto(float u,float v,int col,String nome){ this.u=u; this.v=v; this.col=col; this.nome=nome; } }
     public final ArrayList<Punto> punti=new ArrayList<>(); public float[] punteggiViso; private int parte=-1; private int sotto;
@@ -109,7 +109,10 @@ public class FotoView extends View {
         else { Path q=new Path(); for(int i=0;i<=48;i++){ double an=i*Math.PI/24; PointF o=scher(m,liv.v[3]+(float)Math.cos(an)*(liv.v[5]-liv.v[3]),liv.v[4]+(float)Math.sin(an)*(liv.v[6]-liv.v[4])); if(i==0) q.moveTo(o.x,o.y); else q.lineTo(o.x,o.y); } c.drawPath(q,p); }
         p.setStyle(Paint.Style.FILL); p.setColor(Ui.ACC); c.drawCircle(a.x,a.y,9*d,p); p.setColor(-1); c.drawCircle(b.x,b.y,9*d,p); }
 
-    @Override public boolean onTouchEvent(MotionEvent e){ if(h==0) return true; sc.onTouchEvent(e); if(e.getPointerCount()==1) gd.onTouchEvent(e); int a=e.getActionMasked(); float x=e.getX(),y=e.getY();
+    private float gx,gy; private boolean uno;
+    /** Passaggio del dito da un lato all'altro: solo a foto intera e senza strumenti che usano il dito. */
+    private void passata(MotionEvent e){ int a=e.getActionMasked(); if(a==MotionEvent.ACTION_DOWN){ gx=e.getX(); gy=e.getY(); uno=true; } else if(a==MotionEvent.ACTION_POINTER_DOWN) uno=false; else if(a==MotionEvent.ACTION_UP&&uno&&presa<0&&!due&&modo==GUARDA&&punti.isEmpty()&&(adatta||h==0)){ float dx=e.getX()-gx,dy=e.getY()-gy; if(Math.abs(dx)>70*d&&Math.abs(dx)>2*Math.abs(dy)&&e.getEventTime()-e.getDownTime()<900) post(()->f.scorri(dx<0?1:-1)); } }
+    @Override public boolean onTouchEvent(MotionEvent e){ passata(e); if(h==0) return true; sc.onTouchEvent(e); if(e.getPointerCount()==1) gd.onTouchEvent(e); int a=e.getActionMasked(); float x=e.getX(),y=e.getY();
         if(a==MotionEvent.ACTION_POINTER_DOWN){ due=true; if(presa==9&&(modo==PENNELLO||modo==FLUIDO)){ tr.clear(); f.tratto(null,true); } tr.clear(); via.reset(); presa=-1; media(e); return true; }
         if(due){ if(a==MotionEvent.ACTION_MOVE&&e.getPointerCount()>1){ float ox=dx0,oy=dy0; media(e); cx-=(dx0-ox)/z; cy-=(dy0-oy)/z; if(adatta) centra(); limita(); invalidate(); richiedi(true); } if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){ due=false; richiedi(false); } return true; }
         switch(a){
