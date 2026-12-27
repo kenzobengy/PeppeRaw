@@ -96,6 +96,7 @@ public class Archivio {
         m.put("Interni caldi",s(Regola.OMBRE,22,Regola.ALTE,-30,Regola.LUM,4,Regola.CHI,6,Regola.SAT,10,Regola.PROT_PELLE,1,Regola.RUOTE+5,55,Regola.RUOTE+6,16,Regola.RUOTE+8,60,Regola.RUOTE+9,14));
         m.put("Concerto",s(Regola.ALTE,-45,Regola.OMBRE,18,Regola.NERO,-20,Regola.CON,8,Regola.CHI,12,Regola.RUM_L,70,Regola.RUM_C,75));
         m.put("Paesaggio",s(Regola.ALTE,-35,Regola.OMBRE,20,Regola.CHI,16,Regola.STR,14,Regola.SAT,22,Regola.FOSCHIA,12));
+        m.put("Autunno",s(Regola.CON,8,Regola.ALTE,-20,Regola.OMBRE,10,Regola.CHI,6,Regola.SAT,10,Regola.HSL+3,-12,Regola.HSL+4,30,Regola.HSL+6,-60,Regola.HSL+7,20,Regola.HSL+9,-100,Regola.HSL+10,-20,Regola.HSL+16,-25,Regola.RUOTE+2,40,Regola.RUOTE+3,14,Regola.RUOTE+5,65,Regola.RUOTE+6,14,Regola.RUOTE+8,68,Regola.RUOTE+9,24));
         m.put("Pellicola calda",s(Regola.CON,6,Regola.NERO,20,Regola.SAT,-10,Regola.RUOTE+2,215,Regola.RUOTE+3,18,Regola.RUOTE+8,62,Regola.RUOTE+9,22,Regola.GRANA,18));
         m.put("Bianco e nero",s(Regola.BN,1,Regola.BN_R,12,Regola.BN_R+1,8,Regola.BN_R+4,-20,Regola.CON,8,Regola.CHI,8));
         m.put("Bianco e nero deciso",s(Regola.BN,1,Regola.BN_R,20,Regola.BN_R+4,-35,Regola.CON,20,Regola.NERO,-25,Regola.CHI,18,Regola.STR,12,Regola.GRANA,22)); return m; }

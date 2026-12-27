@@ -1,7 +1,12 @@
-**FotoLuce V10** – si installa sopra la V09, foto, cataloghi e regolazioni restano.
+**FotoLuce V11** – si installa sopra la V10, foto, cataloghi e regolazioni restano.
 
-- **Nuova pagina «Luci da set»**, accanto a Sfondo: set pronti, luci accese e «+ Luce» in un posto solo.
-- **«Luce posteriore silhouette»** sta nell'elenco con le altre: forza, posizione, contorno, colore, grandezza e riflessi si regolano lì.
-- **Silhouette** resta in Sfondo e pensa al buio e al fumo. In fondo c'è il pulsante che porta alle luci.
-- Le luci che si chiamavano «Da dietro» ora sono «Luce posteriore».
-- **Colore del fondale:** nel sottomenù «Colore» dello Sfondo ci sono anche il contagocce e i valori RGB.
+La fotocamera di FotoLuce:
+
+- **Rotazione corretta:** girando il telefono l'immagine tiene sempre la misura giusta.
+- **Icona diretta** alla fotocamera da mettere sulla schermata Home.
+- **RAW dalla fotocamera davanti**, sui telefoni che lo concedono.
+- **Zoom:** il RAW resta intero, in sviluppo trovi il ritaglio già fatto.
+- **Stili dal vivo:** li vedi mentre inquadri e in sviluppo sono già messi. «Reale» torna all'immagine vera. Nuovo stile «Autunno».
+- **Consiglio dello stile** dalla luce e dai colori della scena, da provare o da chiudere con la ✕.
+- **Foto appena scattata** a schermo per tre secondi: toccandola si apre.
+- **Avviso dopo lo scatto:** forse è mossa, forse è fuori fuoco, troppo buia, luci bruciate.
