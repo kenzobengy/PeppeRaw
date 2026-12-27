@@ -49,6 +49,9 @@ public final class Motore {
     public static native byte[] blocco(long h,int[] misure);
     public static native void bloccaSfondo(long h,boolean si);
     public static native boolean scontorna(long h);
+    /** Lo scontorno già fatto, da tenere per la prossima volta; null se non c'è. */
+    public static native byte[] scontorno(long h);
+    public static native boolean mettiScontorno(long h,byte[] d);
     public static native void ritoccaScontorno(long h,int w,int hh,byte[] d);
     public static native boolean haMurale(int n);
     /** Disegni pronti: 0 il murale, da 1 a 10 le finestre. Colori non premoltiplicati. */
