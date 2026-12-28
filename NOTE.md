@@ -6,3 +6,4 @@
 - **Pellicole con la tua inquadratura:** in «Stile» ogni pellicola mostra in piccolo quello che stai inquadrando. Se cambi davvero inquadratura le miniature si aggiornano.
 - **Stile e flash in alto**, con la S e il fulmine accanto ai tre puntini. Il disegno del flash cambia con la scelta: spento, automatico, acceso, luce fissa.
 - **Tempo, ISO ed esposizione hanno una riga loro**, fissa sopra lo scatto e senza scorrere. Obiettivo, zoom, fuoco e bianco stanno in una riga a parte.
+- **Confronto con la foto reale**: dopo aver provato uno stile, il suo nome e «Reale» restano tutti e due sull'inquadratura. Passi dall'uno all'altro quante volte vuoi, la ✕ li chiude.
