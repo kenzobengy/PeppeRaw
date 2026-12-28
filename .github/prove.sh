@@ -8,7 +8,7 @@ P="it.pepperaw.test/it.pepperaw.Prova"
 F=""; [ -s .github/filtro ] && F="-e filtro $(cat .github/filtro)"
 prova(){ timeout 1500 adb shell am instrument -w -e solo $1 $F $P > esiti/$1.txt 2>&1; }
 prova motore
-adb shell wm size 1080x2340; adb shell wm density 420; sleep 4; prova telefono
+adb shell wm size 864x1920; adb shell wm density 360; sleep 4; prova telefono
 if [ "$1" != 30 ]; then
 adb shell wm size 2560x1600; adb shell wm density 320; sleep 4; prova tablet
 adb shell wm size 1600x2560; sleep 4; prova tabletverticale
