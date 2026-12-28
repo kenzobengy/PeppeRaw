@@ -29,6 +29,12 @@ static std::vector<float> taglio(const Img&a,float cx,float cy,float lato,float 
 struct Tr{float x,y,l,s,e[4];};
 static void cerca(Rete&r,const Img&a,float cx,float cy,float lato,float soglia,std::vector<Tr>&T){auto x=taglio(a,cx,cy,lato,0,128,1/127.5f,-1);auto o=r.vai(x,{1,128,128,3});const auto&B=o[0].size()>o[1].size()?o[0]:o[1];const auto&S=o[0].size()>o[1].size()?o[1]:o[0];int i=0;
   for(int l=0;l<2;l++){int n=l?8:16,k=l?6:2;for(int y=0;y<n;y++)for(int q=0;q<n;q++)for(int j=0;j<k;j++,i++){float s=1/(1+std::exp(-std::max(-60.f,std::min(60.f,S[i]))));if(s<soglia)continue;float ax=(q+.5f)/n,ay=(y+.5f)/n;const float*b=&B[i*16];auto X=[&](float v){return cx+(v-.5f)*lato;};auto Y=[&](float v){return cy+(v-.5f)*lato;};Tr t;t.x=X(b[0]/128+ax);t.y=Y(b[1]/128+ay);t.l=std::max(b[2],b[3])/128*lato;t.s=s;for(int e=0;e<2;e++){t.e[e*2]=X(b[4+e*2]/128+ax);t.e[e*2+1]=Y(b[5+e*2]/128+ay);}T.push_back(t);}}}
+// che cosa c'è nella foto: mille probabilità; la rete resta pronta per la volta dopo
+bool scena(const Blob&rete,const uint32_t*q,int w,int h,float*fuori,std::string&err){static Rete*r=nullptr;
+  try{if(!avvia(err))return false;if(!r)r=new Rete(rete,2);const int N=224;Img a{w,h,std::vector<uint8_t>((size_t)w*h*4)};for(size_t i=0;i<(size_t)w*h;i++){a.d[i*4]=q[i]>>16;a.d[i*4+1]=q[i]>>8;a.d[i*4+2]=q[i];}Img b=piccola(a,N,N);
+    std::vector<float>x(3*N*N);const float M[3]={.485f,.456f,.406f},S[3]={.229f,.224f,.225f};for(int i=0;i<N*N;i++)for(int c=0;c<3;c++)x[i+c*N*N]=(b.d[i*4+c]/255.f-M[c])/S[c];auto o=r->vai(x,{1,3,N,N})[0];if(o.size()<1000){err="Rete non adatta";return false;}
+    float mx=*std::max_element(o.begin(),o.begin()+1000),t=0;for(int i=0;i<1000;i++)t+=fuori[i]=std::exp(o[i]-mx);for(int i=0;i<1000;i++)fuori[i]/=t;return true;
+  }catch(std::bad_alloc&){err="Memoria insufficiente";}catch(std::exception&e){err=e.what();}return false;}
 bool analizza(Foto&f,const Blob&persona,const Blob&trova,const Blob&viso,const Blob&iride,int lato,std::string&err){
   try{if(!avvia(err))return false;int fili=std::max(1,std::min(4,(int)std::thread::hardware_concurrency()));
     std::vector<float>P(NPAR);neutri(&P[0]);float au[3];autom(f,&P[0],au);P[ESP]=au[0]+.2f;P[ALTE]=au[1];P[OMBRE]=20;P[NIT]=0;double s=std::min(1.,2048./std::max(f.w,f.h));Img a;a.w=std::max(1,(int)(f.w*s));a.h=std::max(1,(int)(f.h*s));a.d.resize((size_t)a.w*a.h*4);

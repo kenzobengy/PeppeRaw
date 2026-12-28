@@ -33,6 +33,8 @@ public final class Motore {
     public static native byte[] miniatura(int fd,int[] giro);
     // ----- persona, livelli e sfondo -----
     /** null se riuscita, altrimenti il motivo. */
+    /** Mille probabilità su che cosa c'è nell'immagine, o null. */
+    static native float[] scena(java.nio.ByteBuffer rete,int[] q,int w,int h);
     public static native String analizza(long h,java.nio.ByteBuffer persona,java.nio.ByteBuffer trova,java.nio.ByteBuffer viso,java.nio.ByteBuffer iride,int lato);
     public static native byte[] persona(long h);
     public static native boolean mettiPersona(long h,byte[] d);

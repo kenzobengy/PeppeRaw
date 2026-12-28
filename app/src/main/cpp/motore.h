@@ -83,6 +83,7 @@ bool cerotto(Foto&f,float su,float sv,float raggio); void togliCerotti(Foto&f,in
 int nCerotti(const Foto&f);
 std::vector<uint8_t> icc(int spazio);
 void neutri(float*P);                                               // tutti i parametri a riposo
+bool scena(const Blob&rete,const uint32_t*q,int w,int h,float*fuori,std::string&err);
 bool analizza(Foto&f,const Blob&persona,const Blob&trova,const Blob&viso,const Blob&iride,int lato,std::string&err);
 void impostaPersona(Foto&f,std::shared_ptr<Persona> p);
 bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
