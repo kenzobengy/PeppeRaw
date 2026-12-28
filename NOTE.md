@@ -4,3 +4,4 @@
 - **Parte dal valore giusto:** in automatico la ghiera segue quello che misura il telefono, e quando la tocchi parte da lì. «Auto» riporta tutto in automatico.
 - **Istogramma:** col telefono in orizzontale sta nello spazio vuoto accanto ai comandi e non copre più la foto.
 - **Pellicole con la tua inquadratura:** in «Stile» ogni pellicola mostra in piccolo quello che stai inquadrando. Se cambi davvero inquadratura le miniature si aggiornano.
+- **Stile e flash in alto**, con la S e il fulmine accanto ai tre puntini. Il disegno del flash cambia con la scelta: spento, automatico, acceso, luce fissa.
