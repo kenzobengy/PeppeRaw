@@ -4,3 +4,5 @@
 - **Suggerimenti per molte più scene**: cibo, animali, strade, edifici, interni, fiori, oggetti. Il riconoscimento lavora tutto dentro il telefono, senza internet.
 - **Il suggerimento non aspetta più**: resta in vista anche mentre scatti e accanto alla foto appena fatta.
 - **La S diventa rossa** quando c'è uno stile inserito.
+- **Formato**: 4:3 intero, 3:2, 16:9, 4:5 o 1:1. In anteprima si scurisce quello che resta fuori e la foto arriva in sviluppo già ritagliata. Il RAW resta intero.
+- **Lo stile resta** finché non lo togli tu, anche se chiudi l'app. La ✕ accanto al nome riporta alla foto reale con un tocco.
