@@ -1,8 +1,6 @@
-**FotoLuce V13** – si installa sopra la V12, foto, cataloghi e regolazioni restano.
+**FotoLuce V14** – si installa sopra la V13, foto, cataloghi e regolazioni restano. Riguarda solo la fotocamera.
 
-- **Gira la fotocamera:** l'icona con le frecce accanto allo scatto passa alla frontale e torna indietro.
-- **Immagine dal vivo più grande:** mentre fotografi spariscono la barra dell'ora e i tasti; tornano passando il dito dal bordo.
-- **La foto appena scattata compare subito**, piccola in basso a destra, mentre il RAW si salva. Toccandola si apre nello sviluppo.
-- **Foto scattate:** l'icona in basso a destra nella fotocamera apre subito il Rullino, con le ultime per prime. Indietro torna alla fotocamera.
-- **La X della fotocamera** porta sempre dentro FotoLuce, anche se l'hai aperta dalla scorciatoia.
-- **I tasti del volume scattano.**
+- **ISO e tempo con la ghiera:** una riga di tacche da scorrere col dito. Gli ISO salgono verso destra; i tempi lenti stanno a sinistra e i veloci a destra, come sulla reflex.
+- **Parte dal valore giusto:** in automatico la ghiera segue quello che misura il telefono, e quando la tocchi parte da lì. «Auto» riporta tutto in automatico.
+- **Istogramma:** col telefono in orizzontale sta nello spazio vuoto accanto ai comandi e non copre più la foto.
+- **Pellicole con la tua inquadratura:** in «Stile» ogni pellicola mostra in piccolo quello che stai inquadrando. Se cambi davvero inquadratura le miniature si aggiornano.

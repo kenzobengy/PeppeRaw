@@ -9,5 +9,7 @@ final class Suggeritore {
         if(buio>.5&&vivi>.03&&ev<8) return viso?"Concerto":"Notte neon"; if(viso) return "Ritratto morbido"; if(ev>=6&&sera&&oro>.3) return "Tramonto"; if(ev<8&&(caldo>1.9||foglie>.35&&lum>50)) return "Interni caldi"; if(ev>=8&&foglie>.22&&foglie>verde*.8) return "Autunno"; if(ev>=8&&(verde>.22||verde>.08&&cielo>.25||cielo>.5)) return "Paesaggio"; return null; }
     /** Impronta della scena, per capire quando è cambiata. */
     static int[] impronta(int[] q,int w,int h){ int[] s=new int[48],n=new int[16]; for(int i=0;i<q.length;i++){ int k=i/w*4/h*4+i%w*4/w; n[k]++; s[k*3]+=q[i]>>16&255; s[k*3+1]+=q[i]>>8&255; s[k*3+2]+=q[i]&255; } for(int i=0;i<48;i++) s[i]/=Math.max(1,n[i/3]); return s; }
+    /** Quanto sono lontane due impronte, in media, da 0 a 255. */
+    static int scarto(int[] a,int[] b){ int d=0; for(int i=0;i<48;i++) d+=Math.abs(a[i]-b[i]); return d/48; }
     static boolean diversa(int[] a,int[] b){ if(a==null||b==null) return true; int d=0; for(int i=0;i<48;i++) d+=Math.abs(a[i]-b[i]); return d>48*30; }
 }
