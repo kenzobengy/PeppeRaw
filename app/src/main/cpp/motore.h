@@ -39,6 +39,7 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        // Finitura: per ogni passaggio acceso e quantita'; poi le zone di luce, D&B, la mappa sfumata, e una curva di 17 punti per zona
        FIN=620,FPASSI=13, F_FOCUS=0,F_FALSO,F_MOLT,F_CANALI,F_RUMORE,F_LUCE,F_FREQ,F_DB,F_RITOCCO,F_LAB,F_OMBLUCI,F_AB,F_MAPPA,
        F_ZONE=646, F_DBL=655,F_DBO,F_DBV,F_DBLATO, F_MPELLE=659,F_COL=660, F_MOSTRA=669, F_CUR=670, F_ABA=823,F_ABB=824,
+       IRR=825,IRR_SEME=826,IRR_TEMPO=827, // fumo e luce irregolari: quanto, quale, e quanto e' passato dallo scatto prima
        NPAR=830 }; // D_FIN: 0 libera 1 finestra 2 occhio di bue
 enum { L_TIPO=0,L_INV,L_OPAC,L_X0,L_Y0,L_X1,L_Y1,L_SFUMA,L_LMIN,L_LMAX,L_MASK,L_CALDO,L_VERDE,L_COMB,L_CON,L_COPRE=17,L_TINTA=18,L_UNIF=19,L_P=20,L_N=20+NPAR };
 // tipi: 1 sfumatura 2 cerchio 3 pennello 4 tono 5 intero 6 automatica 9 colore 10 oggetto (7 cerotto e 8 timbro lavorano sulla sorgente)
