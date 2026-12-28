@@ -181,6 +181,7 @@ public class ScattoActivity extends Activity implements TextureView.SurfaceTextu
     private Image img; private TotalCaptureResult ris; private int girata; private volatile int vistaOra;
     // autoscatto
     private int secondi,quante=1,conta=-1,restano; int scattate; private boolean segnali=true,torciaOra; private long prossimo; private android.media.ToneGenerator bip; private volatile android.hardware.camera2.params.Face[] visi; private volatile MeteringRectangle visoZona; private LinearLayout conto; private TextView contoN,contoT;
+    /** Per le prove: qui si può scattare davvero. */ boolean puo(){ Obiettivo o=o(); return o!=null&&ses!=null&&!o.senza&&!occupato; }
     boolean inConto(){ return conta>=0||restano>0; }
     /** Pulsante e tasti del volume: scattano, fanno partire il conto oppure lo fermano. */
     void premuto(){ if(inConto()){ ferma(); return; } if(secondi==0){ scatto(); return; } Obiettivo o=o(); if(o==null||ses==null||occupato||o.senza) return; aperto=""; via(); conta=secondi; restano=quante; ((GradientDrawable)scatta.getBackground()).setColor(Ui.ACC); scatta.setContentDescription("Ferma l'autoscatto"); passo.run(); }
