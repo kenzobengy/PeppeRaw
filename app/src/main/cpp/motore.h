@@ -60,7 +60,7 @@ struct Foto {
   std::shared_ptr<Persona> pers; std::shared_ptr<Scontorno> scont; std::shared_ptr<Campo> pennello,forma; std::vector<float> chiaveForma;
   std::vector<uint8_t> blocca; int blw=0,blh=0; std::shared_ptr<Livello> sfondo; Maschera prot,ritSc;   // ritSc: 0 togli, 128 niente, 255 tieni
   struct RitMap{std::vector<float> k;int w=0,h=0;float x0=0,y0=0,dx=0,dy=0;std::vector<float> d;}; std::vector<std::shared_ptr<RitMap>> ritm;
-  std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; std::vector<float> chiaveLuce,chiaveVol;
+  std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; const void*volDa=nullptr; std::vector<float> chiaveLuce,chiaveVol;
   struct Fin{int w=0,h=0;std::vector<float> d;const void*di=nullptr,*sc=nullptr;bool pelle=false;}; std::shared_ptr<Fin> fin; Maschera finPen[8]; struct Segno{float r,m,dx,dy;std::vector<float> xy;}; std::shared_ptr<std::vector<Segno>> segni; // pelle, dove cade la luce, pennelli della Finitura
 };
 std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err);
