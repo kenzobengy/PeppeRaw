@@ -1,5 +1,5 @@
 name: Computer
-# FotoLuce per Windows e Mac: compila il motore, prova il programma e prepara i file da installare. Con «pubblica» li aggiunge alla versione già uscita.
+# FotoLuce per Windows e Mac: compila il motore, prova il programma e prepara i file da installare. Con [pubblica] nel messaggio li aggiunge alla versione già uscita.
 on:
   push: { branches: [computer] }
   workflow_dispatch:
@@ -68,7 +68,7 @@ jobs:
       - name: Pacchetto
         run: |
           V=$(cut -d' ' -f1 fuori/parti/versione.txt); N=${V#V}; mkdir -p consegna
-          C=(--name FotoLuce --app-version $N.0.0 --vendor "Giuseppe Madonia" --copyright "2026 Giuseppe Madonia" --description "Sviluppo di foto RAW" --input fuori/parti --main-jar fotoluce.jar --main-class it.pepperaw.Computer --add-modules java.desktop,java.logging,java.management,jdk.management,java.naming,jdk.crypto.ec,jdk.unsupported,java.xml --java-options -Xss4m --java-options -XX:MaxRAMPercentage=50 --java-options -Dfile.encoding=UTF-8)
+          C=(--name FotoLuce --app-version $N.0.0 --vendor "Giuseppe Madonia" --copyright "2026 Giuseppe Madonia" --description "Sviluppo di foto RAW" --input fuori/parti --main-jar fotoluce.jar --main-class it.pepperaw.Computer --add-modules java.desktop,java.logging,java.management,jdk.management,java.naming,jdk.crypto.ec,jdk.unsupported,jdk.localedata,java.xml --java-options -Xss4m --java-options -XX:MaxRAMPercentage=50 --java-options -Dfile.encoding=UTF-8)
           if [ "$RUNNER_OS" = Windows ]; then
             which candle || { choco install wixtoolset --no-progress -y > /dev/null; export PATH="$PATH:/c/Program Files (x86)/WiX Toolset v3.14/bin"; }
             jpackage "${C[@]}" --type msi --icon fuori/icona.ico --win-menu --win-shortcut --win-per-user-install --win-dir-chooser --win-upgrade-uuid 6f1c2b0e-52a4-4c0d-9a39-0f070c0e1a16 --dest consegna; mv consegna/*.msi consegna/FotoLuce_${V}_Windows.msi
@@ -93,6 +93,6 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prova${{ matrix.nome }}
       - uses: actions/upload-artifact@v4
         with: { name: "FotoLuce-${{ matrix.nome }}", path: consegna, retention-days: 5 }
-      - if: ${{ inputs.pubblica }}
+      - if: ${{ inputs.pubblica || contains(github.event.head_commit.message, '[pubblica]') }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release upload "$(cut -d' ' -f1 fuori/parti/versione.txt)" consegna/* --clobber
