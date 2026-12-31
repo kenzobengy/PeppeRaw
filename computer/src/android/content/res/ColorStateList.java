@@ -1,0 +1,3 @@
+package android.content.res;
+public class ColorStateList { final int[][] s; final int[] c; public ColorStateList(int[][] s,int[] c){ this.s=s; this.c=c; } public static ColorStateList valueOf(int c){ return new ColorStateList(new int[][]{{}},new int[]{c}); } public int getDefaultColor(){ return c[c.length-1]; }
+    public int colore(boolean sel,boolean prem,boolean att){ for(int i=0;i<s.length;i++){ boolean ok=true; for(int k:s[i]){ boolean no=k<0; int q=Math.abs(k); boolean v=q==android.R.attr.state_selected?sel:q==android.R.attr.state_pressed?prem:q==android.R.attr.state_enabled?att:q==android.R.attr.state_checked?sel:false; if(v==no) ok=false; } if(ok) return c[i]; } return c[c.length-1]; } }

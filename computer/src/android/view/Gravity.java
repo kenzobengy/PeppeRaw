@@ -1,0 +1,2 @@
+package android.view;
+public class Gravity { public static final int NO_GRAVITY=0,TOP=0x30,BOTTOM=0x50,LEFT=3,RIGHT=5,START=0x800003,END=0x800005,CENTER_VERTICAL=0x10,CENTER_HORIZONTAL=1,CENTER=0x11,FILL=0x77; public static int x(int g,int in,int out){ int h=g&7; return h==CENTER_HORIZONTAL?(out-in)/2:h==RIGHT?out-in:0; } public static int y(int g,int in,int out){ int v=g&0x70; return v==CENTER_VERTICAL?(out-in)/2:v==BOTTOM?out-in:0; } }

@@ -1,0 +1,4 @@
+package android.view;
+import android.os.*;
+public class ViewPropertyAnimator { private final View v; private float da,a; private long d=250,t0; private final Handler h=new Handler(); private Runnable r,fine; ViewPropertyAnimator(View v){ this.v=v; } public ViewPropertyAnimator alpha(float x){ da=v.getAlpha(); a=x; parti(); return this; } public ViewPropertyAnimator setDuration(long x){ d=x; return this; } public ViewPropertyAnimator withEndAction(Runnable x){ fine=x; return this; } public void cancel(){ if(r!=null) h.removeCallbacks(r); r=null; }
+    private void parti(){ cancel(); t0=SystemClock.uptimeMillis(); r=()->{ float k=Math.min(1,(SystemClock.uptimeMillis()-t0)/(float)Math.max(1,d)); v.setAlpha(da+(a-da)*k); if(k<1) h.postDelayed(r,16); else { r=null; if(fine!=null) fine.run(); } }; h.post(r); } }

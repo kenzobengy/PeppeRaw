@@ -1,0 +1,2 @@
+package android.view;
+public class DragEvent { public static final int ACTION_DRAG_STARTED=1,ACTION_DRAG_LOCATION=2,ACTION_DROP=3,ACTION_DRAG_ENDED=4,ACTION_DRAG_ENTERED=5,ACTION_DRAG_EXITED=6; private final int a; private final Object s; private final float x,y; public DragEvent(int a,Object s,float x,float y){ this.a=a; this.s=s; this.x=x; this.y=y; } public int getAction(){ return a; } public Object getLocalState(){ return s; } public float getX(){ return x; } public float getY(){ return y; } }

@@ -1,0 +1,2 @@
+package android.graphics;
+public class Color { public static final int BLACK=0xFF000000,WHITE=-1,TRANSPARENT=0; public static int red(int c){ return c>>16&255; } public static int green(int c){ return c>>8&255; } public static int blue(int c){ return c&255; } public static int alpha(int c){ return c>>>24; } public static int HSVToColor(float[] h){ return 0xFF000000|java.awt.Color.HSBtoRGB(h[0]/360,Math.max(0,Math.min(1,h[1])),Math.max(0,Math.min(1,h[2]))); } public static void colorToHSV(int c,float[] h){ java.awt.Color.RGBtoHSB(red(c),green(c),blue(c),h); h[0]*=360; } }

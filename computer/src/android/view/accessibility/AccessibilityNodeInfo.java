@@ -1,0 +1,2 @@
+package android.view.accessibility;
+public class AccessibilityNodeInfo { public static final int ACTION_SCROLL_FORWARD=4096,ACTION_SCROLL_BACKWARD=8192; public static class AccessibilityAction { public static final AccessibilityAction ACTION_SCROLL_FORWARD=new AccessibilityAction(),ACTION_SCROLL_BACKWARD=new AccessibilityAction(); } public void addAction(AccessibilityAction a){} public void setClassName(CharSequence s){} public void setText(CharSequence s){} }

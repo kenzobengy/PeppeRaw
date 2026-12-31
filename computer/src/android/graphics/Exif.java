@@ -1,0 +1,3 @@
+package android.graphics;
+/** Il verso dello scatto scritto dentro un JPEG. */
+public class Exif { static int giro(byte[] b){ if(b.length<12||(b[0]&255)!=255||(b[1]&255)!=0xD8) return 1; int i=2; while(i+10<b.length&&(b[i]&255)==255){ int m=b[i+1]&255,n=(b[i+2]&255)<<8|b[i+3]&255; if(m==0xDA) break; if(m==0xE1&&b[i+4]=='E'&&b[i+5]=='x'){ int t=i+10; boolean le=b[t]=='I'; int d=t+n(b,t+4,4,le),k=n(b,d,2,le); for(int j=0;j<k&&d+2+12*j+12<=b.length;j++){ int e=d+2+12*j; if(n(b,e,2,le)==0x112) return n(b,e+8,2,le); } return 1; } i+=2+n; } return 1; } private static int n(byte[] b,int i,int c,boolean le){ int v=0; if(i<0||i+c>b.length) return 0; for(int k=0;k<c;k++) v=v<<8|b[le?i+c-1-k:i+k]&255; return v; } }

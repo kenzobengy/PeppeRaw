@@ -1,0 +1,4 @@
+package it.pepperaw;
+import android.content.Context; import android.graphics.*; import android.net.Uri; import java.util.*;
+/** Sul computer i video si vedono nella griglia e si aprono col lettore del sistema. */
+final class Video { static String durata(Uri u){ return ""; } static boolean neutro(Regola r){ return true; } static byte[] colori(Context c,Regola r){ return null; } static Bitmap miniatura(Context c,Archivio.Voce v,int lato){ Bitmap b=Bitmap.createBitmap(lato,lato*2/3,Bitmap.Config.ARGB_8888); Canvas k=new Canvas(b); k.drawColor(0xFF1F2328); Paint p=new Paint(); p.setColor(0xFF9BA3AB); float x=lato/2f,y=lato/3f,s=lato*.09f; Path q=new Path(); q.moveTo(x-s*.8f,y-s); q.lineTo(x+s,y); q.lineTo(x-s*.8f,y+s); q.close(); k.drawPath(q,p); return b; } static int[] misura(android.media.MediaMetadataRetriever m){ return new int[]{1920,1080,0}; } }

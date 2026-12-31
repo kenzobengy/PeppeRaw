@@ -1,0 +1,3 @@
+package android.widget;
+import android.content.Context;
+public abstract class CompoundButton extends Button { public interface OnCheckedChangeListener { void onCheckedChanged(CompoundButton b,boolean x); } protected boolean on; private OnCheckedChangeListener l; public CompoundButton(Context c){ super(c); setClickable(true); gr=android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.LEFT; } public void setChecked(boolean b){ if(on==b) return; on=b; invalidate(); if(l!=null) l.onCheckedChanged(this,b); } public boolean isChecked(){ return on; } public void setOnCheckedChangeListener(OnCheckedChangeListener x){ l=x; } @Override public boolean performClick(){ setChecked(!on); super.performClick(); return true; } }

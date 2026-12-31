@@ -1,0 +1,2 @@
+package android.util;
+public final class Log { public static int i(String t,String s){ System.err.println("I "+t+": "+s); return 0; } public static int w(String t,String s){ System.err.println("W "+t+": "+s); return 0; } public static int e(String t,String s){ return w(t,s); } public static int w(String t,String s,Throwable e){ w(t,s); if(e!=null) e.printStackTrace(); return 0; } public static int e(String t,String s,Throwable e){ return w(t,s,e); } }

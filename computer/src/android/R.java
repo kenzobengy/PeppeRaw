@@ -1,0 +1,2 @@
+package android;
+public final class R { public static final class attr { public static final int state_selected=1,state_pressed=2,state_enabled=3,state_checked=4,progressBarStyleHorizontal=5; } public static final class style { public static final int Theme_Black_NoTitleBar_Fullscreen=1,Theme_Material_NoActionBar=2,Theme_Black_NoTitleBar=3; } public static final class id { public static final int content=1; } }

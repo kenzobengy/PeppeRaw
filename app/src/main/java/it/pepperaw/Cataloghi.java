@@ -103,7 +103,7 @@ final class Cataloghi {
 
     // ----- riservate: dentro FotoLuce, invisibili a Galleria e altre app -----
     static File cartellaRiservata(Context c){ return dir(c,"riservate"); }
-    static boolean dentro(Context c,Uri u){ return "file".equals(u.getScheme())&&u.getPath()!=null&&u.getPath().startsWith(cartellaRiservata(c).getPath()+"/"); }
+    static boolean dentro(Context c,Uri u){ return "file".equals(u.getScheme())&&u.getPath()!=null&&new File(u.getPath()).getPath().startsWith(cartellaRiservata(c).getPath()+File.separator); }
     /** Copia una foto fra le riservate e controlla che sia arrivata tutta. */
     static Uri nascondi(Context c,String nome,long dim,Libreria.Scrivi s) throws IOException { File f=posto(c,nome); boolean ok=false; try{ try(FileOutputStream o=new FileOutputStream(f)){ BufferedOutputStream b=new BufferedOutputStream(o,1<<16); s.a(b); b.flush(); o.getFD().sync(); } if(f.length()<=0||dim>0&&f.length()!=dim) throw new IOException("Copia incompleta"); ok=true; return Uri.fromFile(f); } finally { if(!ok) via(f); } }
     private static void via(File f){ File d=f.getParentFile(); if(f.exists()&&!f.delete()) f.deleteOnExit(); if(d!=null&&!d.delete()) d.deleteOnExit(); }

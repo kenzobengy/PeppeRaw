@@ -1,0 +1,4 @@
+package android.graphics.drawable;
+import android.graphics.*; import android.content.res.ColorStateList;
+/** Al tocco si vela, senza animazione. */
+public class RippleDrawable extends Drawable { private final int c; private final Drawable f,m; public boolean sopra; public RippleDrawable(ColorStateList c,Drawable f,Drawable m){ this.c=c.getDefaultColor(); this.f=f; this.m=m; } public void draw(Canvas k){ if(f!=null){ f.setBounds(b.left,b.top,b.right,b.bottom); f.draw(k); } if(!premuto&&!sopra) return; int a=(c>>>24)*(premuto?2:1)/2; Drawable q=m!=null?m:f; k.g.setPaint(new java.awt.Color(c&0xFFFFFF|a<<24,true)); if(q instanceof GradientDrawable){ q.setBounds(b.left,b.top,b.right,b.bottom); k.g.fill(((GradientDrawable)q).contorno()); } else if(m==null&&f==null){ int r=Math.min(b.width(),b.height()); k.g.fill(new java.awt.geom.RoundRectangle2D.Float(b.left,b.top,b.width(),b.height(),r*.4f,r*.4f)); } else k.g.fillRect(b.left,b.top,b.width(),b.height()); } }

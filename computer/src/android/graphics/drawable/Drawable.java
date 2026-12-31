@@ -1,0 +1,3 @@
+package android.graphics.drawable;
+import android.graphics.*;
+public abstract class Drawable implements Cloneable { protected Rect b=new Rect(); protected Integer tinta; public void setBounds(int a,int c,int d,int e){ b=new Rect(a,c,d,e); } public Rect getBounds(){ return b; } public void setTint(int c){ tinta=c; } public Integer tinta(){ return tinta; } public void tinta(Integer t){ tinta=t; } public Drawable mutate(){ try{ Drawable d=(Drawable)clone(); d.b=new Rect(); return d; }catch(CloneNotSupportedException e){ return this; } } public void setAlpha(int a){} public int getIntrinsicWidth(){ return -1; } public int getIntrinsicHeight(){ return -1; } /** Lo sfondo è stato premuto? */ public boolean premuto; public abstract void draw(Canvas c); }

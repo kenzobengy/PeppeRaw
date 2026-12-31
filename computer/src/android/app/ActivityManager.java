@@ -1,0 +1,2 @@
+package android.app;
+public class ActivityManager { public static class MemoryInfo { public long availMem,totalMem; public boolean lowMemory; } public void getMemoryInfo(MemoryInfo m){ try{ com.sun.management.OperatingSystemMXBean b=(com.sun.management.OperatingSystemMXBean)java.lang.management.ManagementFactory.getOperatingSystemMXBean(); m.availMem=b.getFreeMemorySize(); m.totalMem=b.getTotalMemorySize(); }catch(Throwable e){ m.availMem=2L<<30; m.totalMem=8L<<30; } } }

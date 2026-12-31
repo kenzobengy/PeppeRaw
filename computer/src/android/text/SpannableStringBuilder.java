@@ -1,0 +1,3 @@
+package android.text;
+import java.util.*;
+public class SpannableStringBuilder implements CharSequence { final StringBuilder b=new StringBuilder(); public final ArrayList<Object[]> sp=new ArrayList<>(); public SpannableStringBuilder(){} public SpannableStringBuilder(CharSequence s){ b.append(s); } public SpannableStringBuilder append(CharSequence s){ b.append(s); return this; } public void setSpan(Object o,int a,int c,int f){ sp.add(new Object[]{o,a,c}); } public int length(){ return b.length(); } public char charAt(int i){ return b.charAt(i); } public CharSequence subSequence(int a,int c){ return b.subSequence(a,c); } public String toString(){ return b.toString(); } }

@@ -1,0 +1,3 @@
+package android.util;
+import java.util.*;
+public class LruCache<K,V> { private final LinkedHashMap<K,V> m=new LinkedHashMap<>(16,.75f,true); private final int max; private int s; public LruCache(int n){ max=n; } protected int sizeOf(K k,V v){ return 1; } public synchronized V get(K k){ return m.get(k); } public synchronized V put(K k,V v){ V p=m.put(k,v); s+=sizeOf(k,v); if(p!=null) s-=sizeOf(k,p); Iterator<Map.Entry<K,V>> i=m.entrySet().iterator(); while(s>max&&i.hasNext()){ Map.Entry<K,V> e=i.next(); s-=sizeOf(e.getKey(),e.getValue()); i.remove(); } return p; } public synchronized V remove(K k){ V p=m.remove(k); if(p!=null) s-=sizeOf(k,p); return p; } public synchronized void evictAll(){ m.clear(); s=0; } }

@@ -1,0 +1,6 @@
+package android.provider;
+import android.net.Uri; import android.content.ContentResolver; import java.io.*;
+public final class DocumentsContract { public static class Document { public static final String COLUMN_DOCUMENT_ID="document_id",COLUMN_DISPLAY_NAME="_display_name",COLUMN_MIME_TYPE="mime_type",COLUMN_LAST_MODIFIED="last_modified",COLUMN_SIZE="_size",MIME_TYPE_DIR="vnd.android.document/directory"; }
+    public static String getTreeDocumentId(Uri u){ return Uri.percorso(u); } public static Uri buildDocumentUriUsingTree(Uri t,String id){ return Uri.fromFile(new File(id)); } public static Uri buildChildDocumentsUriUsingTree(Uri t,String id){ return Uri.parse(Uri.fromFile(new File(id)).toString().replaceFirst("^file","figli")); }
+    public static Uri createDocument(ContentResolver r,Uri d,String m,String n) throws FileNotFoundException { File c=new File(Uri.percorso(d)),f=new File(c,n); int p=n.lastIndexOf('.'); if(p<0) p=n.length(); for(int k=1;f.exists();k++) f=new File(c,n.substring(0,p)+" ("+k+")"+n.substring(p)); try{ return f.createNewFile()?Uri.fromFile(f):null; }catch(IOException e){ throw new FileNotFoundException(e.getMessage()); } }
+    public static boolean deleteDocument(ContentResolver r,Uri u) throws FileNotFoundException { return new File(Uri.percorso(u)).delete(); } }

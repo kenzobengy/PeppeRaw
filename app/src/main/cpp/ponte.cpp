@@ -1,7 +1,9 @@
 // Ponte fra l'app Android e il motore
 #include <jni.h>
 #include <android/bitmap.h>
+#ifndef _WIN32
 #include <sys/mman.h>
+#endif
 #include <sys/stat.h>
 #include <unistd.h>
 #include <new>
@@ -9,9 +11,17 @@
 using namespace peppe;
 typedef std::shared_ptr<Foto> FotoP;
 struct File_ { const uint8_t*p=nullptr;size_t n=0;bool m=false;std::vector<uint8_t>v;
+#ifdef _WIN32
+  explicit File_(int fd){
+#else
   explicit File_(int fd){struct stat s;if(!fstat(fd,&s)&&S_ISREG(s.st_mode)&&s.st_size>0){void*q=mmap(nullptr,s.st_size,PROT_READ,MAP_PRIVATE,fd,0);if(q!=MAP_FAILED){p=(const uint8_t*)q;n=s.st_size;m=true;return;}}
+#endif
     uint8_t b[65536];ssize_t k;while((k=read(fd,b,sizeof b))>0)v.insert(v.end(),b,b+k);p=v.data();n=v.size();}
-  ~File_(){if(m)munmap((void*)p,n);} };
+  ~File_(){
+#ifndef _WIN32
+    if(m)munmap((void*)p,n);
+#endif
+  } };
 static void lancia(JNIEnv*e,const char*m){e->ThrowNew(e->FindClass("java/io/IOException"),m);}
 #define F(r,n) extern "C" JNIEXPORT r JNICALL Java_it_pepperaw_Motore_##n
 struct Fl{JNIEnv*e;jfloatArray a;jfloat*p;int n;Fl(JNIEnv*e,jfloatArray a):e(e),a(a),p(a?e->GetFloatArrayElements(a,nullptr):nullptr),n(a?e->GetArrayLength(a):0){}~Fl(){if(a)e->ReleaseFloatArrayElements(a,p,JNI_ABORT);}};
@@ -27,7 +37,12 @@ F(void,chiudi)(JNIEnv*,jclass,jlong h){delete (FotoP*)h;}
 F(jstring,info)(JNIEnv*e,jclass,jlong h){auto&f=**(FotoP*)h;std::string s;for(unsigned char c:f.info)s+=(c<32||c>126)?'?':(char)c;return e->NewStringUTF(s.c_str());}
 F(jfloatArray,dati)(JNIEnv*e,jclass,jlong h){auto&f=**(FotoP*)h;float v[6]={(float)f.w,(float)f.h,f.kelvin0,f.tinta0,f.raw?1.f:0.f,f.sigmaL};auto a=e->NewFloatArray(6);e->SetFloatArrayRegion(a,0,6,v);return a;}
 F(jintArray,misure)(JNIEnv*e,jclass,jlong h,jfloatArray P){Fl p(e,P);int v[2];misure(**(FotoP*)h,p.p,v[0],v[1]);auto a=e->NewIntArray(2);e->SetIntArrayRegion(a,0,2,v);return a;}
+#ifndef FOTOLUCE_PC
 F(jboolean,rendi)(JNIEnv*e,jclass,jlong h,jfloatArray P,jfloatArray L,jdouble s,jint x,jint y,jint w,jint hh,jobject b,jint riga,jint mostra){Fl p(e,P),l(e,L);AndroidBitmapInfo i;void*q;if(p.n<NPAR||AndroidBitmap_getInfo(e,b,&i)||(int)i.width<w||(int)i.height<riga+hh||AndroidBitmap_lockPixels(e,b,&q))return false;bool ok=true;try{rendi(**(FotoP*)h,p.p,l.p,l.n/L_N,s,x,y,w,hh,(uint8_t*)q+(size_t)riga*i.stride,i.stride,nullptr,mostra);}catch(...){ok=false;}AndroidBitmap_unlockPixels(e,b);return ok;}
+#else
+bool rendiRighe(JNIEnv*e,jobject b,int riga,int w,int hh,const std::vector<uint8_t>&v);
+F(jboolean,rendi)(JNIEnv*e,jclass,jlong h,jfloatArray P,jfloatArray L,jdouble s,jint x,jint y,jint w,jint hh,jobject b,jint riga,jint mostra){Fl p(e,P),l(e,L);AndroidBitmapInfo i;if(p.n<NPAR||AndroidBitmap_getInfo(e,b,&i)||(int)i.width<w||(int)i.height<riga+hh)return false;try{std::vector<uint8_t>v((size_t)w*hh*4);rendi(**(FotoP*)h,p.p,l.p,l.n/L_N,s,x,y,w,hh,v.data(),w*4,nullptr,mostra);return rendiRighe(e,b,riga,w,hh,v);}catch(...){return false;}}
+#endif
 F(jboolean,tiff)(JNIEnv*e,jclass,jlong h,jfloatArray P,jfloatArray L,jdouble s,jint fd){Fl p(e,P),l(e,L);try{return scriviTiff(**(FotoP*)h,p.p,l.p,l.n/L_N,s,fd);}catch(...){return false;}}
 F(jfloatArray,contagocce)(JNIEnv*e,jclass,jlong h,jfloatArray P,jfloat u,jfloat v,jint modo){Fl p(e,P);float r[3]={0,0,0};auto&f=**(FotoP*)h;if(modo==6){float o[7];autoDettaglio(f,p.p,o);auto a=e->NewFloatArray(7);e->SetFloatArrayRegion(a,0,7,o);return a;}if(modo==0)contagocce(f,p.p,u,v,r[0],r[1]);else if(modo==1)coloreIn(f,p.p,u,v,r);else if(modo==2)versoSorgente(f,p.p,u,v,r[0],r[1]);else if(modo==4)versoPiano(f,p.p,u,v,r[0],r[1]);else if(modo==5)biancoAuto(f,r[0],r[1]);else autom(f,p.p,r);auto a=e->NewFloatArray(3);e->SetFloatArrayRegion(a,0,3,r);return a;}
 // k: numero del livello; -1 protezione del ritocco. d puo' contenere due piani (aggiunte e cancellature)

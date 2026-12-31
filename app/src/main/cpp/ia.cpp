@@ -8,7 +8,10 @@
 namespace peppe {
 static const OrtApi*A=nullptr;static OrtEnv*env=nullptr;
 static void ok(OrtStatus*s){if(s){std::string m=A->GetErrorMessage(s);A->ReleaseStatus(s);throw std::runtime_error(m);}}
-static bool avvia(std::string&err){if(A)return true;void*h=dlopen("libonnxruntime.so",RTLD_NOW);if(!h){err=std::string("Riconoscimento non disponibile: ")+dlerror();return false;}
+#ifndef FOTOLUCE_PC
+static void*apriOrt(){return dlopen("libonnxruntime.so",RTLD_NOW);}
+#endif
+static bool avvia(std::string&err){if(A)return true;void*h=apriOrt();if(!h){err=std::string("Riconoscimento non disponibile: ")+dlerror();return false;}
   auto g=(const OrtApiBase*(*)())dlsym(h,"OrtGetApiBase");if(!g){err="Libreria di riconoscimento non valida";return false;}const OrtApi*a=g()->GetApi(16);if(!a){err="Versione della libreria non adatta";return false;}A=a;ok(A->CreateEnv(ORT_LOGGING_LEVEL_ERROR,"peppe",&env));return true;}
 struct Rete{OrtSession*s=nullptr;std::vector<std::string>in,out;OrtMemoryInfo*mi=nullptr;
   Rete(const Blob&b,int fili){OrtSessionOptions*o;ok(A->CreateSessionOptions(&o));A->SetIntraOpNumThreads(o,fili);A->DisableCpuMemArena(o);A->DisableMemPattern(o);auto*st=A->CreateSessionFromArray(env,b.p,b.n,o,&s);A->ReleaseSessionOptions(o);ok(st);

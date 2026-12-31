@@ -1,0 +1,3 @@
+package android.app;
+import android.os.Bundle; import java.util.*;
+public class Application extends android.content.Context { public interface ActivityLifecycleCallbacks { default void onActivityPreCreated(Activity a,Bundle b){} void onActivityCreated(Activity a,Bundle b); void onActivityStarted(Activity a); void onActivityResumed(Activity a); void onActivityPaused(Activity a); void onActivityStopped(Activity a); void onActivitySaveInstanceState(Activity a,Bundle b); void onActivityDestroyed(Activity a); } final ArrayList<ActivityLifecycleCallbacks> l=new ArrayList<>(); public void onCreate(){} public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks c){ l.add(c); } }

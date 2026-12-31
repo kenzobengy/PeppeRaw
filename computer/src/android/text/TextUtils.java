@@ -1,0 +1,2 @@
+package android.text;
+public class TextUtils { public enum TruncateAt { START,MIDDLE,END } public static CharSequence ellipsize(CharSequence s,TextPaint p,float w,TruncateAt t){ String x=s.toString(); if(p.measureText(x)<=w) return x; while(x.length()>0&&p.measureText(x+"…")>w) x=x.substring(0,x.length()-1); return x.stripTrailing()+"…"; } public static boolean isEmpty(CharSequence s){ return s==null||s.length()==0; } }

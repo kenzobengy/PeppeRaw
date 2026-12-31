@@ -1,0 +1,2 @@
+package android.provider;
+public final class Settings { public static final String ACTION_APPLICATION_DETAILS_SETTINGS="a",ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS="b",ACTION_SETTINGS="c",ACTION_SECURITY_SETTINGS="d",ACTION_BIOMETRIC_ENROLL="e"; }

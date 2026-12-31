@@ -1,0 +1,3 @@
+package android.widget;
+import android.content.Context; import android.graphics.*;
+public class Switch extends CompoundButton { public Switch(Context c){ super(c); } @Override public void setPadding(int a,int b,int c,int d){ super.setPadding(a,b,c+Math.round(52*getResources().getDisplayMetrics().density),d); } @Override protected void onDraw(Canvas k){ super.onDraw(k); float d=getResources().getDisplayMetrics().density,w=36*d,h=16*d,x=getWidth()-w-6*d,y=getHeight()/2f; Paint p=new Paint(); int a=it.pepperaw.Ui.ACC; p.setColor(on?a&0xFFFFFF|0x80000000:0x40FFFFFF); k.drawRoundRect(x,y-h/2,x+w,y+h/2,h/2,h/2,p); p.setColor(on?a:0xFFB8BEC4); k.drawCircle(on?x+w-8*d:x+8*d,y,10.5f*d,p); } }
