@@ -12,7 +12,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, nome: Windows }
-          - { os: macos-14, nome: Mac_AppleSilicon }
+          - { os: macos-15, nome: Mac_AppleSilicon }
           - { os: macos-15-intel, nome: Mac_Intel }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
