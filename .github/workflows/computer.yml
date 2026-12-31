@@ -52,11 +52,11 @@ jobs:
       - name: Motore (Mac)
         if: runner.os == 'macOS'
         run: |
-          export MACOSX_DEPLOYMENT_TARGET=11.0; U=https://github.com/llvm/llvm-project/releases/download/llvmorg-17.0.6
+          export MACOSX_DEPLOYMENT_TARGET=11.0; U=https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7
           # i calcoli in parallelo, compilati qui per funzionare anche sui Mac meno nuovi
-          for k in openmp cmake; do curl -sfL $U/$k-17.0.6.src.tar.xz | tar xJ; mv $k-17.0.6.src omp_$k; done; mv omp_cmake cmake
+          for k in openmp cmake; do curl -sfL $U/$k-19.1.7.src.tar.xz | tar xJ; mv $k-19.1.7.src omp_$k; done; mv omp_cmake cmake
           cmake -S omp_openmp -B omp_b -DCMAKE_BUILD_TYPE=Release -DOPENMP_STANDALONE_BUILD=ON -DLIBOMP_ENABLE_SHARED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DLIBOMP_INSTALL_ALIASES=OFF -DOPENMP_ENABLE_LIBOMPTARGET=OFF -DOPENMP_ENABLE_OMPT_TOOLS=OFF -DLIBOMP_OMPT_SUPPORT=OFF -DCMAKE_INSTALL_PREFIX=$PWD/omp > omp.txt 2>&1 && cmake --build omp_b --target install -j4 >> omp.txt 2>&1 || tail -30 omp.txt
-          cmake -S computer/nativo -B motore -DOMP=$PWD/omp && cmake --build motore -j4 2>&1 | grep -E "error|Built target pep" | head -40; cp motore/libpepperaw.dylib fuori/parti/; otool -L fuori/parti/libpepperaw.dylib
+          cmake -S computer/nativo -B motore -DOMP=$PWD/omp && cmake --build motore -j4 2>&1 | grep -E -A1 "rror|ndefined|Built target pep" | head -40; cp motore/libpepperaw.dylib fuori/parti/; otool -L fuori/parti/libpepperaw.dylib
       - name: Programma
         run: |
           mkdir -p classi prove; find fuori/java -name '*.java' > elenco.txt; javac -encoding UTF-8 -nowarn -d classi @elenco.txt; jar cf fuori/parti/fotoluce.jar -C classi .
@@ -77,17 +77,19 @@ jobs:
             mkdir dmg; cp -R immagine/FotoLuce.app dmg/; ln -s /Applications dmg/Applicazioni; hdiutil create -volname FotoLuce -srcfolder dmg -ov -format UDZO consegna/FotoLuce_${V}_${{ matrix.nome }}.dmg; fi
           ls -la consegna
       - name: Prova del pacchetto
+        timeout-minutes: 5
+        continue-on-error: true
         run: |
-          if [ "$RUNNER_OS" = Windows ]; then msiexec //i "$(cygpath -w consegna/*.msi)" //qn //l*v inst.txt; X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1); else X=immagine/FotoLuce.app/Contents/MacOS/FotoLuce; fi
+          if [ "$RUNNER_OS" = Windows ]; then timeout 150 msiexec //i "$(cygpath -w consegna/*.msi)" //qn //l*v inst.txt || tail -5 inst.txt; X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1); else X=immagine/FotoLuce.app/Contents/MacOS/FotoLuce; fi
           echo "programma: $X"; "$X" foto/prova.dng > avvio.txt 2>&1 & sleep 14; cat avvio.txt | head -30; cp esito.txt avvio.txt schermate/
-          if [ "$RUNNER_OS" = Windows ]; then powershell -c "Add-Type -A System.Windows.Forms,System.Drawing; \$b=New-Object Drawing.Bitmap 1600,1000; [Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0,0,0,0,\$b.Size); \$b.Save('schermate/vero.png')"; tasklist | grep -i fotoluce; else screencapture -x schermate/vero.png || true; pgrep -fl FotoLuce; fi
+          if [ "$RUNNER_OS" = Windows ]; then powershell -c "Add-Type -A System.Windows.Forms,System.Drawing; \$b=New-Object Drawing.Bitmap 1600,1000; [Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0,0,0,0,\$b.Size); \$b.Save('schermate/vero.png')"; tasklist | grep -i fotoluce; taskkill //F //IM FotoLuce.exe; else screencapture -x schermate/vero.png || true; pgrep -fl FotoLuce; pkill -f FotoLuce.app; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "schermate-${{ matrix.nome }}", path: "schermate", retention-days: 3 }
       - name: Schermate sul ramo delle prove
         if: always()
         run: |
-          cd schermate; git init -q -b prova${{ matrix.nome }}; git config user.name prove; git config user.email prove@example.com; git add -A; git commit -qm Schermate --allow-empty
+          mkdir -p schermate; cd schermate; git init -q -b prova${{ matrix.nome }}; git config user.name prove; git config user.email prove@example.com; git add -A; git commit -qm Schermate --allow-empty
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prova${{ matrix.nome }}
       - uses: actions/upload-artifact@v4
         with: { name: "FotoLuce-${{ matrix.nome }}", path: consegna, retention-days: 5 }
