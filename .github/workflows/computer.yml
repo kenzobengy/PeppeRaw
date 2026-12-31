@@ -31,7 +31,7 @@ jobs:
           git fetch -q --depth 1 origin modelli; for m in persona ricostruisci; do git show FETCH_HEAD:$m.onnx > app/src/main/assets/$m.onnx; done
           python -m pip install -q pillow; python computer/prepara.py fuori
           B=https://github.com/microsoft/onnxruntime/releases/download/v$ORT
-          if [ "$RUNNER_OS" = Windows ]; then curl -sfL -o ort.zip $B/onnxruntime-win-x64-$ORT.zip; unzip -q ort.zip; cp onnxruntime-win-x64-$ORT/lib/onnxruntime.dll fuori/parti/; cp onnxruntime-win-x64-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt
+          if [ "$RUNNER_OS" = Windows ]; then curl -sfL -o ort.zip $B/onnxruntime-win-x64-$ORT.zip; python -m zipfile -e ort.zip .; cp onnxruntime-win-x64-$ORT/lib/onnxruntime.dll fuori/parti/; cp onnxruntime-win-x64-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt
           else curl -sfL -o ort.tgz $B/onnxruntime-osx-universal2-$ORT.tgz; tar xzf ort.tgz; cp -L onnxruntime-osx-universal2-$ORT/lib/libonnxruntime.dylib fuori/parti/; cp onnxruntime-osx-universal2-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt; fi
       - name: Motore (Windows)
         if: runner.os == 'Windows'
