@@ -84,6 +84,16 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then powershell -c "\$p=Start-Process msiexec -PassThru -Wait -ArgumentList '/i',(Resolve-Path consegna/*.msi).Path,'/qn','/l*v','inst.txt'; echo \"msiexec \$(\$p.ExitCode)\"" || true; X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1 || true); else X=immagine/FotoLuce.app/Contents/MacOS/FotoLuce; fi
           set +e; echo "programma: $X"; "$X" foto/prova.dng > avvio.txt 2>&1 & sleep 14; cat avvio.txt | head -30; cp esito.txt avvio.txt schermate/
           if [ "$RUNNER_OS" = Windows ]; then powershell -c "Add-Type -A System.Windows.Forms,System.Drawing; \$b=New-Object Drawing.Bitmap 1600,1000; [Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0,0,0,0,\$b.Size); \$b.Save('schermate/vero.png')"; tasklist | grep -i fotoluce || true; taskkill //F //IM FotoLuce.exe; else screencapture -x schermate/vero.png || true; pgrep -fl FotoLuce; pkill -f FotoLuce.app; fi
+      - name: Prova dell'aggiornamento
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          # un programma «vecchio» già installato viene sostituito dal pacchetto appena fatto, e si riapre
+          set +e; F=$(ls consegna/*); mkdir -p "casa agg à"
+          if [ "$RUNNER_OS" = Windows ]; then X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1); echo "installato: $X"; X=$(cygpath -w "$X"); F=$(cygpath -w "$PWD/$F"); else mkdir -p "/tmp/prova agg"; cp -R immagine/FotoLuce.app "/tmp/prova agg/"; X="/tmp/prova agg/FotoLuce.app"; touch "$X/Contents/vecchia.txt"; fi
+          java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp classi it.pepperaw.Aggiornatore "$F" "$X" "casa agg à" 99999999 > aggiornamento.txt 2>&1; sleep 8
+          if [ "$RUNNER_OS" = Windows ]; then tasklist | grep -i fotoluce >> aggiornamento.txt; taskkill //F //IM FotoLuce.exe; else ls "$X/Contents" >> aggiornamento.txt; pgrep -fl "prova agg" >> aggiornamento.txt; pkill -f "prova agg"; fi
+          cat aggiornamento.txt; cp aggiornamento.txt schermate/
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "schermate-${{ matrix.nome }}", path: "schermate", retention-days: 3 }

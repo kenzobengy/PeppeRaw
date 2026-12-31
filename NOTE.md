@@ -13,6 +13,7 @@
 - **Colonna** da allargare e stringere trascinando il bordo; le pagine sono sempre tutte in vista. Grandezza di scritte e pulsanti, e cursori sottili: tre puntini, «Scritte e cursori».
 - Accanto a ogni strumento i tre puntini per spostarlo, nasconderlo o metterlo nei Preferiti.
 - Ctrl o Cmd con **C** e **V**: copia e incolla delle regolazioni, anche nella griglia.
+- **Aggiornamento da solo**: dalla prossima versione tocchi «Aggiorna» e FotoLuce scarica, si chiude, si aggiorna e si riapre.
 - «Tutta la cartella Immagini» ora mostra davvero le foto.
 
 **Dappertutto, telefono compreso**

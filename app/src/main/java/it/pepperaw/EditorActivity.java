@@ -324,7 +324,7 @@ public class EditorActivity extends Base implements FotoView.Fonte, Coppia.Ascol
     private View cpB(String nome,int i,float min,float max,int dec){ return cur(nome,min,max,r.p[i],def(i),dec,x->r.p[i]=x,this::aggiorna); }
     private View cpF(String nome,int i,float min,float max,int dec){ return cur(nome,min,max,r.p[i],def(i),dec,x->r.p[i]=x,this::forma); }
     private View cpN(String nome,int i,float min,float max,int dec){ return cur(nome,min,max,r.p[i],def(i),dec,false,x->r.p[i]=x,this::aggiorna); }
-    private void att(LinearLayout l,View... x){ for(View w:x) l.addView(w); }
+    private void att(LinearLayout l,View... x){ for(View w:x) if(w!=null) l.addView(w); }
     private TextView b(String s,Runnable f){ TextView t=Ui.bottone(this,s,false,f); t.setLayoutParams(Ui.m(this,Ui.lp(Ui.MP,Ui.WC,0),0,6,0,4)); return t; }
     private TextView bOn(String s,boolean on,Runnable f){ TextView t=Ui.opzione(this,s,on,f); t.setLayoutParams(Ui.m(this,Ui.lp(Ui.MP,Ui.WC,0),0,6,0,4)); return t; }
 
