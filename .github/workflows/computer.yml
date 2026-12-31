@@ -1,0 +1,77 @@
+name: Computer
+# FotoLuce per Windows e Mac: compila il motore, prova il programma e prepara i file da installare. Con «pubblica» li aggiunge alla versione già uscita.
+on:
+  push: { branches: [computer] }
+  workflow_dispatch:
+    inputs: { pubblica: { description: "Aggiungi alla Release", type: boolean, default: false } }
+permissions: { contents: write }
+jobs:
+  pacchetto:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, nome: Windows }
+          - { os: macos-14, nome: Mac_AppleSilicon }
+          - { os: macos-15-intel, nome: Mac_Intel }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { ORT: 1.20.1 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with: { msystem: UCRT64, path-type: inherit, install: "mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-zlib" }
+      - name: Prepara
+        run: |
+          git fetch -q --depth 1 origin modelli; for m in persona ricostruisci; do git show FETCH_HEAD:$m.onnx > app/src/main/assets/$m.onnx; done
+          python -m pip install -q pillow; python computer/prepara.py fuori
+          B=https://github.com/microsoft/onnxruntime/releases/download/v$ORT
+          if [ "$RUNNER_OS" = Windows ]; then curl -sfL -o ort.zip $B/onnxruntime-win-x64-$ORT.zip; unzip -q ort.zip; cp onnxruntime-win-x64-$ORT/lib/onnxruntime.dll fuori/parti/; cp onnxruntime-win-x64-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt
+          else curl -sfL -o ort.tgz $B/onnxruntime-osx-universal2-$ORT.tgz; tar xzf ort.tgz; cp -L onnxruntime-osx-universal2-$ORT/lib/libonnxruntime.dylib fuori/parti/; cp onnxruntime-osx-universal2-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt; fi
+      - name: Motore (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -o pipefail; export JAVA_HOME="$(cygpath -m "$JAVA_HOME")"
+          cmake -G Ninja -S computer/nativo -B motore -DJAVA_HOME="$JAVA_HOME" -DZLIB_LIBRARY=/ucrt64/lib/libz.a && cmake --build motore 2>&1 | tee log.txt | grep -E "error|Error|FAILED" | head -40; ls motore/*.dll && cp motore/libpepperaw.dll fuori/parti/pepperaw.dll && objdump -p fuori/parti/pepperaw.dll | grep "DLL Name"
+      - name: Motore (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          brew install -q libomp; cmake -S computer/nativo -B motore -DOMP=$(brew --prefix libomp) && cmake --build motore -j4 2>&1 | grep -E "error|Built target pep" | head -40; cp motore/libpepperaw.dylib fuori/parti/; otool -L fuori/parti/libpepperaw.dylib
+      - name: Programma
+        run: |
+          mkdir -p classi prove; find fuori/java -name '*.java' > elenco.txt; javac -encoding UTF-8 -nowarn -d classi @elenco.txt; jar cf fuori/parti/fotoluce.jar -C classi .
+          javac -encoding UTF-8 -nowarn -cp classi -d prove computer/prove/it/pepperaw/ProvaPC.java
+      - name: Prova
+        run: |
+          mkdir -p foto; cp app/src/androidTest/assets/{prova.dng,caffe.jpg,gatto.jpg} foto/; S=":"; [ "$RUNNER_OS" = Windows ] && S=";"
+          java -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "classi${S}prove" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; grep -q "FALLITI 0" esito.txt
+      - name: Pacchetto
+        run: |
+          V=$(cut -d' ' -f1 fuori/parti/versione.txt); N=${V#V}; mkdir -p consegna
+          C=(--name FotoLuce --app-version $N.0.0 --vendor "Giuseppe Madonia" --copyright "2026 Giuseppe Madonia" --description "Sviluppo di foto RAW" --input fuori/parti --main-jar fotoluce.jar --main-class it.pepperaw.Computer --add-modules java.desktop,java.logging,java.management,jdk.management,java.naming,jdk.crypto.ec,jdk.unsupported,java.xml --java-options -Xss4m --java-options -XX:MaxRAMPercentage=50 --java-options -Dfile.encoding=UTF-8)
+          if [ "$RUNNER_OS" = Windows ]; then
+            which candle || { choco install wixtoolset --no-progress -y > /dev/null; export PATH="$PATH:/c/Program Files (x86)/WiX Toolset v3.14/bin"; }
+            jpackage "${C[@]}" --type msi --icon fuori/icona.ico --win-menu --win-shortcut --win-per-user-install --win-dir-chooser --win-upgrade-uuid 6f1c2b0e-52a4-4c0d-9a39-0f070c0e1a16 --dest consegna; mv consegna/*.msi consegna/FotoLuce_${V}_Windows.msi
+          else
+            jpackage "${C[@]}" --type app-image --icon fuori/icona.icns --mac-package-identifier it.pepperaw.fotoluce --dest immagine; codesign --force --deep -s - immagine/FotoLuce.app; codesign --verify --deep immagine/FotoLuce.app && echo firma a posto
+            mkdir dmg; cp -R immagine/FotoLuce.app dmg/; ln -s /Applications dmg/Applicazioni; hdiutil create -volname FotoLuce -srcfolder dmg -ov -format UDZO consegna/FotoLuce_${V}_${{ matrix.nome }}.dmg; fi
+          ls -la consegna
+      - name: Prova del pacchetto
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then msiexec //i "$(cygpath -w consegna/*.msi)" //qn //l*v inst.txt; X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1); else X=immagine/FotoLuce.app/Contents/MacOS/FotoLuce; fi
+          echo "programma: $X"; "$X" foto/prova.dng > avvio.txt 2>&1 & sleep 14; cat avvio.txt | head -30; cp esito.txt avvio.txt schermate/
+          if [ "$RUNNER_OS" = Windows ]; then powershell -c "Add-Type -A System.Windows.Forms,System.Drawing; \$b=New-Object Drawing.Bitmap 1600,1000; [Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0,0,0,0,\$b.Size); \$b.Save('schermate/vero.png')"; tasklist | grep -i fotoluce; else screencapture -x schermate/vero.png || true; pgrep -fl FotoLuce; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "schermate-${{ matrix.nome }}", path: "schermate", retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: "FotoLuce-${{ matrix.nome }}", path: consegna, retention-days: 5 }
+      - if: ${{ inputs.pubblica }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload "$(cut -d' ' -f1 fuori/parti/versione.txt)" consegna/* --clobber

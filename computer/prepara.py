@@ -59,4 +59,7 @@ for f in os.listdir(A+'assets'):
     if f.endswith('.webp'): Image.open(A+'assets/'+f).convert('RGB').save(P+'modelli/'+f,'JPEG',quality=95,subsampling=0)
     else: shutil.copy(A+'assets/'+f,P+'modelli/'+f)
 g=leggi(QUI+'/app/build.gradle'); scrivi(P+'versione.txt',re.search(r"versionName '([^']+)'",g)[1]+' '+re.search(r'versionCode (\d+)',g)[1])
+ic=Image.open(QUI+'/computer/icona.png')
+for n in (32,64,256): ic.resize((n,n),Image.LANCZOS).save(P+'icona%d.png'%n)
+ic.save(FUORI+'/icona.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)]); ic.save(FUORI+'/icona.icns')
 print('pronto:',len(os.listdir(FUORI+'/java/it/pepperaw')),'sorgenti,',len(nomi),'icone')
