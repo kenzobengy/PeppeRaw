@@ -18,6 +18,11 @@ public class Archivio {
     public static boolean tiff(String n){ return est(n).equals("tif")||est(n).equals("tiff"); }
     public static boolean foto(String n){ String e=est(n); return raw(n)||tiff(n)||e.equals("jpg")||e.equals("jpeg")||e.equals("png")||e.equals("heic")||e.equals("webp"); }
 
+    private static final Set<String> VIDEO=new HashSet<>(Arrays.asList("mp4","mov","m4v","3gp","mkv","webm"));
+    public static boolean video(String n){ return VIDEO.contains(est(n)); }
+    /** Foto o video: tutto quello che può stare in un catalogo. */
+    public static boolean buono(String n){ return foto(n)||video(n); }
+
     static String chiave(Uri u){ return impronta(u.toString()); }
     static String impronta(String x){ try{ StringBuilder s=new StringBuilder(); for(byte b:java.security.MessageDigest.getInstance("SHA-1").digest(x.getBytes(StandardCharsets.UTF_8))) s.append(String.format("%02x",b)); return s.toString(); }catch(Exception e){ throw new IllegalStateException(e); } }
     private static File dir(Context c,String n){ File f=new File(c.getFilesDir(),n); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella "+n); return f; }
@@ -91,7 +96,8 @@ public class Archivio {
     /** Dentro uno ZIP: si estrae in un file di passaggio, si guarda e si butta. */
     private static Bitmap daZip(Context c,Voce v,int lato){ File f=null; try{ f=File.createTempFile("zip","."+est(v.nome),c.getCacheDir()); try(OutputStream o=new BufferedOutputStream(new FileOutputStream(f))){ v.zip.estrai(v.dentro,o); } Voce w=new Voce(); w.uri=Uri.fromFile(f); w.nome=v.nome; if(raw(v.nome)) return miniatura(c,w,lato); if(tiff(v.nome)) return null; return ImageDecoder.decodeBitmap(ImageDecoder.createSource(f),(d,i,s)->{ d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); int g=Math.max(i.getSize().getWidth(),i.getSize().getHeight())/lato; if(g>1) d.setTargetSampleSize(g); }); }catch(Exception e){ return null; } finally { if(f!=null&&!f.delete()) f.deleteOnExit(); } }
     public static Bitmap miniatura(Context c,Voce v,int lato){
-        if(v.zip!=null) return daZip(c,v,lato);
+        if("cestino".equals(v.uri.getScheme())) return BitmapFactory.decodeFile(Cestino.vista(c,v.uri).getPath());
+        if(v.zip!=null) return video(v.nome)?null:daZip(c,v,lato); if(video(v.nome)) return Video.miniatura(c,v,lato);
         File f=new File(dir(c,"anteprime"),chiave(v.uri)+".jpg"); if(f.exists()){ Bitmap b=BitmapFactory.decodeFile(f.getPath()); if(b!=null) return b; }
         final Uri vu=Cataloghi.vero(v.uri); try{ if("peppe".equals(v.uri.getScheme())||!vu.equals(v.uri)||raw(v.nome)&&v.lavorata&&Anteprime.file(c,v.uri,regola(c,v.uri).resa).exists()) return sviluppata(c,v,lato); if(raw(v.nome)) try(ParcelFileDescriptor d=c.getContentResolver().openFileDescriptor(v.uri,"r")){ int[] g={0}; byte[] j=d==null?null:Motore.miniatura(d.getFd(),g); if(j==null) return d==null?null:sviluppata(c,v,lato); BitmapFactory.Options o=new BitmapFactory.Options(); o.inJustDecodeBounds=true; BitmapFactory.decodeByteArray(j,0,j.length,o); o.inSampleSize=Math.max(1,Integer.highestOneBit(Math.max(o.outWidth,o.outHeight)/lato)); o.inJustDecodeBounds=false; o.inPreferredConfig=Bitmap.Config.RGB_565; Bitmap b=BitmapFactory.decodeByteArray(j,0,j.length,o); if(b==null) return null; int a=g[0]==3?180:g[0]==5?270:g[0]==6?90:0; if(a!=0&&b.getWidth()>b.getHeight()||a==180){ Matrix m=new Matrix(); m.postRotate(a); b=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),m,true); } return b; }
             if(tiff(v.nome)) return null; if("file".equals(v.uri.getScheme())) return ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.getContentResolver(),v.uri),(d,i,s)->{ d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); int g=Math.max(i.getSize().getWidth(),i.getSize().getHeight())/lato; if(g>1) d.setTargetSampleSize(g); }); return c.getContentResolver().loadThumbnail(v.uri,new android.util.Size(lato,lato),null); }catch(Exception e){ return null; }
