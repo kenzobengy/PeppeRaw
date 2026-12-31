@@ -80,7 +80,7 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: |
-          if [ "$RUNNER_OS" = Windows ]; then timeout 150 msiexec //i "$(cygpath -w consegna/*.msi)" //qn //l*v inst.txt || tail -5 inst.txt; X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1 || true); else X=immagine/FotoLuce.app/Contents/MacOS/FotoLuce; fi
+          if [ "$RUNNER_OS" = Windows ]; then powershell -c "\$p=Start-Process msiexec -PassThru -Wait -ArgumentList '/i',(Resolve-Path consegna/*.msi).Path,'/qn','/l*v','inst.txt'; echo \"msiexec \$(\$p.ExitCode)\"" || true; X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1 || true); else X=immagine/FotoLuce.app/Contents/MacOS/FotoLuce; fi
           set +e; echo "programma: $X"; "$X" foto/prova.dng > avvio.txt 2>&1 & sleep 14; cat avvio.txt | head -30; cp esito.txt avvio.txt schermate/
           if [ "$RUNNER_OS" = Windows ]; then powershell -c "Add-Type -A System.Windows.Forms,System.Drawing; \$b=New-Object Drawing.Bitmap 1600,1000; [Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0,0,0,0,\$b.Size); \$b.Save('schermate/vero.png')"; tasklist | grep -i fotoluce || true; taskkill //F //IM FotoLuce.exe; else screencapture -x schermate/vero.png || true; pgrep -fl FotoLuce; pkill -f FotoLuce.app; fi
       - if: always()
