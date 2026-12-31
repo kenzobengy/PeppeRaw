@@ -89,7 +89,7 @@ jobs:
         continue-on-error: true
         run: |
           # un programma «vecchio» già installato viene sostituito dal pacchetto appena fatto, e si riapre
-          set +e; F=$(ls consegna/*); mkdir -p "casa agg à"
+          set +e; mkdir -p "casa agg à"; cp consegna/* "casa agg à/"; F=$(ls "casa agg à"/FotoLuce_*)
           if [ "$RUNNER_OS" = Windows ]; then X=$(find "$LOCALAPPDATA" "/c/Program Files" -maxdepth 4 -name FotoLuce.exe 2>/dev/null | head -1); echo "installato: $X"; X=$(cygpath -w "$X"); F=$(cygpath -w "$PWD/$F"); else mkdir -p "/tmp/prova agg"; cp -R immagine/FotoLuce.app "/tmp/prova agg/"; X="/tmp/prova agg/FotoLuce.app"; touch "$X/Contents/vecchia.txt"; fi
           java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp classi it.pepperaw.Aggiornatore "$F" "$X" "casa agg à" 99999999 > aggiornamento.txt 2>&1; sleep 8
           if [ "$RUNNER_OS" = Windows ]; then tasklist | grep -i fotoluce >> aggiornamento.txt; taskkill //F //IM FotoLuce.exe; else ls "$X/Contents" >> aggiornamento.txt; pgrep -fl "prova agg" >> aggiornamento.txt; pkill -f "prova agg"; fi
