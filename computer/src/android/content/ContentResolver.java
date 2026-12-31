@@ -10,7 +10,7 @@ public class ContentResolver {
     public int delete(Uri u,String s,String[] a){ try{ return file(u).delete()?1:0; }catch(FileNotFoundException e){ return 0; } }
     public int update(Uri u,ContentValues v,String s,String[] a){ return 1; }
     /** La cartella Immagini, e dentro il catalogo quella delle foto importate. */
-    private static File immagini(){ return new File(System.getProperty("fotoluce.immagini",System.getProperty("user.home")+File.separator+"Pictures")); } private static File importate(){ return Context.catalogo==null?null:new File(Context.catalogo,"Foto"); }
+    private static File immagini(){ return new File(System.getProperty("fotoluce.immagini",System.getProperty("user.home")+File.separator+"Pictures")); } /** Sta arrivando un catalogo da un altro dispositivo: le sue foto aspettano da noi finché non ha la sua cartella. */ public static boolean arriva; private static File importate(){ return Context.catalogo!=null?new File(Context.catalogo,"Foto"):arriva?new File(Context.casa,"Foto"):null; }
     private static ArrayList<File> trovate=new ArrayList<>(); static synchronized File trovata(long i){ return i>=0&&i<trovate.size()?trovate.get((int)i):null; }
     /** Foto o video di Immagini, più quelle importate nel catalogo. Le librerie di altri programmi e gli altri cataloghi si saltano. */
     private static synchronized MatrixCursor tutte(boolean video,String[] q){ MatrixCursor m=new MatrixCursor(q); ArrayList<File> l=new ArrayList<>(trovate); HashMap<File,Integer> gia=new HashMap<>(); for(int i=0;i<l.size();i++) gia.put(l.get(i),i); File im=immagini(),fo=importate(); if(fo!=null) cerca(fo,"Pictures/PeppeRaw/Importate/",fo.getName(),video,0,q,m,l,gia); cerca(im,"Pictures/",im.getName(),video,0,q,m,l,gia); trovate=l; return m; }

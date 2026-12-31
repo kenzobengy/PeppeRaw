@@ -7,4 +7,7 @@ final class Qui { private Qui(){} static final boolean PC=false; /** Come finisc
     /** L'immagine che c'è negli appunti; null se non c'è. */ static android.net.Uri incollata(android.app.Activity a){ android.content.ClipData c=a.getSystemService(android.content.ClipboardManager.class).getPrimaryClip(); if(c==null||c.getItemCount()==0||c.getDescription()==null||!c.getDescription().hasMimeType("image/*")) return null; return c.getItemAt(0).getUri(); }
     static void aggiorna(android.app.Activity a,Aggiorna.Versione v){ a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(v.url))); }
     static void grandezza(android.app.Activity a){}
-    /** Sul computer: la riga col catalogo aperto, in cima alla prima schermata. */ static void testata(HomeActivity a,LinearLayout l){} }
+    static File tabelle(Context c){ return c.getCacheDir(); }
+    // ----- sul computer ogni catalogo è una cartella a sé, su un disco a scelta; qui stanno tutti nell'app -----
+    static boolean lista(HomeActivity a,LinearLayout l){ return false; } static boolean chiudi(){ return true; } static boolean fuori(HomeActivity a){ return true; } static Cataloghi.Cat riapri(Cataloghi.Cat k){ return k; }
+    static void preparaPer(String id){} static void arrivato(HomeActivity a,Cataloghi.Cat k){ a.apriCat(k); } static void importa(HomeActivity a){ a.menuImporta(); } /** Sul computer: le foto che entrano in un catalogo si copiano, si spostano o restano dove sono? */ static void prendi(HomeActivity a,java.util.List<Archivio.Voce> l,CataloghiUI.Posto p,Runnable poi){ poi.run(); } static boolean porta(HomeActivity a,java.util.List<Archivio.Voce> l){ return false; } static void cartella(HomeActivity a,int i){} }
