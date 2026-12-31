@@ -26,6 +26,7 @@ add_library(pepperaw SHARED ${CPP}/motore.cpp ${CPP}/ia.cpp ${CPP}/ponte.cpp pc.
 target_include_directories(pepperaw PRIVATE ${CMAKE_SOURCE_DIR} ${JNI_INCLUDE_DIRS})
 target_compile_options(pepperaw PRIVATE -O3 -ffast-math ${OMP_C} -fvisibility=hidden -include ${CMAKE_SOURCE_DIR}/pc.h)
 if(WIN32)
+  target_include_directories(pepperaw PRIVATE ${CMAKE_SOURCE_DIR}/win)
   target_link_libraries(pepperaw raw ${ZLIB_LIBRARIES} ws2_32 -static -static-libgcc -static-libstdc++ ${OMP_L})
 elseif(APPLE)
   target_link_libraries(pepperaw raw z ${OMP_L})

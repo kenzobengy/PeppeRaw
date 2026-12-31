@@ -11,6 +11,8 @@
 #include <zlib.h>
 #undef far
 #include "libraw/libraw.h"
+#undef far // su Windows torna con libraw.h
+#undef near
 #include <omp.h>
 namespace peppe {
 typedef std::vector<float> VF;

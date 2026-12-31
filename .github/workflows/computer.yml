@@ -38,7 +38,7 @@ jobs:
         shell: msys2 {0}
         run: |
           set -o pipefail; export JAVA_HOME="$(cygpath -m "$JAVA_HOME")"
-          cmake -G Ninja -S computer/nativo -B motore -DJAVA_HOME="$JAVA_HOME" -DZLIB_LIBRARY=/ucrt64/lib/libz.a && cmake --build motore 2>&1 | tee log.txt | grep -E "error|Error|FAILED" | head -40; ls motore/*.dll && cp motore/libpepperaw.dll fuori/parti/pepperaw.dll && objdump -p fuori/parti/pepperaw.dll | grep "DLL Name"
+          cmake -G Ninja -S computer/nativo -B motore -DJAVA_HOME="$JAVA_HOME" -DZLIB_LIBRARY=/ucrt64/lib/libz.a && cmake --build motore 2>&1 | tee log.txt | grep -E "error|Error|FAILED" | head -60; ls motore/*.dll && cp motore/libpepperaw.dll fuori/parti/pepperaw.dll && objdump -p fuori/parti/pepperaw.dll | grep "DLL Name"
       - name: Motore (Mac)
         if: runner.os == 'macOS'
         run: |
@@ -70,6 +70,11 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "schermate-${{ matrix.nome }}", path: "schermate", retention-days: 3 }
+      - name: Schermate sul ramo delle prove
+        if: always()
+        run: |
+          cd schermate; git init -q -b prova${{ matrix.nome }}; git config user.name prove; git config user.email prove@example.com; git add -A; git commit -qm Schermate --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prova${{ matrix.nome }}
       - uses: actions/upload-artifact@v4
         with: { name: "FotoLuce-${{ matrix.nome }}", path: consegna, retention-days: 5 }
       - if: ${{ inputs.pubblica }}
