@@ -3,3 +3,4 @@ face_detection_short_range, face_landmark, iris_landmark: MediaPipe, Google, lic
 ONNX Runtime: Microsoft, licenza MIT.
 LibRaw: LibRaw LLC, licenza LGPL 2.1.
 scena.onnx: MobileNet V2 addestrata su ImageNet, dal progetto ONNX Models, licenza Apache 2.0.
+ricostruisci.onnx: MI-GAN (Picsart AI Research), licenza MIT, convertito in ONNX.

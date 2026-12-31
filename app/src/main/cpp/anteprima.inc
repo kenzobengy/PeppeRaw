@@ -12,7 +12,7 @@ std::shared_ptr<Foto> anteprima(const Foto&f,int lato){int M=std::max(f.w,f.h);i
     uint16_t*q=&n.d[(size_t)y*n.w*3];for(int x=0;x<n.w;x++){const Pz&z=px[x];for(int c=0;c<3;c++){float s=0;for(int i=z.a;i<=z.b;i++)s+=z.p[i-z.a]*t[(size_t)i*3+c];q[x*3+c]=(uint16_t)std::min(65535.f,std::sqrt(s)+.5f);}}}
   riduci(*o);return o;}
 /** Il RAW intero prende il posto dell'anteprima: maschere, persona e forma restano, il resto si rimisura sui punti veri. */
-void completa(Foto&f,Foto&intera){if(f.w!=intera.w||f.h!=intera.h)return;f.mip.swap(intera.mip);f.toppe.clear();f.sigmaL=intera.sigmaL;f.sigmaC=intera.sigmaC;std::atomic_store(&f.scont,std::shared_ptr<Scontorno>());f.ritm.clear();f.ritb.clear();f.chiaveTela.clear();f.chiaveLuce.clear();f.chiaveVol.clear();}
+void completa(Foto&f,Foto&intera){if(f.w!=intera.w||f.h!=intera.h)return;f.mip.swap(intera.mip);f.toppe.clear();f.giroToppe++;f.fatte.clear();if(f.persTutta){impostaPersona(f,f.persTutta);f.persTutta.reset();}f.sigmaL=intera.sigmaL;f.sigmaC=intera.sigmaC;std::atomic_store(&f.scont,std::shared_ptr<Scontorno>());f.ritm.clear();f.ritb.clear();f.chiaveTela.clear();f.chiaveLuce.clear();f.chiaveVol.clear();}
 struct TestaA{char m[4];int32_t ver,w,h,aw,ah,lato,resa,raw,strisce;int64_t orma;float cam2p3[9],xyz2cam[9],k0,t0,sL,sC,foc,dia,sen;int32_t ninfo,res;};
 static const int STRI=64;
 static bool tutto(int fd,const void*b,size_t n,bool scr){char*p=(char*)b;while(n){ssize_t k=scr?write(fd,p,n):read(fd,p,n);if(k<0&&errno==EINTR)continue;if(k<=0)return false;p+=k;n-=k;}return true;}

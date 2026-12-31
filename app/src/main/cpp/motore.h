@@ -55,7 +55,7 @@ struct Tela { int w=0,h=0; std::vector<float> d; };
 struct Foto {
   int w=0,h=0,resa=1; bool raw=false; float cam2p3[9]; float xyz2cam[9]; float kelvin0=5500,tinta0=0; float sigmaL=0,sigmaC=0;
   std::string info; std::vector<Livello> mip; std::vector<Maschera> masch; std::mutex mx;
-  struct Toppa{int x,y,w,h;std::vector<uint16_t> d;}; std::vector<Toppa> toppe;
+  struct Toppa{int x,y,w,h;std::vector<uint16_t> d;}; std::vector<Toppa> toppe; int giroToppe=0; struct Fatta{unsigned long long chiave;Toppa t;}; std::vector<Fatta> fatte; std::shared_ptr<Persona> persTutta;
   float focale=0,diaframma=0,sensore=36;                              // mm; sensore = lato lungo
   std::shared_ptr<Persona> pers; std::shared_ptr<Scontorno> scont; std::shared_ptr<Campo> pennello,forma; std::vector<float> chiaveForma;
   std::vector<uint8_t> blocca; int blw=0,blh=0; std::shared_ptr<Livello> sfondo; Maschera prot,ritSc;   // ritSc: 0 togli, 128 niente, 255 tieni
@@ -85,6 +85,8 @@ bool cerotto(Foto&f,float su,float sv,float raggio); void togliCerotti(Foto&f,in
 int nCerotti(const Foto&f);
 std::vector<uint8_t> icc(int spazio);
 void neutri(float*P);                                               // tutti i parametri a riposo
+bool ricostruisci(const Blob&rete,int N,const uint8_t*in,const uint8_t*via,std::vector<uint8_t>&out,std::string&err);
+bool togli(Foto&f,const Blob&rete,int w,int h,const uint8_t*masc,int variante,float opac,std::string&err); // persona o oggetto via, lo sfondo si ricostruisce
 bool scena(const Blob&rete,const uint32_t*q,int w,int h,float*fuori,std::string&err);
 bool analizza(Foto&f,const Blob&persona,const Blob&trova,const Blob&viso,const Blob&iride,int lato,std::string&err);
 void impostaPersona(Foto&f,std::shared_ptr<Persona> p);
@@ -99,6 +101,6 @@ bool selezione(Foto&f,int w,int h,const uint8_t*prendiLascia,int lato,int&W,int&
 void scontorna(Foto&f); void salvaScontorno(const Foto&f,std::vector<uint8_t>&o); bool leggiScontorno(Foto&f,const uint8_t*b,size_t n); void mettiMurale(int n,const uint8_t*rgba,int w,int h,int stride); bool haMurale(int n);
 void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);
 void mettiSfondo(Foto&f,const uint8_t*rgba,int w,int h,int stride,int spazio);
-bool trovaLuce(Foto&f,const float*P,float*o); void armonizza(Foto&f,const float*P,float*o); void biancoAuto(Foto&f,float&K,float&t);
+bool trovaLuce(Foto&f,const float*P,float*o); void armonizza(Foto&f,const float*P,float*o); void biancoAuto(Foto&f,float&K,float&t); void autoDettaglio(const Foto&f,const float*P,float*o);
 void salvaPersona(const Foto&f,std::vector<uint8_t>&o); bool leggiPersona(Foto&f,const uint8_t*p,size_t n);
 }

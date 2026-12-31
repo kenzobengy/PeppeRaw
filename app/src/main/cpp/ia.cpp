@@ -35,6 +35,12 @@ bool scena(const Blob&rete,const uint32_t*q,int w,int h,float*fuori,std::string&
     std::vector<float>x(3*N*N);const float M[3]={.485f,.456f,.406f},S[3]={.229f,.224f,.225f};for(int i=0;i<N*N;i++)for(int c=0;c<3;c++)x[i+c*N*N]=(b.d[i*4+c]/255.f-M[c])/S[c];auto o=r->vai(x,{1,3,N,N})[0];if(o.size()<1000){err="Rete non adatta";return false;}
     float mx=*std::max_element(o.begin(),o.begin()+1000),t=0;for(int i=0;i<1000;i++)t+=fuori[i]=std::exp(o[i]-mx);for(int i=0;i<1000;i++)fuori[i]/=t;return true;
   }catch(std::bad_alloc&){err="Memoria insufficiente";}catch(std::exception&e){err=e.what();}return false;}
+// ricostruisce le zone coperte: in e out RGB intercalato NxN, via=1 dove l'immagine va inventata
+bool ricostruisci(const Blob&rete,int N,const uint8_t*in,const uint8_t*via,std::vector<uint8_t>&out,std::string&err){
+  try{if(!avvia(err))return false;Rete r(rete,std::max(1,std::min(4,(int)std::thread::hardware_concurrency())));size_t n=(size_t)N*N;std::vector<uint8_t>a(n*3),m(n);for(size_t i=0;i<n;i++){m[i]=via[i]?0:255;for(int c=0;c<3;c++)a[i+c*n]=in[i*3+c];}
+    int64_t da[4]={1,3,N,N},dm[4]={1,1,N,N};OrtValue*v[2]={nullptr,nullptr},*o=nullptr;ok(A->CreateTensorWithDataAsOrtValue(r.mi,&a[0],a.size(),da,4,ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8,&v[0]));ok(A->CreateTensorWithDataAsOrtValue(r.mi,&m[0],m.size(),dm,4,ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8,&v[1]));
+    const char*ni[2]={"image","mask"},*no[1]={"result"};auto*st=A->Run(r.s,nullptr,ni,(const OrtValue*const*)v,2,no,1,&o);for(auto*q:v)A->ReleaseValue(q);ok(st);uint8_t*p;ok(A->GetTensorMutableData(o,(void**)&p));out.resize(n*3);for(size_t i=0;i<n;i++)for(int c=0;c<3;c++)out[i*3+c]=p[i+c*n];A->ReleaseValue(o);return true;
+  }catch(std::bad_alloc&){err="Memoria insufficiente";}catch(std::exception&e){err=e.what();}return false;}
 bool analizza(Foto&f,const Blob&persona,const Blob&trova,const Blob&viso,const Blob&iride,int lato,std::string&err){
   try{if(!avvia(err))return false;int fili=std::max(1,std::min(4,(int)std::thread::hardware_concurrency()));
     std::vector<float>P(NPAR);neutri(&P[0]);float au[3];autom(f,&P[0],au);P[ESP]=au[0]+.2f;P[ALTE]=au[1];P[OMBRE]=20;P[NIT]=0;double s=std::min(1.,2048./std::max(f.w,f.h));Img a;a.w=std::max(1,(int)(f.w*s));a.h=std::max(1,(int)(f.h*s));a.d.resize((size_t)a.w*a.h*4);

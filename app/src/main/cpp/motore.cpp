@@ -176,10 +176,22 @@ static void pulisci(VF&v,int w,int h,int liv,const float*th){VF c=v,n;std::fill(
   for(size_t i=0;i<N;i++){float d=c[i]-n[i];float q=d*d;v[i]+=d*(q/(q+t2+1e-20f));}c.swap(n);}size_t N=v.size();
   #pragma omp parallel for simd schedule(static)
   for(size_t i=0;i<N;i++)v[i]+=c[i];}
+/** Nitidezza e pulizia adatte a questa foto: grana misurata, quanta se ne vedra' con l'esposizione scelta, e quanto sono fini i contorni.
+ o: quantita', raggio, soglia, luminanza, dettagli fini, colore, 1 se niente e' nitido (mossa o fuori fuoco). */
+void autoDettaglio(const Foto&f,const float*P,float*o){float su=std::pow(2.f,.5f*cl(P[ESP],-2,3)),v=f.sigmaL*1000*su,c=f.sigmaC*1000*su;auto l2=[](float x){return std::log2(std::max(.05f,x));};
+  float L=f.raw?cl(20+34*l2(v/1.7f),8,95):0,C=f.raw?cl(50+18*l2(c/.26f),35,95):0;const auto&m=f.mip[0];std::vector<std::pair<float,float>>g;int pa=std::max(16,std::min(m.w,m.h)/110);
+  for(int by=4;by+20<m.h;by+=pa)for(int bx=4;bx+20<m.w;bx+=pa){float s1=0,s2=0,md=0;for(int y=by;y<by+16;y++)for(int x=bx;x<bx+16;x++){auto q=[&](int X,int Y){return std::sqrt(m.d[((size_t)Y*m.w+X)*3+1]/65535.f);};float z=q(x,y);md+=z;float d1=z*2-q(x-1,y)-q(x+1,y),d2=z*2-q(x-3,y)-q(x+3,y),e1=z*2-q(x,y-1)-q(x,y+1),e2=z*2-q(x,y-3)-q(x,y+3);s1+=d1*d1+e1*e1;s2+=d2*d2+e2*e2;}md/=256;if(md<.05f||md>.95f)continue;float n=6*f.sigmaL*f.sigmaL*2*1.6f;s1=std::max(0.f,s1/256-n);s2=std::max(0.f,s2/256-n);g.push_back({s2,s1});}
+  float fi=.30f;bool molle=false;if(g.size()>40){std::sort(g.begin(),g.end(),[](auto&a,auto&b){return a.first>b.first;});size_t k=std::max<size_t>(12,g.size()/12);std::vector<float>r;for(size_t i=0;i<k;i++)if(g[i].first>1e-6f)r.push_back(std::sqrt(g[i].second/g[i].first));if(!r.empty()){std::nth_element(r.begin(),r.begin()+r.size()*7/10,r.end());fi=r[r.size()*7/10];}molle=fi<.16f;}{float a=sst(2.f,4.f,v);fi=fi*(1-a)+.33f*a;}
+  o[0]=std::round(cl(195-1.4f*L,50,190)*(molle?.7f:1)/5)*5;o[1]=std::round(cl(1.35f-1.35f*fi,.7f,1.3f)*20)/20;o[2]=std::round((1+3*std::pow(L/95,1.5f))*10)/10;o[3]=std::round(L/5)*5;o[4]=std::round(cl(68-.45f*L,25,65)/5)*5;o[5]=std::round(C/5)*5;if(!f.raw){o[0]=std::max(100.f,o[0]*.7f);o[3]=o[5]=50;o[4]=50;}o[6]=molle;}
+/** Punti isolati, che la pulizia a onde lascia indietro: uno o due pixel ben fuori da tutti i vicini prendono il valore di mezzo. chiari=false: solo quelli scuri. */
+static void punti(VF&v,int w,int h,float t,bool chiari){if(w<5||h<5||t<=0)return;for(int giro=0;giro<2;giro++){VF o=v;
+  #pragma omp parallel for schedule(static)
+  for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){const float*c=&v[(size_t)y*w+x];float z=*c,n[8]={c[-1],c[1],c[-w-1],c[-w],c[-w+1],c[w-1],c[w],c[w+1]},m1=9e9f,m2=9e9f,M1=-9e9f,M2=-9e9f,so=0;for(float q:n){so+=q;if(q<m1){m2=m1;m1=q;}else if(q<m2)m2=q;if(q>M1){M2=M1;M1=q;}else if(q>M2)M2=q;}if(z<m2-t||(chiari&&z>M2+t)){std::nth_element(n,n+4,n+8);o[(size_t)y*w+x]=n[4];}}v.swap(o);}}
 static void rumore(const Foto&f,const float*P,double s,Pl&p){float kl=P[RUM_L]/50.f,kc=P[RUM_C]/50.f;if(!f.raw){kl=std::max(0.f,kl-1)*2;kc=std::max(0.f,kc-1)*2;}if(kl<=0&&kc<=0)return;float sl=f.sigmaL*(float)s,sc=f.sigmaC*(float)s;if(sl*kl<6e-5f&&sc*kc<6e-5f)return;size_t n=p.r.size();VF Y(n),U(n),V(n);
   #pragma omp parallel for simd schedule(static)
   for(size_t i=0;i<n;i++){float r=std::sqrt(p.r[i]/CODA),g=std::sqrt(p.g[i]/CODA),b=std::sqrt(p.b[i]/CODA);Y[i]=.25f*r+.6f*g+.15f*b;U[i]=r-g;V[i]=b-g;}
   float fr=f.resa==0?.75f:f.resa==2?1.7f:1.1f;float det=1.6f-P[RUM_DET]/50.f*.8f;static const float wl[4]={.89f,.2f,.085f,.04f};
+  if(s>.4){if(kl>0)punti(Y,p.w,p.h,sl*std::max(.9f,2.6f-.9f*kl),false);if(kc>0){float t=sc*std::max(.9f,3.f-1.f*kc);punti(U,p.w,p.h,t,true);punti(V,p.w,p.h,t,true);}}
   if(kl>0){float t[4];for(int i=0;i<4;i++)t[i]=sl*fr*(.7f+f.sigmaL*450)*kl*det*wl[i]*(i?1.3f:1);pulisci(Y,p.w,p.h,3,t);}
   if(kc>0){float t[5];for(int i=0;i<5;i++)t[i]=sc*kc*fr*4.2f*(1+f.sigmaC*900)*(i<4?wl[i]:.02f)*(i?2.6f:1);int l=s>.6?5:3;pulisci(U,p.w,p.h,l,t);pulisci(V,p.w,p.h,l,t);}
   #pragma omp parallel for simd schedule(static)
@@ -301,6 +313,7 @@ static void rifaiMip(Foto&f,int x,int y,int w,int h);
 #include "sfondo.inc"
 #include "oggetto.inc"
 #include "finitura.inc"
+#include "togli.inc"
 void rendi(Foto&f,const float*P,const float*Lv,int nL,double s,int x,int y,int w,int h,uint8_t*o8,int stride,uint16_t*o16,int mostra){
   KBIANCO=P[KELVIN]>0?P[KELVIN]:f.kelvin0;Geo g=geo(f,P);std::vector<float>QS(NPAR);if(std::atomic_load(&f.pers)&&luceDelloSfondo(f,g,P,&QS[0]))P=&QS[0];double u=std::max(f.w,f.h)/6016.*s;int mg=(int)std::ceil(8+(s>.6?34:14)*1.0);bool grande=false;for(int k=-1;k<nL;k++){const float*q=k<0?P:Lv+k*L_N+L_P;if(q[CHI]<0||q[PELLE]>0)grande=true;}if(grande)mg=std::max(mg,(int)(60*u)+8);
   if(P[SIL+Z_ON]>0)mg=std::max(mg,(int)(.0230*std::max(g.W,g.H)*s)+3);
@@ -343,8 +356,8 @@ bool cerotto(Foto&f,float su,float sv,float rg){Livello&m=f.mip[0];int R=std::ma
   std::vector<uint16_t>N((size_t)T.w*T.h*3);
   #pragma omp parallel for schedule(static)
   for(int j=0;j<T.h;j++)for(int i=0;i<T.w;i++){int x=T.x+i-cx,y=T.y+j-cy;const uint16_t*o=&T.d[((size_t)j*T.w+i)*3];float r=std::sqrt((float)x*x+y*y);float w=1-sst(R*.88f,B,r);float sw=0,dd[3]={0,0,0};for(int k=0;k<NA;k++){float q=(x-bd[k][0])*(x-bd[k][0])+(y-bd[k][1])*(y-bd[k][1])+1;q=1/(q);sw+=q;for(int c=0;c<3;c++)dd[c]+=q*bd[k][2+c];}const uint16_t*z=px(cx+bx+x,cy+by+y);for(int c=0;c<3;c++)N[((size_t)j*T.w+i)*3+c]=(uint16_t)cl(o[c]*(1-w)+(z[c]+dd[c]/sw)*w,0,65535);}
-  for(int j=0;j<T.h;j++)memcpy(&m.d[((size_t)(T.y+j)*m.w+T.x)*3],&N[(size_t)j*T.w*3],T.w*6);rifaiMip(f,T.x,T.y,T.w,T.h);f.toppe.push_back(std::move(T));return true;}
-void togliCerotti(Foto&f,int q){Livello&m=f.mip[0];while(q-->0&&!f.toppe.empty()){auto&T=f.toppe.back();for(int j=0;j<T.h;j++)memcpy(&m.d[((size_t)(T.y+j)*m.w+T.x)*3],&T.d[(size_t)j*T.w*3],T.w*6);rifaiMip(f,T.x,T.y,T.w,T.h);f.toppe.pop_back();}}
+  for(int j=0;j<T.h;j++)memcpy(&m.d[((size_t)(T.y+j)*m.w+T.x)*3],&N[(size_t)j*T.w*3],T.w*6);rifaiMip(f,T.x,T.y,T.w,T.h);f.toppe.push_back(std::move(T));f.giroToppe++;return true;}
+void togliCerotti(Foto&f,int q){Livello&m=f.mip[0];while(q-->0&&!f.toppe.empty()){auto&T=f.toppe.back();for(int j=0;j<T.h;j++)memcpy(&m.d[((size_t)(T.y+j)*m.w+T.x)*3],&T.d[(size_t)j*T.w*3],T.w*6);rifaiMip(f,T.x,T.y,T.w,T.h);f.toppe.pop_back();f.giroToppe++;}if(f.toppe.empty()&&f.persTutta){impostaPersona(f,f.persTutta);f.persTutta.reset();}}
 // ---------- profilo ICC minimo e TIFF 16 bit ----------
 std::vector<uint8_t> icc(int sp){std::vector<uint8_t>o;auto p32=[&](uint32_t v){for(int i=3;i>=0;i--)o.push_back(v>>(8*i));};auto s4=[&](const char*s){for(int i=0;i<4;i++)o.push_back(s[i]);};auto fx=[&](double v){p32((uint32_t)(int32_t)std::lround(v*65536));};
   const char*nm=sp==2?"PeppeRaw Adobe RGB (1998) compat.":sp==1?"PeppeRaw Display P3 compat.":"PeppeRaw sRGB compat.";int nl=strlen(nm)+1;int dl=(90+nl+3)&~3;const float*M=sp==2?AD_XYZ50:sp==1?P3_XYZ50:SR_XYZ50;int nt=9;std::vector<uint8_t>cur;auto c16=[&](int v){cur.push_back(v>>8);cur.push_back(v);};cur.insert(cur.end(),{'c','u','r','v',0,0,0,0});

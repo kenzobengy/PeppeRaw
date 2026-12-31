@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Modello di riconoscimento
-        run: git fetch -q --depth 1 origin modelli && git show FETCH_HEAD:persona.onnx > app/src/main/assets/persona.onnx && ls -la app/src/main/assets
+        run: git fetch -q --depth 1 origin modelli && for m in persona ricostruisci; do git show FETCH_HEAD:$m.onnx > app/src/main/assets/$m.onnx; done && ls -la app/src/main/assets
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
