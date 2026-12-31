@@ -17,6 +17,7 @@
 - Le foto dell'album in fila, **in basso, a sinistra o a destra**: un clic e cambi foto.
 - **Strumenti a destra o a sinistra**.
 - Striscia e strumenti si nascondono ognuno per conto suo, con la freccetta o dal menù **Vista**. Restano come li hai messi.
+- Quando sono nascosti, **basta passare col mouse sul bordo o sulla freccetta**: si aprono sopra la foto, ci lavori, e uscendo si richiudono. Un clic sulla freccetta li fissa di nuovo. Si spegne dal menù Vista.
 
 **Barra dei menù in alto**: File, Modifica, Vista e Impostazioni. Nella prima schermata restano solo i cataloghi.
 
