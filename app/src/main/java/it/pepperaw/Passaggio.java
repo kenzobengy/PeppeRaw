@@ -63,5 +63,5 @@ final class Passaggio {
     static void tuttoDalFile(Context c,Esito e){ for(Contesa w:e.contese) w.decidi(c,true); e.cambiate+=e.contese.size(); e.contese.clear(); Cataloghi.salva(c,e.cat); }
     /** Dal confronto: la versione arrivata prende il posto della mia. */
     static void adotta(Context c,Cataloghi.Cat k,Cataloghi.Foto w){ Cataloghi.Foto f=w.variante()?k.foto.get(w.mia()):null; if(f==null) return; f.passato(List.of(Stato.di(c,f).impronta())); f.passato(w.storia); Archivio.salva(c,f.uri,Archivio.regola(c,w.uri)); Archivio.stelle(c,f.uri,Archivio.stelle(c,w.uri)); Cataloghi.togliFoto(c,k,w); }
-    private static void su(File f,InputStream i) throws IOException { File t=new File(f.getPath()+".tmp"); boolean ok=false; try{ try(OutputStream o=new FileOutputStream(t)){ Libreria.copia(i,o); } ok=t.renameTo(f); if(!ok) throw new IOException("Anteprima non salvata"); } finally { if(!ok&&t.exists()&&!t.delete()) t.deleteOnExit(); } }
+    private static void su(File f,InputStream i) throws IOException { File t=new File(f.getPath()+".tmp"); boolean ok=false; try{ try(OutputStream o=new FileOutputStream(t)){ Libreria.copia(i,o); } ok=Archivio.rinomina(t,f); if(!ok) throw new IOException("Anteprima non salvata"); } finally { if(!ok&&t.exists()&&!t.delete()) t.deleteOnExit(); } }
 }
