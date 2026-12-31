@@ -16,7 +16,7 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        DIST=81,CA_R,CA_B,CAD_LUCE, ROT90=85,FLIP,ANGOLO,CROP, SPAZIO=92,ALONI=93,INC_S=94, CURVE=100, NCUR=33,
        // fino a 4 visi, ognuno con i suoi valori
        VIS=265,VN=36,NVISI=4, R_BORSE=0,R_OMBRA,R_MACCHIE,R_UNIF,R_TRAMA,R_CONT,R_IR_S,R_IR_D,R_SC_S,R_SC_D,R_DENTI,R_FORZA,
-       O_GR_S=12,O_AL_S,O_LA_S,O_IN_S,O_GR_D,O_AL_D,O_LA_D,O_IN_D,O_DIST,N_AL,N_LA,B_SORR,B_LA,B_AL,B_SUP,B_INF,V_FRONTE,V_MENTO,V_MAND,V_LA,V_AL,
+       O_GR_S=12,O_AL_S,O_LA_S,O_IN_S,O_GR_D,O_AL_D,O_LA_D,O_IN_D,O_DIST,N_AL,N_LA,B_SORR,B_LA,B_AL,B_SUP,B_INF,V_FRONTE,V_MENTO,V_MAND,V_LA,V_AL,R_IC_S,R_IC_D, // R_IC: colore dell'iride
        FLU_FORZA=409, SF=410, S_TIPO=0,S_DIST,S_GRAND,S_X,S_Y,S_SFOC,S_TINTA,S_TSAT,S_LUM,S_CON,S_CAL,S_SAT,S_GRANA,S_AVV,S_FUS,S_OMBRA,S_CHIAZZE,S_BORDO,S_MORB,S_SPEC,S_ALONE,S_RIVEL,S_NOPIA,
        // luci sullo sfondo: stanno davanti, illuminano solo dietro e la persona fa ombra (misure in metri dal viso)
        LUCI=434,LUN=12,NLUCI=4, U_ON=0,U_X,U_Y,U_SX,U_SY,U_SZ,U_TINTA,U_SAT,U_FORZA,U_AMP,U_BORDO,U_OMBRA,
@@ -59,7 +59,8 @@ struct Foto {
   float focale=0,diaframma=0,sensore=36;                              // mm; sensore = lato lungo
   std::shared_ptr<Persona> pers; std::shared_ptr<Scontorno> scont; std::shared_ptr<Campo> pennello,forma; std::vector<float> chiaveForma;
   std::vector<uint8_t> blocca; int blw=0,blh=0; std::shared_ptr<Livello> sfondo; Maschera prot,ritSc;   // ritSc: 0 togli, 128 niente, 255 tieni
-  struct RitMap{std::vector<float> k;int w=0,h=0;float x0=0,y0=0,dx=0,dy=0;std::vector<float> d;}; std::vector<std::shared_ptr<RitMap>> ritm;
+  struct RitMap{std::vector<float> k;int w=0,h=0;float x0=0,y0=0,dx=0,dy=0;std::vector<float> d;float iri[3]={0,0,0};}; std::vector<std::shared_ptr<RitMap>> ritm;
+  struct RitBase{std::vector<float> k;int w=0,h=0,X=0,Y=0;double s=1;std::vector<float> E[3],pel,occ,ne,tot,T[3],B0[3],B1[3],B2[3],oc[2];float mk=-1,iri[3]={0,0,0},ra[2]={1,1};}; std::vector<std::shared_ptr<RitBase>> ritb; // la parte del ritocco che non dipende dai cursori del viso
   std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; const void*volDa=nullptr; std::vector<float> chiaveLuce,chiaveVol;
   struct Fin{int w=0,h=0;std::vector<float> d;const void*di=nullptr,*sc=nullptr;bool pelle=false;}; std::shared_ptr<Fin> fin; Maschera finPen[8]; struct Segno{float r,m,dx,dy;std::vector<float> xy;}; std::shared_ptr<std::vector<Segno>> segni; // pelle, dove cade la luce, pennelli della Finitura
 };
