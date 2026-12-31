@@ -1,11 +1,18 @@
-**FotoLuce V18** – si installa sopra la V17: foto, sviluppi e regolazioni restano.
+**FotoLuce V19** – si installa sopra la V18: foto, cataloghi, sviluppi e regolazioni restano.
 
-**Mac e Windows: un catalogo solo, con tutto dentro**
-- Un catalogo contiene le foto importate, gli album, gli sviluppi, le anteprime, i file di lavoro e il cestino. Niente di suo resta fuori.
-- Quando lo crei scrivi il nome e scegli dove metterlo: sul computer o su un disco esterno. Nella prima schermata vedi l'elenco, con scritto dove sta ognuno.
-- «Progetti» non esiste più: quelli fatti con la V17 diventano cataloghi da soli, con foto e sviluppi.
-- **Sposta su un altro disco**, dai tre puntini del catalogo: copia, controlla, e solo dopo toglie l'originale.
-- Se il disco non è collegato, il catalogo resta nell'elenco con scritto «non collegato» e non viene creato niente al suo posto.
-- Foto che hai già sul computer: sceglile, tocca la cartella in alto e scegli il catalogo. FotoLuce chiede se **copiarle, spostarle o lasciarle dove sono**; gli sviluppi già fatti le seguono.
-- **Windows**: corretto un difetto della V16 e della V17 per cui le modifiche a una foto già sviluppata potevano non salvarsi.
-- L'importazione da SD, chiavetta o ZIP chiede sempre in quale catalogo.
+**Mac e Windows: importare è semplice**
+- **Trascina foto o cartelle dentro l'album aperto**: si apre «Importa 120 foto in …» con tutte già scelte, comprese quelle nelle sottocartelle. Un clic toglie o rimette, più il pulsante **Tutte / Nessuna**. Poi **Importa**, e resti nell'album.
+- **Copia, Sposta o Lascia dove sono**: parte da Copia e ricorda l'ultima scelta. Prima di togliere un originale controlla che la copia sia identica.
+- Le foto che hai già sono segnate e non si importano due volte.
+- Da scheda SD, chiavetta e ZIP si copia sempre: lì non cambia niente.
+
+**Scegliere le foto senza tasto destro**
+- Un clic sceglie, **doppio clic** apre. Maiuscole + clic prende tutte quelle in mezzo, Cmd/Ctrl + clic ne aggiunge una, Cmd/Ctrl + A le prende tutte.
+
+**Barra dei menù in alto**: File, Modifica, Vista e Impostazioni. Nella prima schermata restano solo i cataloghi.
+
+**Il PIN non tocca più gli originali senza chiedere**
+- Se rendi riservato un catalogo o un album con foto che stanno fuori dal catalogo, FotoLuce chiede se lasciare gli originali dove sono o toglierli.
+- **Rimetti dov'erano…**, nei tre puntini del catalogo o delle foto scelte: rimette una copia degli originali nella cartella da cui venivano. Per le foto entrate prima della V19 scegli tu la cartella e ci vanno tutte insieme.
+
+**Android**: nessuna novità, solo il numero di versione allineato.
