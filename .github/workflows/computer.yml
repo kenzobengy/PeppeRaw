@@ -52,7 +52,11 @@ jobs:
       - name: Motore (Mac)
         if: runner.os == 'macOS'
         run: |
-          brew install -q libomp; cmake -S computer/nativo -B motore -DOMP=$(brew --prefix libomp) && cmake --build motore -j4 2>&1 | grep -E "error|Built target pep" | head -40; cp motore/libpepperaw.dylib fuori/parti/; otool -L fuori/parti/libpepperaw.dylib
+          export MACOSX_DEPLOYMENT_TARGET=11.0; U=https://github.com/llvm/llvm-project/releases/download/llvmorg-17.0.6
+          # i calcoli in parallelo, compilati qui per funzionare anche sui Mac meno nuovi
+          for k in openmp cmake; do curl -sfL $U/$k-17.0.6.src.tar.xz | tar xJ; mv $k-17.0.6.src omp_$k; done; mv omp_cmake cmake
+          cmake -S omp_openmp -B omp_b -DCMAKE_BUILD_TYPE=Release -DOPENMP_STANDALONE_BUILD=ON -DLIBOMP_ENABLE_SHARED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DLIBOMP_INSTALL_ALIASES=OFF -DOPENMP_ENABLE_LIBOMPTARGET=OFF -DOPENMP_ENABLE_OMPT_TOOLS=OFF -DLIBOMP_OMPT_SUPPORT=OFF -DCMAKE_INSTALL_PREFIX=$PWD/omp > omp.txt 2>&1 && cmake --build omp_b --target install -j4 >> omp.txt 2>&1 || tail -30 omp.txt
+          cmake -S computer/nativo -B motore -DOMP=$PWD/omp && cmake --build motore -j4 2>&1 | grep -E "error|Built target pep" | head -40; cp motore/libpepperaw.dylib fuori/parti/; otool -L fuori/parti/libpepperaw.dylib
       - name: Programma
         run: |
           mkdir -p classi prove; find fuori/java -name '*.java' > elenco.txt; javac -encoding UTF-8 -nowarn -d classi @elenco.txt; jar cf fuori/parti/fotoluce.jar -C classi .
