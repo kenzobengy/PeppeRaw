@@ -6,7 +6,22 @@ on:
     inputs: { pubblica: { description: "Aggiungi alla Release", type: boolean, default: false } }
 permissions: { contents: write }
 jobs:
+  motorewin:
+    # il motore per Windows si compila da Linux: così è lo stesso che si prova in casa
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q g++-mingw-w64-x86-64-posix libz-mingw-w64-dev > /dev/null
+          I=$JAVA_HOME/include; Z=/usr/x86_64-w64-mingw32
+          cmake -S computer/nativo -B motore -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++-posix -DJAVA_AWT_LIBRARY=x -DJAVA_JVM_LIBRARY=x -DJAVA_INCLUDE_PATH=$I -DJAVA_INCLUDE_PATH2=$I/linux -DJAVA_AWT_INCLUDE_PATH=$I -DZLIB_LIBRARY=$Z/lib/libz.a -DZLIB_INCLUDE_DIR=$Z/include
+          cmake --build motore -j4 2>&1 | grep -E "rror|undefined|Built" | head -40; mkdir f; cp motore/libpepperaw.dll f/pepperaw.dll; x86_64-w64-mingw32-objdump -p f/pepperaw.dll | grep "DLL Name"
+      - uses: actions/upload-artifact@v4
+        with: { name: motore-windows, path: f, retention-days: 5 }
   pacchetto:
+    needs: motorewin
     strategy:
       fail-fast: false
       matrix:
@@ -23,9 +38,6 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - if: runner.os == 'Windows'
-        uses: msys2/setup-msys2@v2
-        with: { msystem: UCRT64, path-type: inherit, install: "mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-zlib" }
       - name: Prepara
         run: |
           git fetch -q --depth 1 origin modelli; for m in persona ricostruisci; do git show FETCH_HEAD:$m.onnx > app/src/main/assets/$m.onnx; done
@@ -35,10 +47,8 @@ jobs:
           else curl -sfL -o ort.tgz $B/onnxruntime-osx-universal2-$ORT.tgz; tar xzf ort.tgz; cp -L onnxruntime-osx-universal2-$ORT/lib/libonnxruntime.dylib fuori/parti/; cp onnxruntime-osx-universal2-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt; fi
       - name: Motore (Windows)
         if: runner.os == 'Windows'
-        shell: msys2 {0}
-        run: |
-          set -o pipefail; export JAVA_HOME="$(cygpath -m "$JAVA_HOME")"
-          cmake -G Ninja -S computer/nativo -B motore -DJAVA_HOME="$JAVA_HOME" -DZLIB_LIBRARY=/ucrt64/lib/libz.a && cmake --build motore 2>&1 | tee log.txt | grep -E "rror|undefined|multiple|cannot|FAILED" | cut -c1-300 | head -60; ls motore/*.dll && cp motore/libpepperaw.dll fuori/parti/pepperaw.dll && objdump -p fuori/parti/pepperaw.dll | grep "DLL Name"
+        uses: actions/download-artifact@v4
+        with: { name: motore-windows, path: fuori/parti }
       - name: Motore (Mac)
         if: runner.os == 'macOS'
         run: |
