@@ -52,6 +52,8 @@ public final class Motore {
     /** Zona bloccata, 0..255 sulla foto originale; null se non c'è niente di bloccato. */
     public static native byte[] blocco(long h,int[] misure);
     public static native void bloccaSfondo(long h,boolean si);
+    /** Blocca o sblocca una zona di Fluidifica disegnata su tutta la foto. */
+    public static native void bloccaZona(long h,int w,int hh,byte[] d,boolean si);
     public static native boolean scontorna(long h);
     /** Lo scontorno già fatto, da tenere per la prossima volta; null se non c'è. */
     public static native byte[] scontorno(long h);

@@ -96,7 +96,7 @@ bool maschAuto(Foto&f,int tipo,int viso,int&w,int&h,std::vector<uint8_t>&o);
 void segniFin(Foto&f,const float*v,int n);
 bool correggi(Foto&f,int modo,const float*xy,int n,float raggio,float morbido,float opac,bool trova,float&dx,float&dy);
 // Fluidifica: 0 sposta 1 stringi 2 gonfia 3 ripristina 4 blocca 5 sblocca 6 blocca lo sfondo 7 sblocca tutto
-void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si);
+void fluido(Foto&f,int modo,const float*xy,int n,float raggio,float forza); void fluidoZone(Foto&f,const float*z,int n); void azzeraFluido(Foto&f); void bloccaSfondo(Foto&f,bool si); void bloccaZona(Foto&f,int w,int h,const uint8_t*d,bool si);
 bool selezione(Foto&f,int w,int h,const uint8_t*prendiLascia,int lato,int&W,int&H,std::vector<uint8_t>&o,bool senzaPersona=false); // oggetto da due tratti
 void scontorna(Foto&f); void salvaScontorno(const Foto&f,std::vector<uint8_t>&o); bool leggiScontorno(Foto&f,const uint8_t*b,size_t n); void mettiMurale(int n,const uint8_t*rgba,int w,int h,int stride); bool haMurale(int n);
 void ritoccaScontorno(Foto&f,int w,int h,const uint8_t*d);

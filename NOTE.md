@@ -1,30 +1,22 @@
-**FotoLuce V16** – si installa sopra la V15: foto, cataloghi e regolazioni restano.
+**FotoLuce V17** – si installa sopra la V16: foto, album e regolazioni restano.
 
-**Foto e album**
-- **Elimina**, con cestino di 30 giorni: dalla selezione, dai tre puntini dello sviluppo, da «Foto scattate». Le riservate vanno in un cestino interno, che si apre col PIN e non passa mai dalla Galleria. Il cestino è nei tre puntini della prima schermata.
-- **Seleziona tutto / Deseleziona tutto**. Tieni premuta una foto e scorri il dito: le selezioni tutte, tornando indietro si tolgono.
-- **Galleria nostra per importare**: foto e video già nel telefono, per cartelle, con miniature vere e anteprima grande.
-- **Ordine inverso**: la doppia freccia accanto a «Ordine».
-- **Copertina dell'album**: scegli una foto, tre puntini, «Usa come copertina». Mai per gli album col PIN.
-- **Passaggio a un altro dispositivo**: tutte, solo le nuove, solo le scelte, oppure per giorni.
-- **Anteprime**: vedi a che punto sono, partono da sole anche da «Tutte le foto del telefono», e se lo spazio è poco te lo dice. L'importazione può continuare in sottofondo. «Presentazione» sta nei tre puntini dell'album.
-- **Esporta originale**: copia il RAW com'è, nella cartella che vuoi.
-- **Video** dentro cataloghi e album, anche col PIN: a schermo intero, rallentati a ½, ¼ e ⅛, un fotogramma alla volta, «Salva fotogramma». Luce, colore e stili, copia esportata con l'audio intatto. In «Manda da scegliere» si possono aggiungere: sono spenti di partenza e vedi quanto pesano.
+**Mac e Windows: i cataloghi, come in Capture One**
+- Quanti ne vuoi (Studio, Vita, Studio 2), ognuno nella cartella che scegli, anche su un **disco esterno**. Se ne apre uno alla volta e si cambia dalla prima schermata. Dentro ognuno ci sono le sue foto importate, i progetti con gli album, le regolazioni, le anteprime, le riservate e il cestino.
+- Quelli che sul telefono si chiamano cataloghi, sul computer si chiamano **progetti**: stanno dentro il catalogo.
+- Se il disco non è collegato lo dice e aspetta: non crea mai un catalogo vuoto al suo posto. Se cambia lettera o nome, lo ritrova da solo.
+- Il catalogo si può **spostare** su un altro disco: copia, controlla, e solo dopo toglie l'originale.
 
-**Sviluppo e ritocco**
-- **Togli persona o oggetto**: ci passi il dito, il programma trova i bordi e ricostruisce lo sfondo. Tre soluzioni fra cui scegliere, tutto sul telefono.
-- **Nitidezza e Riduzione rumore**: Standard di partenza, preset pronti e tuoi, Auto solo se lo tocchi.
-- **Puntini neri ad alti ISO** tolti.
-- **Borse** con un cursore solo, **bianco dell'occhio** preso tutto, **colore dell'iride**.
-- **Cursori più fluidi**, pennello dei livelli visibile mentre dipingi, cerotto e timbro anche fra i livelli.
-- **Fumo e luce irregolari**, diversi per ogni foto: «Irregolarità» e «Cambia fumo». Luci: «Inverti i lati» e «Scambia i colori». Silhouette: calze a rete e pizzi senza buchi, filo di luce continuo.
+**Mac e Windows: comandi**
+- Ctrl o Cmd con **+** e **−** ingrandiscono la foto, con **0** la foto intera, con **1** al 100%. In basso a sinistra c'è la percentuale: un clic per sceglierla o scriverla.
+- **Barra spazio** tenuta giù: il mouse sposta la foto, anche col pennello in mano.
+- **Istogramma** nella colonna degli strumenti: sempre a vista, oppure scorre con gli altri, oppure sulla foto.
+- **Colonna** da allargare e stringere trascinando il bordo; le pagine sono sempre tutte in vista. Grandezza di scritte e pulsanti, e cursori sottili: tre puntini, «Scritte e cursori».
+- Accanto a ogni strumento i tre puntini per spostarlo, nasconderlo o metterlo nei Preferiti.
+- Ctrl o Cmd con **C** e **V**: copia e incolla delle regolazioni, anche nella griglia.
+- «Tutta la cartella Immagini» ora mostra davvero le foto.
 
-**Comandi**
-- Icone per pennelli e Fluidifica. Un tocco sulla barra del cursore sposta di 5. Tastierino numerico per i valori.
-- Il telefono usato come comando mostra solo gli strumenti; per la proposta di silhouette basta rispondere da un dispositivo.
-- **Stili**: si esportano e si importano in un file.
-
-**Fotocamera**
-- La foto appena fatta sta dentro il pulsante in basso a destra: un tocco la apre, tenendolo premuto vedi tutte le scattate.
-- Sui telefoni che non danno il RAW si scatta in JPEG.
-- Nitidezza e rumore proposti dagli ISO: si accende nelle opzioni, di partenza è spento.
+**Dappertutto, telefono compreso**
+- **Trova i bordi**: tenendo premuto su un pennello (sul computer anche tasto destro o ▾) scegli se trova i bordi da solo o lavora solo dove passi. Vale per i livelli, Scontorno, Togli, Cambia colore, le zone bloccate di Fluidifica e la protezione di nei e lentiggini. Se lo ricorda per ogni pennello.
+- **Regolazione automatica** rifatta: se c'è un viso, l'esposizione guarda la sua pelle; poi luci, ombre, bianchi, neri e, se serve, contrasto.
+- **Contrasto canali A e B**: scelta rapida fra A, B o tutti e due, sempre con la loro opacità, e «Confronta» per vederli affiancati.
+- **Copia un livello** su un'altra foto, **copia la foto finita** negli appunti (mai quelle riservate), **incolla un'immagine** come sfondo.
