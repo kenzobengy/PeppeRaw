@@ -6,6 +6,17 @@
 #include <algorithm>
 void*apriOrt();
 #ifdef _WIN32
+// i tipi di Java come sugli altri sistemi: su Windows int e long sono grandi uguali
+#define _JAVASOFT_JNI_MD_H_
+#define JNIEXPORT __declspec(dllexport)
+#define JNIIMPORT __declspec(dllimport)
+#define JNICALL __stdcall
+typedef int jint;
+typedef long long jlong;
+typedef signed char jbyte;
+#ifndef _Frees_ptr_opt_
+#define _Frees_ptr_opt_
+#endif
 #include <io.h>
 #include <sys/types.h>
 #include <sys/stat.h>

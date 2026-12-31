@@ -38,7 +38,7 @@ jobs:
         shell: msys2 {0}
         run: |
           set -o pipefail; export JAVA_HOME="$(cygpath -m "$JAVA_HOME")"
-          cmake -G Ninja -S computer/nativo -B motore -DJAVA_HOME="$JAVA_HOME" -DZLIB_LIBRARY=/ucrt64/lib/libz.a && cmake --build motore 2>&1 | tee log.txt | grep -E "error|Error|FAILED" | head -60; ls motore/*.dll && cp motore/libpepperaw.dll fuori/parti/pepperaw.dll && objdump -p fuori/parti/pepperaw.dll | grep "DLL Name"
+          cmake -G Ninja -S computer/nativo -B motore -DJAVA_HOME="$JAVA_HOME" -DZLIB_LIBRARY=/ucrt64/lib/libz.a && cmake --build motore 2>&1 | tee log.txt | grep -E "rror|undefined|multiple|cannot|FAILED" | cut -c1-300 | head -60; ls motore/*.dll && cp motore/libpepperaw.dll fuori/parti/pepperaw.dll && objdump -p fuori/parti/pepperaw.dll | grep "DLL Name"
       - name: Motore (Mac)
         if: runner.os == 'macOS'
         run: |
