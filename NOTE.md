@@ -9,6 +9,15 @@
 **Scegliere le foto senza tasto destro**
 - Un clic sceglie, **doppio clic** apre. Maiuscole + clic prende tutte quelle in mezzo, Cmd/Ctrl + clic ne aggiunge una, Cmd/Ctrl + A le prende tutte.
 
+**Tasto destro sulle foto**
+- Il menù si apre lì dove clicchi: copia e incolla regolazioni, applica stile, **crea variante** (la stessa foto, sviluppo da zero), **duplica variante** (parte dallo sviluppo che ha), stelle, album, esporta, elimina. Il file resta uno solo: le varianti non occupano spazio.
+- Vale anche per gli album e per i cataloghi nell'elenco.
+
+**Sviluppo: striscia delle foto**
+- Le foto dell'album in fila, **in basso, a sinistra o a destra**: un clic e cambi foto.
+- **Strumenti a destra o a sinistra**.
+- Striscia e strumenti si nascondono ognuno per conto suo, con la freccetta o dal menù **Vista**. Restano come li hai messi.
+
 **Barra dei menù in alto**: File, Modifica, Vista e Impostazioni. Nella prima schermata restano solo i cataloghi.
 
 **Il PIN non tocca più gli originali senza chiedere**
