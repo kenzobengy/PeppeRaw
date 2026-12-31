@@ -1,8 +1,30 @@
-**FotoLuce V15** – si installa sopra la V14, foto, cataloghi e regolazioni restano. Riguarda solo la fotocamera.
+**FotoLuce V16** – si installa sopra la V15: foto, cataloghi e regolazioni restano.
 
-- **Autoscatto**, alla voce «Timer»: 3, 5 o 10 secondi, una foto oppure tre di fila. Il numero grande sta nella parte nera, con un bip al secondo e un lampo di luce della torcia. Un attimo prima dello scatto il fuoco va sui visi. Per fermarlo tocca di nuovo lo scatto. Parte anche dai tasti del volume.
-- **Suggerimenti per molte più scene**: cibo, animali, strade, edifici, interni, fiori, oggetti. Il riconoscimento lavora tutto dentro il telefono, senza internet.
-- **Il suggerimento non aspetta più**: resta in vista anche mentre scatti e accanto alla foto appena fatta.
-- **La S diventa rossa** quando c'è uno stile inserito.
-- **Formato**: 4:3 intero, 3:2, 16:9, 4:5 o 1:1. In anteprima si scurisce quello che resta fuori e la foto arriva in sviluppo già ritagliata. Il RAW resta intero.
-- **Lo stile resta** finché non lo togli tu, anche se chiudi l'app. Sotto la foto trovi il suo nome e «Reale», con la spunta su quello attivo: un tocco e passi dall'uno all'altro.
+**Foto e album**
+- **Elimina**, con cestino di 30 giorni: dalla selezione, dai tre puntini dello sviluppo, da «Foto scattate». Le riservate vanno in un cestino interno, che si apre col PIN e non passa mai dalla Galleria. Il cestino è nei tre puntini della prima schermata.
+- **Seleziona tutto / Deseleziona tutto**. Tieni premuta una foto e scorri il dito: le selezioni tutte, tornando indietro si tolgono.
+- **Galleria nostra per importare**: foto e video già nel telefono, per cartelle, con miniature vere e anteprima grande.
+- **Ordine inverso**: la doppia freccia accanto a «Ordine».
+- **Copertina dell'album**: scegli una foto, tre puntini, «Usa come copertina». Mai per gli album col PIN.
+- **Passaggio a un altro dispositivo**: tutte, solo le nuove, solo le scelte, oppure per giorni.
+- **Anteprime**: vedi a che punto sono, partono da sole anche da «Tutte le foto del telefono», e se lo spazio è poco te lo dice. L'importazione può continuare in sottofondo. «Presentazione» sta nei tre puntini dell'album.
+- **Esporta originale**: copia il RAW com'è, nella cartella che vuoi.
+- **Video** dentro cataloghi e album, anche col PIN: a schermo intero, rallentati a ½, ¼ e ⅛, un fotogramma alla volta, «Salva fotogramma». Luce, colore e stili, copia esportata con l'audio intatto. In «Manda da scegliere» si possono aggiungere: sono spenti di partenza e vedi quanto pesano.
+
+**Sviluppo e ritocco**
+- **Togli persona o oggetto**: ci passi il dito, il programma trova i bordi e ricostruisce lo sfondo. Tre soluzioni fra cui scegliere, tutto sul telefono.
+- **Nitidezza e Riduzione rumore**: Standard di partenza, preset pronti e tuoi, Auto solo se lo tocchi.
+- **Puntini neri ad alti ISO** tolti.
+- **Borse** con un cursore solo, **bianco dell'occhio** preso tutto, **colore dell'iride**.
+- **Cursori più fluidi**, pennello dei livelli visibile mentre dipingi, cerotto e timbro anche fra i livelli.
+- **Fumo e luce irregolari**, diversi per ogni foto: «Irregolarità» e «Cambia fumo». Luci: «Inverti i lati» e «Scambia i colori». Bordi della silhouette più puliti.
+
+**Comandi**
+- Icone per pennelli e Fluidifica. Un tocco sulla barra del cursore sposta di 5. Tastierino numerico per i valori.
+- Il telefono usato come comando mostra solo gli strumenti; per la proposta di silhouette basta rispondere da un dispositivo.
+- **Stili**: si esportano e si importano in un file.
+
+**Fotocamera**
+- La foto appena fatta sta dentro il pulsante in basso a destra: un tocco la apre, tenendolo premuto vedi tutte le scattate.
+- Sui telefoni che non danno il RAW si scatta in JPEG.
+- Nitidezza e rumore proposti dagli ISO: si accende nelle opzioni, di partenza è spento.

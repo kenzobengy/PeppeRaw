@@ -15,7 +15,7 @@ static bool togliL(Foto&f,const Blob&rete,int w,int h,const uint8_t*masc,float l
   for(int y=0;y<N;y++)for(int x=0;x<N;x++){float X=spec((int)std::floor(ox+(x+.5f)*st),m.w),Y=spec((int)std::floor(oy+(y+.5f)*st),m.h);k[(size_t)y*N+x]=masc[(size_t)std::min(h-1,(int)(Y/ky))*w+std::min(w-1,(int)(X/kx))]>127;if(P)pe[(size_t)y*N+x]=P->d[(size_t)std::min(P->h-1,(int)(Y*P->h/m.h))*P->w+std::min(P->w-1,(int)(X*P->w/m.w))]/255.f;}
   int al=std::max(2,(int)std::lround(sb/st));VF k0=k;maxF(k,kl,N,N,al);k=kl;
   // chi sta davanti: persona fuori dalla selezione, senza le briciole rimaste attorno a chi si toglie. Non si tocca, e si nasconde alla rete se no ne trascina il colore
-  VF av((size_t)N*N,0.f),t1;if(P){for(size_t i=0;i<av.size();i++)av[i]=pe[i]>.5f&&k0[i]<.5f;maxF(av,t1,N,N,al,true);maxF(t1,av,N,N,al);for(size_t i=0;i<av.size();i++)if(k0[i]>.5f||pe[i]<.35f)av[i]=0;}
+  VF av((size_t)N*N,0.f),t1;if(P){for(size_t i=0;i<av.size();i++)av[i]=pe[i]>.5f&&k0[i]<.5f;{int r2=std::max(6,2*al+2);maxF(av,t1,N,N,r2,true);maxF(t1,av,N,N,r2);}for(size_t i=0;i<av.size();i++)if(k0[i]>.5f||pe[i]<.35f)av[i]=0;}
   VF an;maxF(k,an,N,N,std::max(4,al));double r0=0,r1=0;for(size_t i=0;i<k.size();i++)if(an[i]>.5f&&k0[i]<.5f){r0++;r1+=av[i]>.5f;}
   bool nascondi=P&&r0>0&&r1/r0<.85&&r1/r0>.01;if(nascondi&&!nascosto){nascosto=true;return false;}std::vector<uint8_t>via((size_t)N*N);VF pl;if(nascondi){maxF(av,pl,N,N,3);for(size_t i=0;i<k.size();i++)if(av[i]>.5f)k[i]=0;}
   double nv=0;for(size_t i=0;i<via.size();i++){bool v=k[i]>.5f||(nascondi&&pl[i]>.5f);via[i]=v;nv+=v;}if(nv>.88*N*N)for(size_t i=0;i<via.size();i++)via[i]=k[i]>.5f;

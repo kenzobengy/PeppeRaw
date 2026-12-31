@@ -3,7 +3,7 @@ android {
     namespace 'it.pepperaw'
     compileSdk 35
     ndkVersion '27.2.12479018'
-    defaultConfig { applicationId 'it.pepperaw'; minSdk 29; targetSdk 34; versionCode 15; versionName 'V15'; testInstrumentationRunner 'it.pepperaw.Prova'
+    defaultConfig { applicationId 'it.pepperaw'; minSdk 29; targetSdk 34; versionCode 16; versionName 'V16'; testInstrumentationRunner 'it.pepperaw.Prova'
         externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static','-DCMAKE_BUILD_TYPE=Release' } }
         }
     // La pagina per scegliere le foto: la stessa pubblicata su GitHub Pages
