@@ -25,10 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-latest, nome: Windows }
-          - { os: macos-15, nome: Mac_AppleSilicon }
-          - { os: macos-15-intel, nome: Mac_Intel }
+        # con [m1] nel messaggio si fa solo il Mac Apple Silicon
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[m1]') && '[{"os":"macos-15","nome":"Mac_AppleSilicon"}]' || '[{"os":"windows-latest","nome":"Windows"},{"os":"macos-15","nome":"Mac_AppleSilicon"},{"os":"macos-15-intel","nome":"Mac_Intel"}]') }}
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
     env: { ORT: 1.20.1 }
