@@ -17,7 +17,7 @@
 - **Puntini neri ad alti ISO** tolti.
 - **Borse** con un cursore solo, **bianco dell'occhio** preso tutto, **colore dell'iride**.
 - **Cursori più fluidi**, pennello dei livelli visibile mentre dipingi, cerotto e timbro anche fra i livelli.
-- **Fumo e luce irregolari**, diversi per ogni foto: «Irregolarità» e «Cambia fumo». Luci: «Inverti i lati» e «Scambia i colori». Bordi della silhouette più puliti.
+- **Fumo e luce irregolari**, diversi per ogni foto: «Irregolarità» e «Cambia fumo». Luci: «Inverti i lati» e «Scambia i colori». Silhouette: calze a rete e pizzi senza buchi, filo di luce continuo.
 
 **Comandi**
 - Icone per pennelli e Fluidifica. Un tocco sulla barra del cursore sposta di 5. Tastierino numerico per i valori.
