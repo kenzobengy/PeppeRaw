@@ -7,7 +7,7 @@ import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.Locale;
 
-/** Cursore a tacche luminose. Si muove trascinando in orizzontale da qualsiasi punto, senza saltare dove tocchi; − e + spostano di un passo. */
+/** Cursore a tacche luminose. Si muove trascinando in orizzontale da qualsiasi punto, senza saltare dove tocchi; − e + spostano di un passo, un tocco sulla barra di cinque. */
 public class Cursore extends View {
     public interface A { void a(float v,boolean fine); }
     public static final int AMBRA=0xFFFFB02E,ROSSO=0xFFFF5147; private static final int PIENE=45;
@@ -37,9 +37,13 @@ public class Cursore extends View {
         case MotionEvent.ACTION_DOWN: x0=ux=x; y0=y; pos=aPos(val); trascina=false; ripetuto=false; zona=y>dp(stretto?56:24)?(x<dp(42)?1:x>getWidth()-dp(42)?2:0):0; if(zona>0) h.postDelayed(ripeti,420); invalidate(); return true;
         case MotionEvent.ACTION_MOVE: if(!trascina){ if(Math.abs(x-x0)>slop&&Math.abs(x-x0)>Math.abs(y-y0)*1.2f){ trascina=true; h.removeCallbacks(ripeti); zona=0; ux=x; getParent().requestDisallowInterceptTouchEvent(true); if(inizio!=null) inizio.run(); } else return true; }
             pos=Math.max(0,Math.min(1,pos+(x-ux)/(stretto?dp(170):R()-L()))); ux=x; float v=daPos(pos); if(v!=val){ val=v; invalidate(); f.a(v,false); } return true;
-        case MotionEvent.ACTION_CANCEL: case MotionEvent.ACTION_UP: h.removeCallbacks(ripeti); boolean su=e.getActionMasked()==MotionEvent.ACTION_UP; if(trascina){ trascina=false; f.a(val,true); if(fine!=null) fine.run(); } else if(zona>0){ int z=zona; zona=0; if(ripetuto) f.a(val,true); else if(su) passo(z==1?-1:1,true); } else if(su){ if(stretto?y>dp(56):y<dp(26)&&x>getWidth()-dp(90)) scrivi(); else if(e.getEventTime()-ultimo<320){ ultimo=0; metti(def,true); } else ultimo=e.getEventTime(); performClick(); } zona=0; invalidate(); return true; default: return true; } }
+        case MotionEvent.ACTION_CANCEL: case MotionEvent.ACTION_UP: h.removeCallbacks(ripeti); boolean su=e.getActionMasked()==MotionEvent.ACTION_UP; if(trascina){ trascina=false; f.a(val,true); if(fine!=null) fine.run(); } else if(zona>0){ int z=zona; zona=0; if(ripetuto) f.a(val,true); else if(su) passo(z==1?-1:1,true); } else if(su){ if(stretto?y>dp(56):y<dp(26)&&x>getWidth()-dp(90)) scrivi(); else tocco(x,y,e.getEventTime()); performClick(); } zona=0; invalidate(); return true; default: return true; } }
     @Override public boolean performClick(){ return super.performClick(); }
-    private void scrivi(){ if(!(getContext() instanceof android.app.Activity)) return; Ui.chiedi((android.app.Activity)getContext(),nome+" ("+testo(min)+" … "+testo(max)+")",testo(val).replace("+",""),false,s->{ try{ metti(Float.parseFloat(s.trim().replace(',','.')),true); }catch(NumberFormatException e){ Ui.toast(getContext(),"Scrivi un numero"); } }); }
+    private boolean sulNome;
+    /** Un tocco sulla barra, a destra o a sinistra del pallino, sposta di cinque (in proporzione, dove la scala è piccola). Doppio tocco sul nome o sul pallino: valore di partenza. */
+    private void tocco(float x,float y,long t){ float px=(float)(L()+aPos(val)*(R()-L())); boolean barra=y>dp(26)&&y<=dp(stretto?56:62)&&Math.abs(x-px)>dp(15); if(barra){ ultimo=0; metti(val+(x>px?1:-1)*salto(),true); return; } boolean n=y<=dp(26); if(t-ultimo<320&&n==sulNome){ ultimo=0; metti(def,true); } else { ultimo=t; sulNome=n; } }
+    float salto(){ float a=max-min; if(dec==0) return a>1500?100:a>=60?5:Math.max(1,Math.round(a/20)); float k=dec==1?10:100; return Math.max(1,Math.round(a/40*k))/k; }
+    private void scrivi(){ if(!(getContext() instanceof android.app.Activity)) return; Ui.numero((android.app.Activity)getContext(),nome,"Da "+testo(min).replace("+","")+" a "+testo(max).replace("+",""),testo(val).replace("+",""),dec>0,min<0,v->metti(v,true)); }
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo i){ super.onInitializeAccessibilityNodeInfo(i); i.setClassName("android.widget.SeekBar"); i.setText(testo(val)); i.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD); i.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD); }
     @Override public boolean performAccessibilityAction(int a,Bundle b){ if(a==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD||a==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD){ passo(a==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD?1:-1,true); return true; } return super.performAccessibilityAction(a,b); }
     @Override protected void onDetachedFromWindow(){ h.removeCallbacks(ripeti); super.onDetachedFromWindow(); }

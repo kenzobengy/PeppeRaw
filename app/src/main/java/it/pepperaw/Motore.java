@@ -30,6 +30,8 @@ public final class Motore {
     public static native void maschera(long h,int k,int w,int hh,byte[] d);
     public static native boolean cerotto(long h,float u,float v,float raggio);
     public static native void togliCerotti(long h,int quanti);
+    /** Persona o oggetto via: d = w*h, 255 dove togliere; variante 0..2. null se è andata bene, altrimenti il motivo. */
+    public static native String togli(long h,java.nio.ByteBuffer rete,int w,int hh,byte[] d,int variante,float forza);
     public static native byte[] miniatura(int fd,int[] giro);
     // ----- persona, livelli e sfondo -----
     /** null se riuscita, altrimenti il motivo. */
