@@ -20,7 +20,7 @@ final class Anteprime {
     static int lato(Context c){ int l=scelta(c); if(l<0) return 0; if(l>0) return l; android.graphics.Point p=new android.graphics.Point(); ((WindowManager)c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealSize(p); int m=Math.max(p.x,p.y); for(int k:new int[]{1600,2048,2560,3200}) if(m<=k) return k; return 3840; }
     /** Megabyte di una foto 3:2, misurati sui NEF della D750. */
     static float mega(int lato){ return lato*(float)lato*1.08e-6f; }
-    private static File dir(Context c){ File f=new File(c.getNoBackupFilesDir(),"lavoro"); if(!f.isDirectory()&&!f.mkdirs()) android.util.Log.w("PeppeRaw","cartella lavoro"); return f; }
+    private static File dir(Context c){ File f=new File(c.getNoBackupFilesDir(),"lavoro"); if(!f.isDirectory()&&!f.mkdir()) android.util.Log.w("PeppeRaw","cartella lavoro"); return f; }
     static File file(Context c,Uri u,int resa){ return new File(dir(c),Archivio.chiave(Cataloghi.vero(u))+"_"+resa+".prw"); }
     private static File[] tutte(Context c){ File[] f=dir(c).listFiles(); return f==null?new File[0]:f; }
     static long spazio(Context c){ long s=0; for(File f:tutte(c)) s+=f.length(); return s; }
