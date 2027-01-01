@@ -6,6 +6,7 @@
 
 **Profili colore in ordine**: in cima quelli della macchina della foto aperta, poi «Per tutte le macchine», e «Altre macchine» chiuso, da aprire per provarli.
 - Il profilo della macchina si mette da solo, anche alle foto già nei cataloghi e negli album che erano su Standard. Un profilo scelto a mano resta.
+- Nuovo: **fotocamera frontale del realme con la luce calda**. Di giorno la frontale resta Standard.
 
 **Stile «Neve»**: neve luminosa e pulita, senza azzurro, con la pelle protetta.
 
