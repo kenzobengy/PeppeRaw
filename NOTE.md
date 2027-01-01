@@ -1,6 +1,19 @@
-**FotoLuce V20** – per Mac con Apple Silicon (M1 e successivi) e Android. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
+**FotoLuce V21** – per Android, Mac (Apple Silicon e Intel) e Windows. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
 
-- Mac: **stelle con i numeri**: da **1 a 5** le mette, **0** le toglie. Nella griglia vale per tutte le foto scelte, nello sviluppo per la foto aperta. Va bene anche il tastierino.
-- Cmd+0 e Cmd+1 restano per l'ingrandimento.
-- Corretto: un doppio clic molto rapido su una foto non ancora scelta poteva non aprirla.
-- **Android**: nessuna novità, solo il numero di versione allineato.
+**Colori del realme**
+- Nuovi profili colore per i RAW del realme 14 Pro+ (fotocamera principale): **realme automatico**, luce calda, ISO bassi, medi e alti.
+- Le foto del realme ancora da sviluppare partono con **realme automatico**, che guarda la luce dello scatto. Quelle già sviluppate non cambiano. Si cambia in Stile › Profilo colore.
+
+**TIFF**
+- Si vedono le miniature. Si aprono anche quelli compressi LZW e ZIP, a 8 e 16 bit. Se un tipo non si può leggere c'è scritto sulla miniatura.
+
+**Passaggio fra dispositivi**
+- Dopo aver preparato un catalogo, la volta dopo FotoLuce chiede se l'hai già mandato e può cancellare il file.
+- Finita l'importazione chiede se cancellare il file ricevuto, ma solo se è arrivato tutto.
+- **Cerca archivi vecchi**: trova quelli rimasti in giro e li cancella se vuoi.
+
+**Spazio su disco (Mac e Windows, menù File)**
+- **Libera spazio…**: scegli il disco e sposta lì i cataloghi, controllando ogni file, e toglie gli avanzi.
+- **Spazio…**: dove sta ogni catalogo, quanto pesa, e i pulsanti per spostarlo o svuotare le anteprime.
+- Un catalogo ricevuto si scrive direttamente sul disco che scegli, non più prima su quello del computer.
+- **Disco di lavoro…** (menù Impostazioni): il disco proposto per primo. Se è staccato FotoLuce lo dice.
