@@ -38,13 +38,14 @@ static const float YP[3]={.228975f,.691739f,.079287f};
 // Profilo D750 ricavato dalla SpyderCheckr 24 di Giuseppe Madonia (errore medio dE 2,1)
 static const float D750[9]={.78081138f,.2094785f,-.02608988f,.30432205f,.98653107f,-.29085312f,.03960031f,-.24800415f,1.03330384f};
 // Profili del realme 14 Pro+ (RMX5051), fotocamera principale: SpyderCheckr 24 di Giuseppe Madonia, 1/1/2027, ISO 200, 1600 e 5000
-static const float REALME[3][9]={{0.709051f,0.244026f,0.011123f,0.212225f,1.012711f,-0.224935f,0.050250f,-0.502399f,1.277049f},
+static const float REALME[4][9]={{0.709051f,0.244026f,0.011123f,0.212225f,1.012711f,-0.224935f,0.050250f,-0.502399f,1.277049f},
   {0.751398f,0.228936f,-0.016133f,0.243942f,1.006544f,-0.250486f,0.028423f,-0.353123f,1.149600f},
-  {0.675326f,0.251326f,0.037548f,0.188969f,1.007413f,-0.196382f,0.028458f,-0.564011f,1.360453f}};
+  {0.675326f,0.251326f,0.037548f,0.188969f,1.007413f,-0.196382f,0.028458f,-0.564011f,1.360453f},
+  {0.741417f,0.225037f,-0.002254f,0.178017f,1.049745f,-0.227762f,0.027924f,-0.621806f,1.418783f}};
 /** E' una foto per cui valgono: stesso telefono e stesso obiettivo, gli altri hanno un sensore diverso. */
 static bool realme(const Foto&f){return f.raw&&(f.info.find("realme|14 Pro+ 5G")!=std::string::npos||f.info.find("RMX5051")!=std::string::npos)&&f.focale>5.2f&&f.focale<6.f;}
-// Il profilo automatico: fra 200, 1600 e 5000 ISO mescola i due vicini; fuori da lì vale il più vicino.
-static void misto(const Foto&f,float*q){const char*s=f.info.c_str();for(int i=0;i<3&&s;i++){s=strchr(s,'|');if(s)s++;}float l=std::log2(std::max(1.f,s?(float)atof(s):0.f)),n[3]={std::log2(200.f),std::log2(1600.f),std::log2(5000.f)};int a=l<n[1]?0:1;float k=std::min(1.f,std::max(0.f,(l-n[a])/(n[a+1]-n[a])));for(int i=0;i<9;i++)q[i]=REALME[a][i]*(1-k)+REALME[a+1][i]*k;}
+// Il profilo automatico guarda la luce dello scatto: calda (4400 K in giù), giorno (5100), giorno freddo (6300 in su). In mezzo mescola i due vicini.
+static void misto(const Foto&f,float*q){static const int Q[3]={3,0,1};static const float n[3]={1e6f/4400,1e6f/5100,1e6f/6290};float l=1e6f/std::max(1000.f,f.kelvin0);int a=l>n[1]?0:1;float k=std::min(1.f,std::max(0.f,(n[a]-l)/(n[a]-n[a+1])));for(int i=0;i<9;i++)q[i]=REALME[Q[a]][i]*(1-k)+REALME[Q[a+1]][i]*k;}
 static const float CODA=8.f;                       // la sorgente tiene luci fino a 8 volte il bianco
 static inline uint16_t cod(float x){return (uint16_t)(std::sqrt(cl(x/CODA,0,1))*65535.f+.5f);}
 static const float DEC=CODA/(65535.f*65535.f);
@@ -238,7 +239,7 @@ static void faiToni(const Foto&f,const float*P,Toni&T){T.mix=f.raw?.5f:0;float c
 struct Mappe{int w,h;VF A,B,Y,V;bool loc,chi,fos;double s;};
 struct Prep{float M[9];Toni T;float hl,sh;float Ylum[2*0+1];bool lumCur;const float*P;float vig;};
 static void prepara(const Foto&f,const float*P,Prep&q){q.P=P;float g[3]={1,1,1};if(std::fabs(P[KELVIN])>0&&(std::fabs(P[KELVIN]-f.kelvin0)>.5f||std::fabs(P[TINTA]-f.tinta0)>.01f)){float a[3],b[3];neutro(f,f.kelvin0,f.tinta0,a);neutro(f,P[KELVIN],P[TINTA],b);for(int i=0;i<3;i++)g[i]=a[i]/b[i];}
-  float mr[9];const float*cm=f.cam2p3;int np=(int)P[PROF];if(np>=6&&np<=9&&realme(f)){float ip[9],q[9];if(np<9)std::copy(REALME[np-6],REALME[np-6]+9,q);else misto(f,q);inv3(P3_XYZ50,ip);mul3(ip,q,mr);cm=mr;}
+  float mr[9];const float*cm=f.cam2p3;int np=(int)P[PROF];if(np>=6&&np<=10&&realme(f)){float ip[9],q[9];if(np!=9){const float*z=REALME[np==10?3:np-6];std::copy(z,z+9,q);}else misto(f,q);inv3(P3_XYZ50,ip);mul3(ip,q,mr);cm=mr;}
   float e=std::pow(2.f,P[ESP]);for(int i=0;i<3;i++)for(int j=0;j<3;j++)q.M[i*3+j]=cm[i*3+j]*g[j]*e;faiToni(f,P,q.T);q.hl=std::max(0.f,-P[ALTE])/100;q.sh=std::max(0.f,P[OMBRE])/100;q.lumCur=false;for(int i=0;i<NCUR;i++)if(std::fabs(P[CURVE+NCUR+i]-i/(float)(NCUR-1))>1e-4f)q.lumCur=true;}
 static inline float evLoc(float b,float hl,float sh){float t=(b+3.6f)/2.6f;t=t<0?0:(t>1?1:t);float h=t*t*(3-2*t);float k=b+.9f;k=k<0?0:(k>3?3:k);float u=(-2.f-b)/3.6f;u=u<0?0:(u>1?1:u);float z=u*u*(3-2*u);return -hl*(1.0f*h+.45f*k)+sh*(1.75f-.45f*sh)*z;}
 static void vignetta(const Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W,int H,Pl&p){float v=P[VIGN]/100,c=P[CAD_LUCE]/100;if(v==0&&c==0)return;

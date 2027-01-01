@@ -15,7 +15,7 @@ public class Regola {
     public static final int SFUMATURA=1,CERCHIO=2,PENNELLO=3,TONO=4,INTERO=5,AUTO=6,CEROTTO=7,TIMBRO=8,COLORE=9,OGGETTO=10,TOGLI=11;
     public static final String[] TIPI={"","Sfumatura","Cerchio","Pennello","Tono","Intera foto","Automatica","Cerotto","Timbro","Colore","Oggetto","Togli"};
     public static final String[] AUTOM={"Soggetto","Sfondo","Viso","Pelle","Corpo","Capelli","Vestiti","Iridi","Bianco degli occhi","Labbra","Sopracciglia","Cielo"};
-    /** Il profilo di partenza: sui RAW del realme segue gli ISO, sulle altre foto è lo Standard. */ public static final int AUTO_P=9;
+    /** Il profilo di partenza: sui RAW del realme segue la luce, sulle altre foto è lo Standard. */ public static final int AUTO_P=9;
     private static final float[] DEF=neutro();
     private static float[] neutro(){ float[] p=new float[NPAR]; p[PROF]=AUTO_P; p[NIT]=100; p[NIT_RAG]=.8f; p[NIT_SOG]=1; p[RUM_L]=50; p[RUM_DET]=50; p[RUM_C]=50; p[LIV_HI]=255; p[LIV_OHI]=255; p[CROP+2]=1; p[CROP+3]=1; p[GRANA_DIM]=20; for(int c=0;c<5;c++) for(int i=0;i<NCUR;i++) p[CURVE+c*NCUR+i]=i/(float)(NCUR-1);
         for(int i=0;i<NVISI;i++) p[VIS+i*VN+R_FORZA]=100; p[FLU_FORZA]=100; p[SF+S_DIST]=2.5f; p[SF+S_GRAND]=100; p[SF+S_SFOC]=100; p[SF+S_AVV]=35; p[SF+S_FUS]=10; p[SF+S_CHIAZZE]=100; p[SF+S_ALONE]=50;
