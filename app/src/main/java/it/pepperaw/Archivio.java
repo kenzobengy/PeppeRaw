@@ -113,6 +113,8 @@ public class Archivio {
     }
 
     // ----- stili -----
+    /** I profili del realme come stili: si danno a tante foto insieme. */
+    public static LinkedHashMap<String,Regola> realme(){ LinkedHashMap<String,Regola> m=new LinkedHashMap<>(); m.put("realme ISO bassi",s(Regola.PROF,6)); m.put("realme ISO medi",s(Regola.PROF,7)); m.put("realme ISO alti",s(Regola.PROF,8)); return m; }
     public static LinkedHashMap<String,Regola> pronti(){ LinkedHashMap<String,Regola> m=new LinkedHashMap<>();
         m.put("Studio chiaro",s(Regola.ESP,.8f,Regola.SAT,19,Regola.BIANCO,15,Regola.NERO,-15,Regola.CHI,8,Regola.STR,8));
         m.put("Studio chiaro con ritocco viso",s(Regola.ESP,.8f,Regola.SAT,19,Regola.BIANCO,15,Regola.NERO,-15,Regola.CHI,8,Regola.STR,8,Regola.VIS+Regola.R_BORSE,30,Regola.VIS+Regola.R_OMBRA,15,Regola.VIS+Regola.R_MACCHIE,19,Regola.VIS+Regola.R_IR_S,8,Regola.VIS+Regola.R_IR_D,8,Regola.VIS+Regola.R_SC_S,17,Regola.VIS+Regola.R_SC_D,17));
