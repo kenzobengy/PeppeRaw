@@ -44,6 +44,12 @@ static const float REALME[4][9]={{0.709051f,0.244026f,0.011123f,0.212225f,1.0127
   {0.741417f,0.225037f,-0.002254f,0.178017f,1.049745f,-0.227762f,0.027924f,-0.621806f,1.418783f}};
 /** E' una foto per cui valgono: stesso telefono e stesso obiettivo, gli altri hanno un sensore diverso. */
 static bool realme(const Foto&f){return f.raw&&(f.info.find("realme|14 Pro+ 5G")!=std::string::npos||f.info.find("RMX5051")!=std::string::npos)&&f.focale>5.2f&&f.focale<6.f;}
+// Nikon D750 e Fuji X-T10 sotto luce calda o da interno: SpyderCheckr 24 di Giuseppe Madonia, 27/9/2026 e 1/1/2027. Di giorno e col flash vale lo Standard.
+static const float INTERNI[2][9]={{0.766554f,0.166454f,0.031192f,0.256936f,0.919596f,-0.176531f,0.066689f,-0.313746f,1.071958f},
+  {0.658751f,0.282522f,0.022926f,0.220629f,0.957658f,-0.178288f,0.096266f,-0.456446f,1.185080f}};
+static int dellaTabella(const Foto&f){return !f.raw?-1:f.info.find("Nikon|D750|")!=std::string::npos?0:f.info.find("Fujifilm|X-T10|")!=std::string::npos?1:-1;}
+/** Quanto pesa il profilo da interni: tutto fino a 4200 K, niente da 5600 in su. */
+static float interno(const Foto&f){float l=1e6f/std::max(1000.f,f.kelvin0);return std::min(1.f,std::max(0.f,(l-1e6f/5600)/(1e6f/4200-1e6f/5600)));}
 // Il profilo automatico guarda la luce dello scatto: calda (4400 K in giù), giorno (5100), giorno freddo (6300 in su). In mezzo mescola i due vicini.
 static void misto(const Foto&f,float*q){static const int Q[3]={3,0,1};static const float n[3]={1e6f/4400,1e6f/5100,1e6f/6290};float l=1e6f/std::max(1000.f,f.kelvin0);int a=l>n[1]?0:1;float k=std::min(1.f,std::max(0.f,(n[a]-l)/(n[a]-n[a+1])));for(int i=0;i<9;i++)q[i]=REALME[Q[a]][i]*(1-k)+REALME[Q[a+1]][i]*k;}
 static const float CODA=8.f;                       // la sorgente tiene luci fino a 8 volte il bianco
@@ -242,7 +248,7 @@ static void faiToni(const Foto&f,const float*P,Toni&T){T.mix=f.raw?.5f:0;float c
 struct Mappe{int w,h;VF A,B,Y,V;bool loc,chi,fos;double s;};
 struct Prep{float M[9];Toni T;float hl,sh;float Ylum[2*0+1];bool lumCur;const float*P;float vig;};
 static void prepara(const Foto&f,const float*P,Prep&q){q.P=P;float g[3]={1,1,1};if(std::fabs(P[KELVIN])>0&&(std::fabs(P[KELVIN]-f.kelvin0)>.5f||std::fabs(P[TINTA]-f.tinta0)>.01f)){float a[3],b[3];neutro(f,f.kelvin0,f.tinta0,a);neutro(f,P[KELVIN],P[TINTA],b);for(int i=0;i<3;i++)g[i]=a[i]/b[i];}
-  float mr[9];const float*cm=f.cam2p3;int np=(int)P[PROF];if(np>=6&&np<=10&&realme(f)){float ip[9],q[9];if(np!=9){const float*z=REALME[np==10?3:np-6];std::copy(z,z+9,q);}else misto(f,q);inv3(P3_XYZ50,ip);mul3(ip,q,mr);cm=mr;}
+  float mr[9];const float*cm=f.cam2p3;int np=(int)P[PROF];if(np>=6&&np<=10&&realme(f)){float ip[9],q[9];if(np!=9){const float*z=REALME[np==10?3:np-6];std::copy(z,z+9,q);}else misto(f,q);inv3(P3_XYZ50,ip);mul3(ip,q,mr);cm=mr;}int ta;if((np==11||np==12)&&(ta=dellaTabella(f))>=0){float ip[9],z[9],k=np==12?1:interno(f);inv3(P3_XYZ50,ip);mul3(ip,INTERNI[ta],z);for(int i=0;i<9;i++)mr[i]=f.cam2p3[i]*(1-k)+z[i]*k;cm=mr;}
   float e=std::pow(2.f,P[ESP]);for(int i=0;i<3;i++)for(int j=0;j<3;j++)q.M[i*3+j]=cm[i*3+j]*g[j]*e;faiToni(f,P,q.T);q.hl=std::max(0.f,-P[ALTE])/100;q.sh=std::max(0.f,P[OMBRE])/100;q.lumCur=false;for(int i=0;i<NCUR;i++)if(std::fabs(P[CURVE+NCUR+i]-i/(float)(NCUR-1))>1e-4f)q.lumCur=true;}
 static inline float evLoc(float b,float hl,float sh){float t=(b+3.6f)/2.6f;t=t<0?0:(t>1?1:t);float h=t*t*(3-2*t);float k=b+.9f;k=k<0?0:(k>3?3:k);float u=(-2.f-b)/3.6f;u=u<0?0:(u>1?1:u);float z=u*u*(3-2*u);return -hl*(1.0f*h+.45f*k)+sh*(1.75f-.45f*sh)*z;}
 static void vignetta(const Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W,int H,Pl&p){float v=P[VIGN]/100,c=P[CAD_LUCE]/100;if(v==0&&c==0)return;
