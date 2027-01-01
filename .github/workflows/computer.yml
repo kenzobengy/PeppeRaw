@@ -6,7 +6,19 @@ on:
     inputs: { pubblica: { description: "Aggiungi alla Release", type: boolean, default: false } }
 permissions: { contents: write }
 jobs:
+  provati:
+    # con [provati NUMERO] nel messaggio si pubblicano i pacchetti già provati in quel giro, senza aspettare le macchine Apple
+    if: contains(github.event.head_commit.message, '[provati ')
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: read }
+    env: { GH_TOKEN: "${{ github.token }}", MSG: "${{ github.event.head_commit.message }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          N=$(printf '%s' "$MSG" | sed -n 's/.*\[provati \([0-9][0-9]*\)\].*/\1/p' | head -1); V=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)
+          for k in Mac_AppleSilicon; do gh run download "$N" -n "FotoLuce-$k" -D consegna; done; ls -la consegna; test -f "consegna/FotoLuce_${V}_Mac_AppleSilicon.dmg"; gh release upload "$V" consegna/* --clobber
   motorewin:
+    if: ${{ !contains(github.event.head_commit.message, '[provati ') }}
     # il motore per Windows si compila da Linux: così è lo stesso che si prova in casa
     runs-on: ubuntu-latest
     steps:
