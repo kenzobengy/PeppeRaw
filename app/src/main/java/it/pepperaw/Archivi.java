@@ -1,0 +1,64 @@
+package it.pepperaw;
+
+import android.app.*;
+import android.content.*;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.provider.MediaStore;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.function.Consumer;
+import org.json.*;
+
+/** I file .peppecat che servono a passare un catalogo da un dispositivo all'altro: finito il passaggio occupano spazio per niente, e si chiede se cancellarli. Le foto dei cataloghi non si toccano mai. */
+final class Archivi {
+    private Archivi(){}
+    static final int CARTELLA=23; private static final long AVVIO=System.currentTimeMillis(),DOPO=24*3600_000L;
+    /** Un archivio, con tutti i suoi pezzi. */
+    static final class Uno { String nome,cat=""; final ArrayList<Uri> file=new ArrayList<>(); long peso,data,poi;
+        String riga(){ return nome+"  ·  "+(file.size()==1?"":file.size()+" file  ·  ")+CataloghiUI.peso(peso)+(data>0?"  ·  "+new SimpleDateFormat("d MMM yyyy",Locale.ITALY).format(new Date(data)):""); }
+        String quanti(){ return (file.size()==1?"1 file":file.size()+" file")+", "+CataloghiUI.peso(peso); } }
+
+    // ----- quelli preparati qui -----
+    private static SharedPreferences pr(Context c){ return c.getSharedPreferences("archivi",0); }
+    private static synchronized ArrayList<Uno> preparati(Context c){ ArrayList<Uno> l=new ArrayList<>(); try{ JSONArray a=new JSONArray(pr(c).getString("l","[]")); for(int i=0;i<a.length();i++){ JSONObject o=a.getJSONObject(i); Uno u=new Uno(); u.nome=o.getString("n"); u.cat=o.optString("c"); u.data=o.getLong("t"); u.poi=o.optLong("poi"); u.peso=o.optLong("p"); JSONArray f=o.getJSONArray("f"); for(int j=0;j<f.length();j++) u.file.add(Uri.parse(f.getString(j))); l.add(u); } }catch(JSONException e){ android.util.Log.w("PeppeRaw","archivi",e); } return l; }
+    private static synchronized void tieni(Context c,List<Uno> l){ JSONArray a=new JSONArray(); try{ for(Uno u:l){ JSONArray f=new JSONArray(); for(Uri x:u.file) f.put(x.toString()); a.put(new JSONObject().put("n",u.nome).put("c",u.cat).put("t",u.data).put("poi",u.poi).put("p",u.peso).put("f",f)); } }catch(JSONException e){ return; } pr(c).edit().putString("l",a.toString()).apply(); }
+    static void preparato(Context c,String nome,String cat,List<Uri> f){ Uno u=new Uno(); u.nome=nome; u.cat=cat; u.data=System.currentTimeMillis(); u.file.addAll(f); for(Uri x:f) u.peso+=Cataloghi.lunga(c,x); ArrayList<Uno> l=preparati(c); l.removeIf(x->!Collections.disjoint(x.file,f)); l.add(u); tieni(c,l); }
+    private static void scorda(Context c,Uno u){ ArrayList<Uno> l=preparati(c); l.removeIf(x->!Collections.disjoint(x.file,u.file)); tieni(c,l); }
+    /** Quelli di cui chiedere adesso: preparati prima di questo avvio, o del catalogo di cui sono appena tornate le modifiche. */
+    static ArrayList<Uno> daChiedere(Context c,String cat){ long ora=System.currentTimeMillis(); ArrayList<Uno> l=preparati(c),o=new ArrayList<>(); boolean cambia=false; for(Iterator<Uno> i=l.iterator();i.hasNext();){ Uno u=i.next(); if(cat!=null?!u.cat.equals(cat):u.poi>ora||u.data>=AVVIO&&ora-u.data<DOPO/4) continue; long p=0; boolean via=false; for(Uri x:u.file){ if("file".equals(x.getScheme())){ File f=new File(x.getPath()); via|=f.getParentFile()!=null&&!f.getParentFile().isDirectory(); } p+=Cataloghi.lunga(c,x); } if(via) continue; /* il disco non è collegato: se ne riparla */ if(p==0){ i.remove(); cambia=true; continue; } u.peso=p; o.add(u); } if(cambia) tieni(c,l); return o; }
+    static void chiedi(Activity a,String cat,Runnable poi){ uno(a,daChiedere(a,cat),0,poi); }
+    private static void uno(Activity a,List<Uno> l,int i,Runnable poi){ if(i>=l.size()){ if(poi!=null) poi.run(); return; } Uno u=l.get(i); Runnable altro=()->uno(a,l,i+1,poi);
+        new AlertDialog.Builder(a).setTitle("Hai già mandato «"+u.nome+"»?").setMessage(u.quanti()+".\n\nSe sì, cancello il file preparato e libero lo spazio. Prima assicurati di averlo aperto sull'altro dispositivo. Le foto e il catalogo restano qui.").setPositiveButton("Sì, cancella",(d,k)->{ cancella(a,List.of(u)); altro.run(); }).setNeutralButton("Non ancora",(d,k)->{ ArrayList<Uno> q=preparati(a); for(Uno x:q) if(x.file.equals(u.file)) x.poi=System.currentTimeMillis()+DOPO; tieni(a,q); altro.run(); }).setNegativeButton("Tienili",(d,k)->{ scorda(a,u); altro.run(); }).setCancelable(false).show(); }
+
+    // ----- quelli arrivati -----
+    private static String qui(Context c){ return Qui.PC?"sul computer":c.getResources().getConfiguration().smallestScreenWidthDp>=600?"sul tablet":"sul telefono"; }
+    /** L'importazione è finita bene: si può cancellare il file da cui è arrivata? I file di passaggio nostri se ne vanno da soli. */
+    static void importato(Activity a,List<Uri> u,Passaggio.Esito e,Runnable poi){ Runnable tornate=()->chiedi(a,e.cat.id,poi); if(nostri(a,u)){ for(Uri x:u) cancella(a,x); tornate.run(); return; } for(Uri x:u) if(!puo(a,x)){ tornate.run(); return; }
+        Uno z=new Uno(); z.nome=e.cat.nome; z.file.addAll(u); for(Uri x:u) z.peso+=Cataloghi.lunga(a,x); if(z.peso==0){ tornate.run(); return; } boolean una=e.originali==1; String s=e.originali>0?"Le foto sono già state copiate "+qui(a)+": "+CataloghiUI.foto(e.originali)+(una?", arrivata intera.":", tutte arrivate."):e.anteprime>0?"Il file aveva solo le anteprime, e sono già nel catalogo.":"Le modifiche sono già nel catalogo.";
+        new AlertDialog.Builder(a).setTitle(u.size()==1?"Vuoi cancellare il file di importazione?":"Vuoi cancellare i "+u.size()+" file di importazione?").setMessage(s+"\n\nLiberi "+CataloghiUI.peso(z.peso)+".").setPositiveButton("Cancella",(d,k)->{ cancella(a,List.of(z)); tornate.run(); }).setNegativeButton("Tieni",(d,k)->tornate.run()).setCancelable(false).show(); }
+    /** Arrivati dal dispositivo collegato: stanno già fra i nostri file di passaggio. */
+    private static boolean nostri(Context c,List<Uri> u){ for(Uri x:u) if(!"file".equals(x.getScheme())||!new File(x.getPath()).getName().matches("arrivo.*\\.tmp")) return false; return !u.isEmpty(); }
+    /** Passaggi interrotti: pezzi rimasti fra i file di passaggio. */
+    static void avanzi(Context c){ File[] l=c.getCacheDir().listFiles(); if(l!=null) for(File f:l) if(f.isFile()&&f.getName().matches("(arrivo|manda).*\\.tmp")&&f.lastModified()<AVVIO-60_000&&!f.delete()) f.deleteOnExit(); }
+
+    // ----- cancellare -----
+    private static boolean puo(Context c,Uri u){ if(Qui.PC) return "file".equals(u.getScheme()); try{ if(!DocumentsContract.isDocumentUri(c,u)) return false; try(Cursor q=c.getContentResolver().query(u,new String[]{DocumentsContract.Document.COLUMN_FLAGS},null,null,null)){ return q!=null&&q.moveToFirst()&&(q.getInt(0)&DocumentsContract.Document.FLAG_SUPPORTS_DELETE)!=0&&c.checkCallingOrSelfUriPermission(u,Intent.FLAG_GRANT_WRITE_URI_PERMISSION)==android.content.pm.PackageManager.PERMISSION_GRANTED; } }catch(RuntimeException e){ return false; } }
+    private static boolean cancella(Context c,Uri u){ try{ if("file".equals(u.getScheme())) return Qui.cancella(u); if(DocumentsContract.isDocumentUri(c,u)) return DocumentsContract.deleteDocument(c.getContentResolver(),u); return c.getContentResolver().delete(u,null,null)>0; }catch(Exception e){ android.util.Log.w("PeppeRaw","archivio non cancellato",e); return false; } }
+    /** Quanto si è liberato. */
+    static long cancella(Activity a,List<Uno> l){ long b=0; int no=0; for(Uno u:l){ for(Uri x:u.file){ long p=Cataloghi.lunga(a,x); if(cancella(a,x)) b+=p; else if(p>0) no++; } scorda(a,u); } if(no>0) Ui.avviso(a,no==1?"1 file non si è lasciato cancellare":no+" file non si sono lasciati cancellare","Puoi toglierli tu dal programma dei file."+(b>0?" Intanto ho liberato "+CataloghiUI.peso(b)+".":"")); else Ui.toast(a,"Liberati "+CataloghiUI.peso(b)); return b; }
+
+    // ----- cercarli -----
+    /** Mette un file trovato insieme agli altri pezzi del suo archivio. */
+    static void metti(Map<String,Uno> m,String dove,String nome,Uri u,long peso,long data){ if(!Passaggio.file(nome)||peso<=0) return; String n=nome.replaceAll("\\.\\d{3}( ?\\(\\d+\\))?$","$1"),k=dove+"/"+n; Uno x=m.get(k); if(x==null){ m.put(k,x=new Uno()); x.nome=n.replace(Passaggio.EST,""); } if(x.file.contains(u)) return; x.file.add(u); x.peso+=peso; x.data=Math.max(x.data,data); }
+    private static void nostriInDownload(Context c,Map<String,Uno> m){ if(Qui.PC) return; try(Cursor q=c.getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,new String[]{"_id","_display_name","_size","date_modified","relative_path"},"_display_name LIKE ?",new String[]{"%"+Passaggio.EST+"%"},null)){ while(q!=null&&q.moveToNext()) metti(m,""+q.getString(4),q.getString(1),ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI,q.getLong(0)),q.getLong(2),q.getLong(3)*1000); }catch(RuntimeException e){ android.util.Log.w("PeppeRaw","archivi in Download",e); } }
+    private static void cartella(Context c,Uri albero,String id,int giu,Map<String,Uno> m){ if(giu>8) return; String[] k={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_LAST_MODIFIED}; ArrayList<String> sotto=new ArrayList<>(); try(Cursor q=c.getContentResolver().query(DocumentsContract.buildChildDocumentsUriUsingTree(albero,id),k,null,null,null)){ while(q!=null&&q.moveToNext()){ if(DocumentsContract.Document.MIME_TYPE_DIR.equals(q.getString(2))) sotto.add(q.getString(0)); else metti(m,id,q.getString(1),DocumentsContract.buildDocumentUriUsingTree(albero,q.getString(0)),q.getLong(3),q.getLong(4)); } }catch(RuntimeException e){ android.util.Log.w("PeppeRaw","cartella "+id,e); } for(String s:sotto) cartella(c,albero,s,giu+1,m); }
+    static void cerca(Activity a){ cerca(a,null); }
+    /** albero: una cartella indicata dall'utente; null: i posti soliti. */
+    static void cerca(Activity a,Uri albero){ LinkedHashMap<String,Uno> m=new LinkedHashMap<>(); CataloghiUI.lavoro(a,"Cerco gli archivi",p->{ for(Uno u:preparati(a)) for(Uri x:u.file) if(albero==null&&"content".equals(x.getScheme())){ long z=Cataloghi.lunga(a,x); if(z>0&&!x.toString().contains("media/")) metti(m,"preparati",u.nome+Passaggio.EST,x,z,u.data); } if(albero==null){ nostriInDownload(a,m); Qui.archivi(m); } else if(Qui.PC) Qui.archivi(m,albero); else cartella(a,albero,DocumentsContract.getTreeDocumentId(albero),0,m); },e->{ if(e==null) mostra(a,new ArrayList<>(m.values()),albero!=null,null); else if(!e.equals("Fermato")) Ui.avviso(a,"Ricerca non riuscita",e); }); }
+    static void mostra(Activity a,List<Uno> l,boolean indicata,Consumer<Long> poi){ long tot=0; for(Uno u:l) tot+=u.peso; Runnable altrove=()->a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(Intent.EXTRA_TITLE,"Dove cerco gli archivi? Scegli il disco o la cartella").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION),CARTELLA);
+        if(l.isEmpty()){ if(poi!=null){ poi.accept(0L); return; } new AlertDialog.Builder(a).setTitle("Nessun archivio trovato").setMessage((indicata?"In questa cartella non ci sono":Qui.PC?"In Download, Scrivania, Documenti e Immagini non ci sono":"Fra i file preparati da FotoLuce non ci sono")+" archivi di passaggio (.peppecat). Se ne hai in altri posti, indicami la cartella.").setPositiveButton("Un'altra cartella…",(d,k)->altrove.run()).setNegativeButton("Chiudi",null).show(); return; }
+        l.sort((x,y)->Long.compare(y.peso,x.peso)); String[] n=new String[l.size()]; boolean[] si=new boolean[n.length]; for(int i=0;i<n.length;i++) n[i]=l.get(i).riga(); AlertDialog.Builder b=new AlertDialog.Builder(a).setTitle((n.length==1?"1 archivio":n.length+" archivi")+", "+CataloghiUI.peso(tot)+": quali cancello?").setMultiChoiceItems(n,si,(d,i,on)->si[i]=on).setPositiveButton("Cancella",(d,k)->{ ArrayList<Uno> via=new ArrayList<>(); long p=0; for(int i=0;i<si.length;i++) if(si[i]){ via.add(l.get(i)); p+=l.get(i).peso; } if(via.isEmpty()){ if(poi!=null) poi.accept(0L); else Ui.toast(a,"Non hai scelto niente"); return; } new AlertDialog.Builder(a).setTitle("Cancello "+(via.size()==1?"«"+via.get(0).nome+"»":via.size()+" archivi")+", "+CataloghiUI.peso(p)+"?").setMessage("Assicurati che quello che contengono sia già aperto dove ti serve. Le foto dei cataloghi non le tocco.").setPositiveButton("Cancella",(x,y)->{ long z=cancella(a,via); if(poi!=null) poi.accept(z); }).setNegativeButton("Annulla",(x,y)->{ if(poi!=null) poi.accept(0L); }).show(); }).setNegativeButton(poi==null?"Chiudi":"Tienili",(d,k)->{ if(poi!=null) poi.accept(0L); }); if(poi==null) b.setNeutralButton("Un'altra cartella…",(d,k)->altrove.run()); b.show(); }
+}
