@@ -1,16 +1,14 @@
-**FotoLuce V23** – per Android, Mac (Apple Silicon e Intel) e Windows. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
+**FotoLuce V24** – per Android, Mac (Apple Silicon e Intel) e Windows. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
 
-**Lavori in sottofondo (Mac e Windows)**
-- Importare, esportare, copiare gli originali, rimetterli dov'erano e preparare un catalogo da mandare non bloccano più: una striscia sottile in basso dice a che punto sono, con **Ferma**. Più lavori si mettono in fila.
-- Trascinando una cartella la schermata di importazione si apre subito e si riempie mentre cerca; le foto importate compaiono nell'album man mano.
-- Alla fine l'avviso sta in basso, con **Dettagli** quando serve.
+**Galleria dalla fotocamera (telefono)**: toccando la miniatura dell'ultimo scatto si aprono le foto a schermo pieno, si scorrono col dito, e in basso ci sono Condividi, Elimina e Sviluppa.
 
-**Lascia dove sono** anche negli album riservati: FotoLuce legge i RAW dalla loro cartella senza copiarli. In FotoLuce serve il PIN, in quella cartella si vedono senza.
+**Cerca nei dischi (Mac e Windows)**: si scelgono i dischi e le cartelle da leggere; FotoLuce ne fa l'elenco in sottofondo e poi si cerca per nome, macchina, obiettivo, data, e per le tabelle colori. I dischi si leggono soltanto: niente viene spostato o cambiato.
 
-**Profili colore Nikon D750 e Fujifilm X-T10**: in **Profilo colore** ci sono «Automatico» (segue la luce) e «Luce da interno». Di partenza resta Standard.
+**Profili colore in ordine**: in cima quelli della macchina della foto aperta, poi «Per tutte le macchine», e «Altre macchine» chiuso, da aprire per provarli.
+- Il profilo della macchina si mette da solo, anche alle foto già nei cataloghi e negli album che erano su Standard. Un profilo scelto a mano resta.
 
-**Ritaglio**: «Gira il taglio» passa da verticale a orizzontale (4:5 diventa 5:4, e così gli altri).
+**Stile «Neve»**: neve luminosa e pulita, senza azzurro, con la pelle protetta.
 
-**Mi piace ricevuti**: il file di scelta cerca prima nell'album aperto, e conta le foto senza confondere RAW e TIFF con lo stesso nome.
+**Passaggio fra dispositivi**: con i RAW interi, la spunta «Porta anche la riduzione rumore già calcolata» evita di rifare il conto sull'altro dispositivo.
 
-**Scontorno di spalle**: quando il viso non si vede, FotoLuce riconosce i capelli dalla loro macchia e libera il fondale fra una ciocca e l'altra. Spariscono gli aloni colorati con le luci e con la silhouette. Alla prima apertura lo scontorno si ricalcola.
+**Togli persona o oggetto**: nelle foto con molta grana e in controluce non lascia più strappi neri o macchie colorate. Le foto senza grana danno lo stesso risultato di prima.

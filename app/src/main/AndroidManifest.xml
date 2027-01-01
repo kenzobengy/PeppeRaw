@@ -31,6 +31,7 @@
         <activity android:name=".EditorActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|density" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".GiroActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>
         <activity android:name=".VideoActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>
+        <activity android:name=".RullinoActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>
         <activity android:name=".VeloceActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>
         <activity android:name=".ScattoActivity" android:screenOrientation="sensor" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>
         <activity android:name=".CoppiaActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density"/>

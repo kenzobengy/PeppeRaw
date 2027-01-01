@@ -28,7 +28,7 @@ enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOS
        LDIE=512,DUN=12,NDIE=2, D_ON=0,D_X,D_Y,D_TINTA,D_SAT,D_FORZA,D_LARG,D_SIL,D_VELO,D_FIN,D_GRAND,D_RIFL, 
        // editor colore avanzato: fino a 4 colori scelti a mano
        COL4=536,CN=10,NCOL=4, C_ON=0,C_H,C_AMP,C_SFU,C_DT,C_DS,C_DL,
-       PROF=576,        // profilo colore: 0 Standard 1 Ritratto 2 Paesaggio 3 Neutro 4 Lineare 5 Nikon Standard 6 7 8 realme ISO bassi, medi, alti
+       PROF=576,        // profilo colore: 0 Standard 1 Ritratto 2 Paesaggio 3 Neutro 4 Lineare 5 Nikon Standard 6 7 8 realme ISO bassi, medi, alti 9 automatico della macchina 10 realme luce calda 11 12 D750 e X-T10 automatico e da interno 13-18 gli stessi provati su un'altra macchina
        S_ILL=577,S_ISIL,// luce dello sfondo sul soggetto e silhouette, 0..100
        MOSTRA_COL=579,  // solo a schermo: 1..4 mostra la selezione, il resto in grigio
        // silhouette: la stanza va al buio e resta una luce dietro

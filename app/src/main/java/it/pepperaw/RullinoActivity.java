@@ -1,0 +1,77 @@
+package it.pepperaw;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+
+/** Le foto del rullino, a schermo pieno, aperte dalla fotocamera: si guardano e basta. Ognuna col suo stile; da qui si condivide, si elimina o si va a svilupparla. Indietro torna alla fotocamera. */
+public class RullinoActivity extends Base {
+    private static ArrayList<Archivio.Voce> passate=new ArrayList<>(); private static int partenza;
+    /** Apre il rullino sulla foto detta. Se il posto è riservato prima serve il PIN. */
+    static void apri(Activity a,Archivio.Voce v){ CataloghiUI.Posto p=Rullino.certo(a); Cataloghi.Cat k=Cataloghi.uno(a,p.cat); if((k!=null&&k.segreto(p.album)||Cataloghi.riservata(a,v.uri))&&!Blocco.aperto()){ Blocco.chiedi(a,()->apri(a,v)); return; } passate=elenco(a,v); partenza=0; for(int i=0;i<passate.size();i++) if(passate.get(i).uri.equals(v.uri)) partenza=i; a.startActivity(new Intent(a,RullinoActivity.class)); }
+    /** Dalla più recente. Ci sta sempre anche quella toccata. */
+    static ArrayList<Archivio.Voce> elenco(Context c,Archivio.Voce v){ ArrayList<Archivio.Voce> l=new ArrayList<>(); CataloghiUI.Posto p=Rullino.certo(c); synchronized(Cataloghi.class){ Cataloghi.Cat k=Cataloghi.uno(c,p.cat); if(k!=null) for(Cataloghi.Foto f:k.visibili(p.album)) if(!f.variante()&&Archivio.foto(f.nome)) l.add(Cataloghi.voce(c,f)); } boolean ce=v==null; for(Archivio.Voce x:l) ce|=v!=null&&x.uri.equals(v.uri); if(!ce) l.add(v); l.sort((a,b)->a.data!=b.data?Long.compare(b.data,a.data):b.nome.compareTo(a.nome)); return l; }
+
+    private final ArrayList<Archivio.Voce> foto=new ArrayList<>(); private int qui; private boolean riservata,chiuso; private Pagine pagine; private LinearLayout sotto; private TextView attesa; private final Handler ui=new Handler(Looper.getMainLooper());
+    int qui(){ return qui; } int quante(){ return foto.size(); } Pagine pagine(){ return pagine; } boolean comandi(){ return sotto.getVisibility()==View.VISIBLE; } Archivio.Voce adesso(){ return foto.get(qui); }
+    @Override protected void onCreate(Bundle b){ super.onCreate(b); foto.addAll(passate); qui=Math.min(partenza,foto.size()-1); if(foto.isEmpty()){ finish(); return; } for(Archivio.Voce v:foto) riservata|=Cataloghi.riservata(this,v.uri); if(riservata&&Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(false);
+        FrameLayout f=new FrameLayout(this); f.setBackgroundColor(0xFF000000); pagine=new Pagine(this); f.addView(pagine,new FrameLayout.LayoutParams(Ui.MP,Ui.MP)); attesa=Ui.testo(this,"",14,Ui.TESTO); attesa.setBackground(Ui.sf(this,0xD01F2328,18)); attesa.setPadding(Ui.dp(this,16),Ui.dp(this,8),Ui.dp(this,16),Ui.dp(this,8)); attesa.setVisibility(View.GONE); f.addView(attesa,new FrameLayout.LayoutParams(Ui.WC,Ui.WC,Gravity.CENTER));
+        sotto=Ui.riga(this); sotto.setGravity(Gravity.CENTER); sotto.setBackgroundColor(0x90000000); int[] ic={R.drawable.ic_condividi,R.drawable.ic_elimina,R.drawable.ic_regola}; String[] n={"Condividi","Elimina","Sviluppa"}; Runnable[] r={this::condividi,this::elimina,this::sviluppa}; for(int i=0;i<3;i++) sotto.addView(Ui.icona(this,ic[i],n[i],r[i]),Ui.m(this,Ui.lp(Ui.dp(this,52),Ui.dp(this,52),0),18,2,18,2)); f.addView(sotto,new FrameLayout.LayoutParams(Ui.MP,Ui.WC,Gravity.BOTTOM));
+        sotto.setOnApplyWindowInsetsListener((v,w)->{ v.setPadding(w.getSystemWindowInsetLeft(),0,w.getSystemWindowInsetRight(),w.getSystemWindowInsetBottom()); return w; }); setContentView(f); mostra(true); vai(qui); }
+    @Override protected void onResume(){ super.onResume(); if(chiuso||foto.isEmpty()) return; if(riservata&&!Blocco.aperto()){ finish(); return; } if(tornato){ tornato=false; rifai(); } }
+    @Override protected void onDestroy(){ chiuso=true; if(pagine!=null) pagine.butta(); super.onDestroy(); }
+    /** Con un tocco spariscono le icone e le barre del telefono, con un altro tornano. */
+    @SuppressWarnings("deprecation") private void mostra(boolean si){ sotto.setVisibility(si?View.VISIBLE:View.GONE); int base=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION; getWindow().getDecorView().setSystemUiVisibility(si?base:base|View.SYSTEM_UI_FLAG_IMMERSIVE|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION); }
+    private void vai(int i){ qui=Math.max(0,Math.min(foto.size()-1,i)); pagine.setContentDescription("Foto "+(qui+1)+" di "+foto.size()); for(int k:new int[]{qui,qui+1,qui-1}) serve(k); pagine.invalidate(); }
+
+    // ----- le immagini: prima la miniatura, poi la foto sviluppata; quelle accanto si preparano prima che servano -----
+    private static final class Pronta { Bitmap b; boolean buona,intera; } private final HashMap<Uri,Pronta> pronte=new HashMap<>(); private final HashSet<String> chieste=new HashSet<>();
+    private Bitmap di(int i){ if(i<0||i>=foto.size()) return null; Pronta p=pronte.get(foto.get(i).uri); return p==null?null:p.b; } boolean buona(){ Pronta p=pronte.get(foto.get(qui).uri); return p!=null&&p.buona; }
+    private void tieni(){ HashSet<Uri> s=new HashSet<>(); for(int k=qui-1;k<=qui+1;k++) if(k>=0&&k<foto.size()) s.add(foto.get(k).uri); pronte.keySet().retainAll(s); }
+    private void arriva(Archivio.Voce v,Bitmap b,boolean buona,boolean intera){ if(chiuso||b==null) return; Pronta p=pronte.computeIfAbsent(v.uri,x->new Pronta()); if(p.buona&&!buona||p.intera&&!intera) return; p.b=b; p.buona=buona; p.intera=intera; tieni(); pagine.invalidate(); }
+    private void serve(int i){ if(i<0||i>=foto.size()) return; final Archivio.Voce v=foto.get(i); Pronta p=pronte.get(v.uri); if(p==null&&chieste.add("m"+v.uri)) Fili.MINIATURE.execute(()->{ Bitmap b=null; try{ b=Archivio.miniatura(this,v,480); }catch(RuntimeException|OutOfMemoryError ignored){} final Bitmap q=b; ui.post(()->{ chieste.remove("m"+v.uri); arriva(v,q,false,false); }); }); if((p==null||!p.buona)&&chieste.add("s"+v.uri)) Fili.SVILUPPO.execute(()->sviluppo(v,false)); }
+    /** Ingrandendo serve più dettaglio: tutta la grandezza dell'anteprima di lavoro. */
+    void dettaglio(){ final Archivio.Voce v=foto.get(qui); Pronta p=pronte.get(v.uri); if((p==null||!p.intera)&&chieste.add("i"+v.uri)) Fili.SVILUPPO.execute(()->sviluppo(v,true)); }
+    private void sviluppo(Archivio.Voce v,boolean intera){ final String ch=(intera?"i":"s")+v.uri; boolean lontana=true; for(int k=qui-1;k<=qui+1;k++) if(k>=0&&k<foto.size()&&foto.get(k)==v) lontana=false; if(chiuso||lontana){ ui.post(()->chieste.remove(ch)); return; } Bitmap b=null; try{ Regola r=Archivio.regola(this,v.uri); long h=Anteprime.apri(this,v.uri,v.nome,Rumore.cod(this,v.uri,v.nome,r)); try{ if(r.toccata()) Archivio.prepara(this,v.uri,h,r,0); android.util.DisplayMetrics d=getResources().getDisplayMetrics(); b=disegna(h,r,intera?3840:Math.max(1080,Math.max(d.widthPixels,d.heightPixels))); } finally { Motore.chiudi(h); } }catch(Exception|OutOfMemoryError e){ android.util.Log.w("PeppeRaw","rullino",e); } final Bitmap q=b; ui.post(()->{ chieste.remove(ch); if(foto.contains(v)) arriva(v,q,true,intera); }); }
+    private static Bitmap disegna(long h,Regola r,int lato){ float[] p=r.motore(); int[] m=Motore.misure(h,p); double s=Math.min(1,lato/(double)Math.max(m[0],m[1])); int rd=Motore.ridotta(h); if(rd>0){ float[] d=Motore.dati(h); s=Math.min(s,rd/(double)Math.max(d[0],d[1])); } int w=Math.max(1,(int)(m[0]*s)),k=Math.max(1,(int)(m[1]*s)); Bitmap b=Bitmap.createBitmap(w,k,Bitmap.Config.ARGB_8888); return Motore.rendi(h,p,r.motoreLivelli(),s,0,0,w,k,b,0,-1)?b:null; }
+
+    // ----- le tre icone -----
+    private boolean tornato,lavora; private void aspetta(String s){ attesa.setText(s==null?"":s); attesa.setVisibility(s==null?View.GONE:View.VISIBLE); lavora=s!=null; }
+    private void sviluppa(){ if(lavora) return; tornato=true; EditorActivity.elenco=new ArrayList<>(foto); EditorActivity.qui=qui; startActivity(new Intent(this,EditorActivity.class)); }
+    /** Di ritorno dallo sviluppo: la foto può essere cambiata, o non esserci più. */
+    private void rifai(){ final Uri u=foto.get(qui).uri; ArrayList<Archivio.Voce> l=elenco(this,null); if(!l.isEmpty()&&foto.size()>1){ foto.clear(); foto.addAll(l); } for(int i=0;i<foto.size();i++) if(foto.get(i).uri.equals(u)) qui=i; pronte.clear(); pagine.dritta(); vai(qui); }
+    private void elimina(){ if(lavora) return; final Archivio.Voce v=foto.get(qui); Cestino.elimina(this,List.of(v),()->{ if(chiuso) return; for(Cestino.Pezzo z:Cestino.elenco(this)) if(z.uri.equals(v.uri.toString())){ foto.remove(v); pronte.remove(v.uri); break; } if(foto.isEmpty()){ finish(); return; } pagine.dritta(); vai(qui); }); }
+    /** Sviluppa la foto intera, com'è, e la passa all'app che si sceglie. */
+    private void condividi(){ if(lavora) return; final Archivio.Voce v=foto.get(qui); final boolean ris=Cataloghi.riservata(this,v.uri); aspetta("Preparo la foto…"); Fili.SVILUPPO.execute(()->{ String er=null; Uri u=null; try{ Regola r=Archivio.regola(this,v.uri); long h="peppe".equals(v.uri.getScheme())?Anteprime.apri(this,v.uri,v.nome,1):Archivio.apri(this,v.uri,v.nome,Rumore.cod(this,v.uri,v.nome,r)); try{ if(r.toccata()) Archivio.prepara(this,v.uri,h,r,0); Esporta.Opzioni o=new Esporta.Opzioni(); o.privata=ris; u=Esporta.una(this,h,r,v.nome,o,p->{}); if(ris) u=Uri.parse(Cataloghi.esportata(this,v.uri,u)[0]); } finally { Motore.chiudi(h); } }catch(Throwable e){ er=Cataloghi.motivo(e); } final String err=er; final Uri fu=u; ui.post(()->{ if(chiuso) return; aspetta(null); if(err!=null){ Ui.avviso(this,"Non condivisa",err); return; } if(ris){ Fuori.manda(this,List.of(fu),null); return; } Intent i=new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM,fu).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); i.setClipData(ClipData.newRawUri("",fu)); startActivity(Intent.createChooser(i,"Condividi")); }); }); }
+    @Override protected void onActivityResult(int q,int k,Intent d){ super.onActivityResult(q,k,d); Cestino.risultato(this,q,k); }
+
+    /** Una foto per volta: col dito si passa alla vicina, con due dita o un doppio tocco si ingrandisce. */
+    final class Pagine extends View {
+        private final Paint p=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG); private float ing=1,px,py,tira; private android.animation.ValueAnimator anim; private boolean due; private final int vuoto=Ui.dp(getContext(),16); float ingrandimento(){ return ing; }
+        private final ScaleGestureDetector zoom; private final GestureDetector gesti;
+        Pagine(Context c){ super(c); zoom=new ScaleGestureDetector(c,new ScaleGestureDetector.SimpleOnScaleGestureListener(){ @Override public boolean onScaleBegin(ScaleGestureDetector d){ ferma(); due=true; tira=0; return di(qui)!=null; } @Override public boolean onScale(ScaleGestureDetector d){ verso(Math.max(.8f,Math.min(8,ing*d.getScaleFactor())),d.getFocusX(),d.getFocusY()); return true; } @Override public void onScaleEnd(ScaleGestureDetector d){ if(ing<1.05f) dritta(); else dettaglio(); } });
+            zoom.setQuickScaleEnabled(false); gesti=new GestureDetector(c,new GestureDetector.SimpleOnGestureListener(){ @Override public boolean onDown(MotionEvent e){ return true; } @Override public boolean onSingleTapConfirmed(MotionEvent e){ mostra(!comandi()); return true; }
+                @Override public boolean onDoubleTap(MotionEvent e){ if(di(qui)==null) return true; if(ing>1.05f){ anima(ing,1,e.getX(),e.getY()); return true; } anima(1,Math.max(2.5f,riempie()),e.getX(),e.getY()); dettaglio(); return true; }
+                @Override public boolean onScroll(MotionEvent a,MotionEvent b,float dx,float dy){ if(due) return true; if(tira!=0){ float t=tira; tira(-dx); if(t*tira<=0) tira=0; } else if(ing>1.02f){ float prima=px; px-=dx; py-=dy; limita(); /* arrivati al bordo, si passa alla vicina */ float resto=(prima-dx)-px; if(Math.abs(resto)>.5f) tira(resto); } else tira(-dx); invalidate(); return true; }
+                @Override public boolean onFling(MotionEvent a,MotionEvent b,float vx,float vy){ if(due) return true; if(tira!=0&&Math.abs(vx)>Ui.dp(getContext(),350)&&vx*tira>0){ cambia(vx<0?1:-1); return true; } return false; } }); }
+        private void tira(float d){ tira+=d; if(tira>0&&qui==0||tira<0&&qui==foto.size()-1) tira-=d*.65f; }
+        void dritta(){ ferma(); ing=1; px=py=tira=0; invalidate(); } void butta(){ ferma(); }
+        private void ferma(){ if(anim!=null){ android.animation.ValueAnimator a=anim; anim=null; a.cancel(); } }
+        /** Dove cade la foto, senza ingrandimento. */
+        private RectF posto(Bitmap b){ float s=Math.min(getWidth()/(float)b.getWidth(),getHeight()/(float)b.getHeight()),w=b.getWidth()*s,h=b.getHeight()*s; return new RectF((getWidth()-w)/2,(getHeight()-h)/2,(getWidth()+w)/2,(getHeight()+h)/2); }
+        private float riempie(){ RectF r=posto(di(qui)); return Math.max(getWidth()/r.width(),getHeight()/r.height()); }
+        private void verso(float n,float fx,float fy){ float cx=getWidth()/2f,cy=getHeight()/2f; px=fx-cx-(fx-cx-px)*n/ing; py=fy-cy-(fy-cy-py)*n/ing; ing=n; limita(); invalidate(); }
+        private void limita(){ Bitmap b=di(qui); if(b==null) return; RectF r=posto(b); float mx=Math.max(0,(r.width()*ing-getWidth())/2),my=Math.max(0,(r.height()*ing-getHeight())/2); px=Math.max(-mx,Math.min(mx,px)); py=Math.max(-my,Math.min(my,py)); }
+        private void anima(float da,float a,float fx,float fy){ ferma(); android.animation.ValueAnimator v=anim=android.animation.ValueAnimator.ofFloat(da,a); v.setDuration(220); v.addUpdateListener(x->{ if(anim==x) verso((Float)x.getAnimatedValue(),fx,fy); }); v.start(); }
+        /** Scivola fino alla vicina, o torna al suo posto se non c'è. */
+        void cambia(int d){ int n=qui+d; if(n<0||n>=foto.size()) d=0; final int k=d; ferma(); float a=-k*(getWidth()+vuoto); android.animation.ValueAnimator v=anim=android.animation.ValueAnimator.ofFloat(tira,a); v.setDuration(Math.max(90,(long)(260*Math.min(1,Math.abs(a-tira)/Math.max(1,getWidth()))))); v.setInterpolator(new android.view.animation.DecelerateInterpolator()); v.addUpdateListener(x->{ if(anim!=x) return; tira=(Float)x.getAnimatedValue(); invalidate(); }); v.addListener(new android.animation.AnimatorListenerAdapter(){ @Override public void onAnimationEnd(android.animation.Animator x){ if(anim!=x) return; anim=null; tira=0; if(k!=0){ ing=1; px=py=0; vai(qui+k); } invalidate(); } }); v.start(); }
+        @Override public boolean onTouchEvent(MotionEvent e){ if(lavora) return true; int a=e.getActionMasked(); if(a==MotionEvent.ACTION_DOWN){ due=false; if(anim!=null){ /* toccata mentre scivola: finisce subito */ anim.end(); } } zoom.onTouchEvent(e); boolean f=gesti.onTouchEvent(e); if((a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL)&&anim==null){ if(tira!=0) cambia(Math.abs(tira)>getWidth()*.35f?tira<0?1:-1:0); else if(ing<1) dritta(); } return true; }
+        @Override protected void onSizeChanged(int w,int h,int a,int b){ dritta(); }
+        @Override protected void onDraw(Canvas c){ int W=getWidth(); for(int d=-1;d<=1;d++){ if(d!=0&&(d<0?tira<=0:tira>=0)) continue; Bitmap b=di(qui+d); if(b==null) continue; RectF r=posto(b); c.save(); c.translate(tira+d*(W+vuoto),0); if(d==0){ c.translate(W/2f+px,getHeight()/2f+py); c.scale(ing,ing); c.translate(-W/2f,-getHeight()/2f); } c.drawBitmap(b,null,r,p); c.restore(); } }
+    }
+}

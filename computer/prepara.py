@@ -3,7 +3,7 @@
 Uso: python3 computer/prepara.py CARTELLA   -> CARTELLA/java, CARTELLA/parti (icone, modelli, versione)"""
 import os,re,sys,shutil
 QUI=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FUORI=os.path.abspath(sys.argv[1]); A=QUI+'/app/src/main/'; J=A+'java/it/pepperaw/'
-VIA='Qui Fuori ScattoActivity Suggeritore Scena Ghiera Coppia CoppiaActivity VideoActivity VideoCopia Video Vivo Avvisi Lavoro Rullino Sistema_'.split()
+VIA='Qui Fuori RullinoActivity ScattoActivity Suggeritore Scena Ghiera Coppia CoppiaActivity VideoActivity VideoCopia Video Vivo Avvisi Lavoro Rullino Sistema_'.split()
 # parole: sul computer non ci sono telefono, Galleria e memoria interna
 TESTI=[('"Nessun catalogo ha le foto scelte da "','"Apri prima il catalogo da cui le hai mandate, poi riprova: qui non ci sono le foto scelte da "'),('Tutte le foto del telefono','Tutta la cartella Immagini'),('Copia nella memoria del telefono','Copia in Immagini'),('Salva: memoria, SD o Drive','Salva'),('Salva nel telefono','Salva sul computer'),
 ('Per avere i RAW, nella fotocamera del telefono scegli la modalità Pro e il formato RAW. Quelle che hai fatto sono in «Tutta la cartella Immagini».','Per avere i RAW dal telefono, nella sua fotocamera scegli la modalità Pro e il formato RAW, poi copiali qui.'),
