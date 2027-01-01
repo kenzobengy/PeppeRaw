@@ -63,7 +63,7 @@ jobs:
         timeout-minutes: 12
         run: |
           mkdir -p foto; cp app/src/androidTest/assets/{prova.dng,caffe.jpg,gatto.jpg} foto/; S=":"; [ "$RUNNER_OS" = Windows ] && S=";"
-          java -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "classi${S}prove" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; grep -q "FALLITI 0" esito.txt
+          java -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "classi${S}prove" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; echo ...; grep -n "FALLITO" esito.txt | cut -c1-300 || true; tail -n +71 esito.txt | tail -60 | cut -c1-260; cp esito.txt schermate/ || true; grep -q "FALLITI 0" esito.txt
       - name: Pacchetto
         run: |
           V=$(cut -d' ' -f1 fuori/parti/versione.txt); N=${V#V}; mkdir -p consegna
