@@ -43,6 +43,8 @@ static const float REALME[3][9]={{0.709051f,0.244026f,0.011123f,0.212225f,1.0127
   {0.675326f,0.251326f,0.037548f,0.188969f,1.007413f,-0.196382f,0.028458f,-0.564011f,1.360453f}};
 /** E' una foto per cui valgono: stesso telefono e stesso obiettivo, gli altri hanno un sensore diverso. */
 static bool realme(const Foto&f){return f.raw&&(f.info.find("realme|14 Pro+ 5G")!=std::string::npos||f.info.find("RMX5051")!=std::string::npos)&&f.focale>5.2f&&f.focale<6.f;}
+// Il profilo automatico: fra 200, 1600 e 5000 ISO mescola i due vicini; fuori da lì vale il più vicino.
+static void misto(const Foto&f,float*q){const char*s=f.info.c_str();for(int i=0;i<3&&s;i++){s=strchr(s,'|');if(s)s++;}float l=std::log2(std::max(1.f,s?(float)atof(s):0.f)),n[3]={std::log2(200.f),std::log2(1600.f),std::log2(5000.f)};int a=l<n[1]?0:1;float k=std::min(1.f,std::max(0.f,(l-n[a])/(n[a+1]-n[a])));for(int i=0;i<9;i++)q[i]=REALME[a][i]*(1-k)+REALME[a+1][i]*k;}
 static const float CODA=8.f;                       // la sorgente tiene luci fino a 8 volte il bianco
 static inline uint16_t cod(float x){return (uint16_t)(std::sqrt(cl(x/CODA,0,1))*65535.f+.5f);}
 static const float DEC=CODA/(65535.f*65535.f);
@@ -127,22 +129,35 @@ std::shared_ptr<Foto> apriPixel(const uint8_t*px,int w,int h,int st,int sp){auto
   for(int y=0;y<h;y++){const uint8_t*p=px+(size_t)y*st;uint16_t*o=&f->mip[0].d[(size_t)y*w*3];for(int x=0;x<w;x++){float v[3]={L[p[x*4]],L[p[x*4+1]],L[p[x*4+2]]},r[3];ap(M,v,r);for(int c=0;c<3;c++)o[x*3+c]=cod(invHill(r[c]));}}
   riduci(*f);rumoreStima(*f);return f;}
 bool miniatura(const uint8_t*buf,size_t n,std::vector<uint8_t>&jpg,int&flip){auto pr=std::make_unique<LibRaw>();if(pr->open_buffer((void*)buf,n)||pr->unpack_thumb())return false;flip=pr->imgdata.sizes.flip;auto&t=pr->imgdata.thumbnail;if(t.tformat!=LIBRAW_THUMBNAIL_JPEG)return false;jpg.assign((uint8_t*)t.thumb,(uint8_t*)t.thumb+t.tlength);return true;}
-// ---------- TIFF (non compresso, LZW no, deflate no) ----------
+// ---------- TIFF: a strisce o a tasselli, senza compressione, LZW o ZIP ----------
+static bool lzw(const uint8_t*b,size_t n,uint8_t*o,size_t m){std::vector<uint16_t>pre(4097);std::vector<uint8_t>ult(4097),pri(4097);std::vector<uint16_t>lun(4097);for(int i=0;i<256;i++){ult[i]=pri[i]=i;lun[i]=1;}
+  size_t p=0,q=0;uint32_t ac=0;int nb=0,w=9,nx=258,vec=-1;while(q<m){while(nb<w){if(p>=n)return false;ac=ac<<8|b[p++];nb+=8;}int c=ac>>(nb-w)&((1u<<w)-1);nb-=w;if(c==257)break;if(c==256){w=9;nx=258;vec=-1;continue;}
+    if(vec<0){if(c>255)return false;o[q++]=c;vec=c;continue;}if(c>nx||nx>4096||(c>255&&c<258))return false;
+    if(nx<4096){pre[nx]=vec;pri[nx]=pri[vec];ult[nx]=c==nx?pri[vec]:pri[c];lun[nx]=lun[vec]+1;nx++;}else if(c==nx)return false;
+    int l=lun[c],x=c;for(int i=l-1;i>=0;i--){if(q+i<m)o[q+i]=ult[x];x=pre[x];}q+=l;if(nx>=(1<<w)-1&&w<12)w++;vec=c;}return q>=m;}
+static bool sgonfia(const uint8_t*b,size_t n,uint8_t*o,size_t m){z_stream z;memset(&z,0,sizeof z);if(inflateInit(&z)!=Z_OK)return false;z.next_in=(Bytef*)b;z.avail_in=(uInt)n;z.next_out=o;z.avail_out=(uInt)m;int r=inflate(&z,Z_FINISH);size_t f=z.total_out;inflateEnd(&z);return (r==Z_STREAM_END||r==Z_BUF_ERROR||r==Z_OK)&&f==m;}
 std::shared_ptr<Foto> apriTiff(const uint8_t*b,size_t n,std::string&err){
   if(n<8||!((b[0]=='I'&&b[1]=='I')||(b[0]=='M'&&b[1]=='M'))){err="TIFF non valido";return nullptr;}bool le=b[0]=='I';
   auto u16=[&](size_t p)->uint32_t{if(p+2>n)return 0;return le?b[p]|b[p+1]<<8:b[p]<<8|b[p+1];};auto u32=[&](size_t p)->uint32_t{if(p+4>n)return 0;return le?u16(p)|u16(p+2)<<16:u16(p)<<16|u16(p+2);};
-  size_t d=u32(4);int c=u16(d);uint32_t W=0,H=0,comp=1,spp=1,bps=8,rps=0,ori=1,plan=1,phot=2;size_t so=0;int sn=0,st4=4;int sp=0;
+  if(u16(2)!=42){err="Questo TIFF è di un tipo che non so leggere (BigTIFF)";return nullptr;}
+  size_t d=u32(4);int c=u16(d);uint32_t W=0,H=0,comp=1,spp=1,bps=8,rps=0,ori=1,plan=1,phot=2,pred=1,tw=0,th=0,fmt=1;size_t so=0,co=0;uint32_t sn=0;int st4=4,ct4=4,sp=0;
   for(int i=0;i<c;i++){size_t e=d+2+i*12;int t=u16(e),ty=u16(e+2);uint32_t k=u32(e+4);uint32_t v=ty==3?u16(e+8):u32(e+8);
-    if(t==256)W=v;if(t==257)H=v;if(t==258)bps=k>2?u16(u32(e+8)):v;if(t==259)comp=v;if(t==262)phot=v;if(t==274)ori=v;if(t==277)spp=v;if(t==278)rps=v;if(t==284)plan=v;if(t==273){sn=k;st4=ty==3?2:4;so=(k*st4<=4)?e+8:u32(e+8);}
+    if(t==256)W=v;if(t==257)H=v;if(t==258)bps=k>2?u16(u32(e+8)):v;if(t==259)comp=v;if(t==262)phot=v;if(t==274)ori=v;if(t==277)spp=v;if(t==278)rps=v;if(t==284)plan=v;if(t==317)pred=v;if(t==322)tw=v;if(t==323)th=v;if(t==339)fmt=k>2?u16(u32(e+8)):v;
+    if(t==273||t==324){sn=k;st4=ty==3?2:4;so=((uint64_t)k*st4<=4)?e+8:u32(e+8);}if(t==279||t==325){ct4=ty==3?2:4;co=((uint64_t)k*ct4<=4)?e+8:u32(e+8);}
     if(t==34675){size_t o=u32(e+8);if(o+k<=n){std::string s((const char*)b+o,k);if(s.find("Adobe RGB")!=std::string::npos)sp=2;else if(s.find("P3")!=std::string::npos)sp=1;}}}
-  if(comp!=1){err="TIFF compresso: esportalo \"non compresso\"";return nullptr;}if(!W||!H||(bps!=8&&bps!=16)||plan!=1||phot>2||!sn||W>30000||H>30000){err="Tipo di TIFF non gestito";return nullptr;}if(!rps||rps>H)rps=H;
-  int B=bps/8;bool rot=ori>=5;auto f=daLineare(rot?H:W,rot?W:H,sp);float M[9];spazioP3(sp,M);std::vector<float>L(bps==8?256:65536);for(size_t i=0;i<L.size();i++)L[i]=linSp(i/(float)(L.size()-1),sp);
-  bool ko=false;
-  #pragma omp parallel for schedule(static)
-  for(int y=0;y<(int)H;y++){uint32_t s=y/rps;if((int)s>=sn){ko=true;continue;}size_t o=(st4==2?u16(so+s*2):u32(so+s*4))+(size_t)(y%rps)*W*spp*B;if(o+(size_t)W*spp*B>n){ko=true;continue;}
-    for(uint32_t x=0;x<W;x++){float v[3],r[3];for(int k=0;k<3;k++){size_t p=o+((size_t)x*spp+(spp>=3?k:0))*B;v[k]=L[B==1?b[p]:u16(p)];}ap(M,v,r);
+  const char*no=!W||!H||!sn||W>30000||H>30000||!spp||spp>16?"rovinato, o troppo grande":phot==5?"colori CMYK, da stampa":phot==8||phot==9?"colori Lab":phot==3?"colori a tavolozza":phot==6?"colori YCbCr":phot>2?"tipo di colore":fmt==3||bps==32?"32 bit":bps!=8&&bps!=16?"numero di bit":comp!=1&&comp!=5&&comp!=8&&comp!=32946?"compressione":pred>2?"compressione":phot==2&&spp<3?"tipo di colore":plan>2?"tipo":nullptr;
+  if(no){err=std::string("Questo TIFF è di un tipo che non so leggere (")+no+"). Salvalo in RGB a 8 o 16 bit, senza compressione, LZW o ZIP.";return nullptr;}
+  bool tas=tw&&th;if(tas&&(tw>30000||th>30000)){err="TIFF non valido";return nullptr;}if(!tas){tw=W;th=!rps||rps>H?H:rps;}uint32_t nx=(W+tw-1)/tw,ny=(H+th-1)/th,nc=nx*ny,pi=phot==2?3:1,cp=plan==2?pi:1,ss=plan==2?1:spp;int B=bps/8;if((uint64_t)nc*cp>sn||((uint64_t)tw*th*ss*B)>1500000000ull){err="TIFF incompleto";return nullptr;}
+  bool rot=ori>=5;auto f=daLineare(rot?H:W,rot?W:H,sp);float M[9];spazioP3(sp,M);std::vector<float>L(bps==8?256:65536);for(size_t i=0;i<L.size();i++)L[phot==0?L.size()-1-i:i]=linSp(i/(float)(L.size()-1),sp);
+  std::atomic<bool>ko{false};
+  #pragma omp parallel for schedule(dynamic)
+  for(int ch=0;ch<(int)nc;ch++){if(ko)continue;uint32_t cx=ch%nx,cy=ch/nx,rh=tas?th:std::min(th,H-cy*th);size_t riga=(size_t)tw*ss*B,tot=riga*rh;const uint8_t*pz[3];std::vector<uint8_t>bu[3];
+    for(uint32_t q=0;q<cp&&!ko;q++){size_t s=(size_t)q*nc+ch,o=st4==2?u16(so+s*2):u32(so+s*4),l=!co?(comp==1?tot:n-std::min(n,o)):ct4==2?u16(co+s*2):u32(co+s*4);if(comp==1)l=tot;if(o>=n||(comp==1&&o+l>n)){ko=true;break;}l=std::min(l,n-o);
+      if(comp==1&&pred!=2){pz[q]=b+o;continue;}bu[q].resize(tot);uint8_t*w=bu[q].data();if(comp==1)memcpy(w,b+o,tot);else if(!(comp==5?lzw(b+o,l,w,tot):sgonfia(b+o,l,w,tot))){ko=true;break;}pz[q]=w;
+      if(pred==2)for(uint32_t y=0;y<rh;y++){uint8_t*r=w+y*riga;if(B==1)for(size_t x=ss;x<riga;x++)r[x]+=r[x-ss];else for(size_t x=ss;x<(size_t)tw*ss;x++){uint8_t*a=r+x*2,*z=r+(x-ss)*2;uint32_t v=le?(a[0]|a[1]<<8)+(z[0]|z[1]<<8):(a[0]<<8|a[1])+(z[0]<<8|z[1]);if(le){a[0]=v;a[1]=v>>8;}else{a[0]=v>>8;a[1]=v;}}}}
+    if(ko)continue;for(uint32_t yy=0;yy<rh&&cy*th+yy<H;yy++){int y=cy*th+yy;for(uint32_t xx=0;xx<tw&&cx*tw+xx<W;xx++){int x=cx*tw+xx;float v[3],r[3];for(uint32_t k=0;k<3;k++){uint32_t kk=pi==3?k:0;const uint8_t*p=plan==2?pz[kk]+yy*riga+(size_t)xx*B:pz[0]+yy*riga+((size_t)xx*spp+kk)*B;v[k]=L[B==1?p[0]:le?p[0]|p[1]<<8:p[0]<<8|p[1]];}ap(M,v,r);
       int X=x,Y=y;switch(ori){case 2:X=W-1-x;break;case 3:X=W-1-x;Y=H-1-y;break;case 4:Y=H-1-y;break;case 5:X=y;Y=x;break;case 6:X=H-1-y;Y=x;break;case 7:X=H-1-y;Y=W-1-x;break;case 8:X=y;Y=W-1-x;break;}
-      uint16_t*q=&f->mip[0].d[((size_t)Y*f->w+X)*3];for(int k=0;k<3;k++)q[k]=cod(invHill(r[k]));}}
+      uint16_t*q=&f->mip[0].d[((size_t)Y*f->w+X)*3];for(int k=0;k<3;k++)q[k]=cod(invHill(r[k]));}}}
   if(ko){err="TIFF incompleto";return nullptr;}riduci(*f);rumoreStima(*f);return f;}
 // ---------- geometria ----------
 struct Geo{double FW,FH,x0,y0,W,H,ca,sa,RW,RH;int r90;bool fl;double sw,sh,k,cr,cb;std::shared_ptr<Campo>w1,w2;float kf=0;double M=1;};
@@ -223,7 +238,7 @@ static void faiToni(const Foto&f,const float*P,Toni&T){T.mix=f.raw?.5f:0;float c
 struct Mappe{int w,h;VF A,B,Y,V;bool loc,chi,fos;double s;};
 struct Prep{float M[9];Toni T;float hl,sh;float Ylum[2*0+1];bool lumCur;const float*P;float vig;};
 static void prepara(const Foto&f,const float*P,Prep&q){q.P=P;float g[3]={1,1,1};if(std::fabs(P[KELVIN])>0&&(std::fabs(P[KELVIN]-f.kelvin0)>.5f||std::fabs(P[TINTA]-f.tinta0)>.01f)){float a[3],b[3];neutro(f,f.kelvin0,f.tinta0,a);neutro(f,P[KELVIN],P[TINTA],b);for(int i=0;i<3;i++)g[i]=a[i]/b[i];}
-  float mr[9];const float*cm=f.cam2p3;int np=(int)P[PROF];if(np>=6&&np<=8&&realme(f)){float ip[9];inv3(P3_XYZ50,ip);mul3(ip,REALME[np-6],mr);cm=mr;}
+  float mr[9];const float*cm=f.cam2p3;int np=(int)P[PROF];if(np>=6&&np<=9&&realme(f)){float ip[9],q[9];if(np<9)std::copy(REALME[np-6],REALME[np-6]+9,q);else misto(f,q);inv3(P3_XYZ50,ip);mul3(ip,q,mr);cm=mr;}
   float e=std::pow(2.f,P[ESP]);for(int i=0;i<3;i++)for(int j=0;j<3;j++)q.M[i*3+j]=cm[i*3+j]*g[j]*e;faiToni(f,P,q.T);q.hl=std::max(0.f,-P[ALTE])/100;q.sh=std::max(0.f,P[OMBRE])/100;q.lumCur=false;for(int i=0;i<NCUR;i++)if(std::fabs(P[CURVE+NCUR+i]-i/(float)(NCUR-1))>1e-4f)q.lumCur=true;}
 static inline float evLoc(float b,float hl,float sh){float t=(b+3.6f)/2.6f;t=t<0?0:(t>1?1:t);float h=t*t*(3-2*t);float k=b+.9f;k=k<0?0:(k>3?3:k);float u=(-2.f-b)/3.6f;u=u<0?0:(u>1?1:u);float z=u*u*(3-2*u);return -hl*(1.0f*h+.45f*k)+sh*(1.75f-.45f*sh)*z;}
 static void vignetta(const Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W,int H,Pl&p){float v=P[VIGN]/100,c=P[CAD_LUCE]/100;if(v==0&&c==0)return;
@@ -267,7 +282,7 @@ static void dettaglio(const Foto&f,const Prep&q,const Mappe&m,double s,int X,int
 struct Col{int prof=0;bool sel=false;float a[9],ia[9];float h[361][3];bool hsl,inc,ruote,bn,qual;float bw[361];};
 static const float HC8[8]={25,55,105,142,195,258,300,345};
 static inline float pesoColore(float h,float C,float h0,float am,float sf){float d=std::fabs(h-h0);if(d>180)d=360-d;return (1-sst(am,am+std::max(1.f,sf),d))*sst(.012f,.035f,C);}
-static void preparaCol(const float*P,Col&c){c.prof=(int)P[PROF];c.sel=P[MOSTRA_COL]>0;for(int i=0;i<NCOL;i++)c.sel|=P[COL4+i*CN]>0;float t[9];mul3(OKM,P3_XYZ65,t);memcpy(c.a,t,36);inv3(t,c.ia);c.hsl=false;for(int i=0;i<24;i++)if(P[HSL+i]!=0)c.hsl=true;c.inc=P[INC_ON]>0;c.ruote=false;for(int i=0;i<11;i++)if((i==1||i==3||i==4||i==6||i==7||i==9||i==10)&&P[RUOTE+i]!=0)c.ruote=true;c.bn=P[BN]>0;
+static void preparaCol(const float*P,Col&c){c.prof=P[PROF]>5?0:(int)P[PROF];c.sel=P[MOSTRA_COL]>0;for(int i=0;i<NCOL;i++)c.sel|=P[COL4+i*CN]>0;float t[9];mul3(OKM,P3_XYZ65,t);memcpy(c.a,t,36);inv3(t,c.ia);c.hsl=false;for(int i=0;i<24;i++)if(P[HSL+i]!=0)c.hsl=true;c.inc=P[INC_ON]>0;c.ruote=false;for(int i=0;i<11;i++)if((i==1||i==3||i==4||i==6||i==7||i==9||i==10)&&P[RUOTE+i]!=0)c.ruote=true;c.bn=P[BN]>0;
   static const float BC[6]={25,105,142,195,258,335};auto peso=[](const float*C,int n,float g,float*w){for(int i=0;i<n;i++)w[i]=0;for(int i=0;i<n;i++){float a=C[i],b=C[(i+1)%n];if(b<=a)b+=360;float x=g;if(x<a)x+=360;if(x>=a&&x<b){float k=(x-a)/(b-a);k=k*k*(3-2*k);w[i]=1-k;w[(i+1)%n]=k;return;}}};
   for(int g=0;g<=360;g++){float w[8];peso(HC8,8,g%360,w);for(int k=0;k<3;k++){float s=0;for(int i=0;i<8;i++)s+=w[i]*P[HSL+i*3+k];c.h[g][k]=s;}peso(BC,6,g%360,w);float s=0;for(int i=0;i<6;i++)s+=w[i]*P[BN_R+i];c.bw[g]=s;}
   c.qual=c.prof>0||c.sel||c.hsl||c.inc||c.ruote||c.bn||P[SAT]!=0||P[ALONI]>0||P[PELLE]>0||(P[CHI]>0&&P[CHI_MET]==1);}
