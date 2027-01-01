@@ -11,7 +11,7 @@ static void ok(OrtStatus*s){if(s){std::string m=A->GetErrorMessage(s);A->Release
 #ifndef FOTOLUCE_PC
 static void*apriOrt(){return dlopen("libonnxruntime.so",RTLD_NOW);}
 #endif
-static bool avvia(std::string&err){if(A)return true;void*h=apriOrt();if(!h){err=std::string("Riconoscimento non disponibile: ")+dlerror();return false;}
+static std::mutex primo;static bool avvia(std::string&err){std::lock_guard<std::mutex>g1(primo);if(A)return true;void*h=apriOrt();if(!h){err=std::string("Riconoscimento non disponibile: ")+dlerror();return false;}
   auto g=(const OrtApiBase*(*)())dlsym(h,"OrtGetApiBase");if(!g){err="Libreria di riconoscimento non valida";return false;}const OrtApi*a=g()->GetApi(16);if(!a){err="Versione della libreria non adatta";return false;}A=a;ok(A->CreateEnv(ORT_LOGGING_LEVEL_ERROR,"peppe",&env));return true;}
 struct Rete{OrtSession*s=nullptr;std::vector<std::string>in,out;OrtMemoryInfo*mi=nullptr;
   Rete(const Blob&b,int fili){OrtSessionOptions*o;ok(A->CreateSessionOptions(&o));A->SetIntraOpNumThreads(o,fili);A->DisableCpuMemArena(o);A->DisableMemPattern(o);auto*st=A->CreateSessionFromArray(env,b.p,b.n,o,&s);A->ReleaseSessionOptions(o);ok(st);
@@ -21,6 +21,11 @@ struct Rete{OrtSession*s=nullptr;std::vector<std::string>in,out;OrtMemoryInfo*mi
   std::vector<std::vector<float>> vai(std::vector<float>&x,std::vector<int64_t>d,int64_t lato=0){OrtValue*v[2]={nullptr,nullptr};ok(A->CreateTensorWithDataAsOrtValue(mi,&x[0],x.size()*4,&d[0],d.size(),ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&v[0]));int64_t u=1;int n=1;if(lato){ok(A->CreateTensorWithDataAsOrtValue(mi,&lato,8,&u,1,ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64,&v[1]));n=2;}
     std::vector<const char*>a,b;for(auto&q:in)a.push_back(q.c_str());for(auto&q:out)b.push_back(q.c_str());std::vector<OrtValue*>o(out.size(),nullptr);auto*st=A->Run(s,nullptr,&a[0],(const OrtValue*const*)v,n,&b[0],b.size(),&o[0]);for(auto*q:v)if(q)A->ReleaseValue(q);ok(st);
     std::vector<std::vector<float>>r;for(auto*q:o){OrtTensorTypeAndShapeInfo*t;ok(A->GetTensorTypeAndShape(q,&t));size_t k;A->GetTensorShapeElementCount(t,&k);A->ReleaseTensorTypeAndShapeInfo(t);float*p;ok(A->GetTensorMutableData(q,(void**)&p));r.emplace_back(p,p+k);A->ReleaseValue(q);}return r;}};
+// ---------- riduzione del rumore ----------
+std::shared_ptr<void> apriRumore(const Blob&b,std::string&err){if(!b.p){err="Manca la rete";return nullptr;}try{if(!avvia(err))return nullptr;return std::make_shared<Rete>(b,1);}catch(std::exception&e){err=e.what();return nullptr;}}
+/** x: 1x3x256x256, entra sporco ed esce pulito. Si puo' chiamare da piu' fili insieme. */
+bool giraRumore(void*q,float*x,float cond){Rete&r=*(Rete*)q;const int N=256;int64_t d[4]={1,3,N,N},u[2]={1,1};OrtValue*v[2]={nullptr,nullptr},*o=nullptr;ok(A->CreateTensorWithDataAsOrtValue(r.mi,x,(size_t)3*N*N*4,d,4,ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&v[0]));ok(A->CreateTensorWithDataAsOrtValue(r.mi,&cond,4,u,2,ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&v[1]));
+  const char*ni[2]={"input","cond"},*no[1]={"output"};auto*st=A->Run(r.s,nullptr,ni,(const OrtValue*const*)v,2,no,1,&o);for(auto*z:v)A->ReleaseValue(z);ok(st);float*p;ok(A->GetTensorMutableData(o,(void**)&p));memcpy(x,p,(size_t)3*N*N*4);A->ReleaseValue(o);return true;}
 struct Img{int w,h;std::vector<uint8_t>d;};
 static Img piccola(const Img&a,int w,int h){Img o{w,h,std::vector<uint8_t>((size_t)w*h*4)};
   #pragma omp parallel for schedule(static)

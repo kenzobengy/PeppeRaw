@@ -97,13 +97,16 @@ static void rumoreStima(Foto&f){ // MAD dei dettagli piu' fini, sul quarto di bl
     for(int y=by;y<by+B;y++)for(int x=bx;x<bx+B;x++){const uint16_t*p=&m.d[((size_t)y*m.w+x)*3],*q=p+3,*r=p+3*m.w,*s=r+3;float g=(p[1]-q[1]-r[1]+s[1])/65535.f*.5f,k=((p[0]-p[1])-(q[0]-q[1])-(r[0]-r[1])+(s[0]-s[1]))/65535.f*.5f;d.push_back(std::fabs(g));e.push_back(std::fabs(k));med+=p[1];}
     (void)a;med/=B*B*65535.f;if(med<.03f||med>.33f)continue;std::nth_element(d.begin(),d.begin()+d.size()/2,d.end());std::nth_element(e.begin(),e.begin()+e.size()/2,e.end());sL.push_back(d[d.size()/2]*1.48f);sC.push_back(e[e.size()/2]*1.48f);}
   auto q=[](std::vector<float>&v){if(v.empty())return 0.f;std::nth_element(v.begin(),v.begin()+v.size()/5,v.end());return v[v.size()/5];};f.sigmaL=q(sL);f.sigmaC=q(sC);}
-std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err){
+static bool tutto(int fd,const void*b,size_t n,bool scr){char*p=(char*)b;while(n){ssize_t k=scr?write(fd,p,n):read(fd,p,n);if(k<0&&errno==EINTR)continue;if(k<=0)return false;p+=k;n-=k;}return true;}
+#include "rumore.inc"
+std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err,const uint8_t*rum,size_t nr,int64_t orma,int ai){
   auto pr=std::make_unique<LibRaw>();LibRaw&R=*pr;auto&O=R.imgdata.params;O.use_camera_wb=1;O.output_color=0;O.output_bps=16;O.no_auto_bright=1;O.gamm[0]=O.gamm[1]=1;O.highlight=2;O.user_flip=-1;O.use_camera_matrix=1;
   int e=R.open_buffer((void*)buf,n);if(e){err=std::string("File non riconosciuto: ")+libraw_strerror(e);return nullptr;}
   bool xt=R.imgdata.idata.filters==9; int q[3]={xt?3:11,xt?3:12,xt?0:3};O.user_qual=q[resa<0?0:(resa>2?2:resa)];O.med_passes=resa==1?(xt?2:1):(resa==2?2:0);
   if((e=R.unpack())){err=std::string("Non riesco a leggere il RAW: ")+libraw_strerror(e);return nullptr;}
+  if(ai>0&&!mettiRumore(R,rum,nr,orma,cl(ai/100.f,0,1)))ai=0;
   if((e=R.dcraw_process())){err=std::string("Sviluppo non riuscito: ")+libraw_strerror(e);return nullptr;}
-  auto f=std::make_shared<Foto>();f->raw=true;f->resa=resa;auto&S=R.imgdata.sizes;auto&C=R.imgdata.color;int iw=S.iwidth,ih=S.iheight,fl=S.flip;
+  auto f=std::make_shared<Foto>();f->raw=true;f->resa=resa;f->ai=ai;auto&S=R.imgdata.sizes;auto&C=R.imgdata.color;int iw=S.iwidth,ih=S.iheight,fl=S.flip;
   f->w=(fl&4)?ih:iw;f->h=(fl&4)?iw:ih;f->mip.emplace_back();Livello&m=f->mip[0];m.w=f->w;m.h=f->h;m.d.resize((size_t)m.w*m.h*3);
   float pm[3]={C.pre_mul[0],C.pre_mul[1],C.pre_mul[2]};float mn=std::min({pm[0],pm[1],pm[2]}),mx=std::max({pm[0],pm[1],pm[2]});float gain=mx/mn/65535.f; // highlight=2 normalizza sul massimo
   uint16_t lut[65536];for(int i=0;i<65536;i++)lut[i]=cod(i*gain);

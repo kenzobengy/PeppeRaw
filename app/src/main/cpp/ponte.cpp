@@ -29,6 +29,12 @@ F(jlong,apri)(JNIEnv*e,jclass,jint fd,jint resa,jboolean tiff){try{File_ f(fd);s
 F(jlong,daBitmap)(JNIEnv*e,jclass,jobject b,jint sp){AndroidBitmapInfo i;void*p;if(AndroidBitmap_getInfo(e,b,&i)||i.format!=ANDROID_BITMAP_FORMAT_RGBA_8888||AndroidBitmap_lockPixels(e,b,&p)){lancia(e,"Immagine non leggibile");return 0;}jlong r=0;try{r=(jlong)new FotoP(apriPixel((uint8_t*)p,i.width,i.height,i.stride,sp));}catch(...){lancia(e,"Memoria insufficiente");}AndroidBitmap_unlockPixels(e,b);return r;}
 // impronta dell'originale: se il file cambia, l'anteprima non vale piu'
 static int64_t orma(int fd){struct stat s;if(fd<0||fstat(fd,&s)||s.st_size<=0)return 0;return (int64_t)s.st_size*1000003+(int64_t)s.st_mtime;}
+F(jlong,apriConRumore)(JNIEnv*e,jclass,jint fd,jint resa,jint fr,jint ai){try{File_ f(fd),g(fr);std::string er;FotoP r=apriRaw(f.p,f.n,resa,er,g.p,g.n,orma(fd),ai);if(!r){lancia(e,er.c_str());return 0;}return (jlong)new FotoP(r);}catch(std::bad_alloc&){lancia(e,"Memoria insufficiente per questa foto");}catch(std::exception&x){lancia(e,x.what());}catch(...){lancia(e,"Errore nella lettura della foto");}return 0;}
+static Blob retta(JNIEnv*e,jobject b){Blob x;if(b){x.p=e->GetDirectBufferAddress(b);x.n=(size_t)e->GetDirectBufferCapacity(b);}return x;}
+F(jstring,riduciRumore)(JNIEnv*e,jclass,jint fd,jobject a,jobject x,jint fili,jint fo){std::string er;bool ok=false;try{File_ f(fd);ok=riduciRumore(f.p,f.n,retta(e,a),retta(e,x),fili,orma(fd),fo,er);}catch(std::bad_alloc&){er="Memoria insufficiente per questa foto";}catch(std::exception&z){er=z.what();}catch(...){er="Non riuscito";}for(char&c:er)if((unsigned char)c<32||(unsigned char)c>126)c=' ';return ok?nullptr:e->NewStringUTF(er.empty()?"Non riuscito":er.c_str());}
+F(jint,rumoreAvanti)(JNIEnv*,jclass){int t=rumTot;return t>0?(int)(1000LL*rumFatto/t):0;}
+F(void,rumoreFerma)(JNIEnv*,jclass,jboolean s){rumStop=s;}
+F(jint,rumoreDi)(JNIEnv*,jclass,jlong h){return h?(**(FotoP*)h).ai:0;}
 F(jboolean,salvaAnteprima)(JNIEnv*,jclass,jlong h,jint lato,jint fo,jint fd){try{auto a=anteprima(**(FotoP*)h,lato);return a&&scriviAnteprima(*a,lato,orma(fo),fd);}catch(...){return false;}}
 F(jlong,apriAnteprima)(JNIEnv*,jclass,jint fd,jint fo,jint lato){try{File_ f(fd);auto r=leggiAnteprima(f.p,f.n,lato,orma(fo));return r?(jlong)new FotoP(r):0;}catch(...){return 0;}}
 F(jint,ridotta)(JNIEnv*,jclass,jlong h){auto&f=**(FotoP*)h;return piena(f)?0:std::max(f.mip[0].w,f.mip[0].h);}

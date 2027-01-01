@@ -8,6 +8,11 @@ public final class Motore {
     static { System.loadLibrary("pepperaw"); }
     private Motore(){}
     public static native long apri(int fd,int resa,boolean tiff) throws IOException;
+    /** Come apri, mescolando i punti già ripuliti dalla rete: ai da 1 a 100. Se il file non è di questa foto si sviluppa il RAW com'è. */
+    public static native long apriConRumore(int fd,int resa,int fdRumore,int ai) throws IOException;
+    /** Ripulisce i punti del sensore e li scrive in fdFuori. null se è andata bene, altrimenti il motivo. */
+    public static native String riduciRumore(int fd,java.nio.ByteBuffer rete,java.nio.ByteBuffer reteX,int fili,int fdFuori);
+    /** Millesimi fatti. */ public static native int rumoreAvanti(); public static native void rumoreFerma(boolean si); /** La quantità con cui è stata aperta. */ public static native int rumoreDi(long h);
     public static native long daBitmap(Bitmap b,int spazio) throws IOException;
     /** Scrive l'anteprima di lavoro; false se la foto è già più piccola o se la scrittura non riesce. */
     public static native boolean salvaAnteprima(long h,int lato,int fdOriginale,int fd);

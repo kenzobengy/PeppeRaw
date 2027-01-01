@@ -6,6 +6,7 @@
 #include <memory>
 #include <array>
 #include <mutex>
+#include <atomic>
 #include <thread>
 #include <stdexcept>
 namespace peppe {
@@ -53,7 +54,7 @@ struct Campo { int w=0,h=0; std::vector<float> d; };                // spostamen
 struct Scontorno { int w=0,h=0; std::vector<uint8_t> a; int bw=0,bh=0; std::vector<float> B,F; };
 struct Tela { int w=0,h=0; std::vector<float> d; };
 struct Foto {
-  int w=0,h=0,resa=1; bool raw=false; float cam2p3[9]; float xyz2cam[9]; float kelvin0=5500,tinta0=0; float sigmaL=0,sigmaC=0;
+  int w=0,h=0,resa=1,ai=0; bool raw=false; float cam2p3[9]; float xyz2cam[9]; float kelvin0=5500,tinta0=0; float sigmaL=0,sigmaC=0;
   std::string info; std::vector<Livello> mip; std::vector<Maschera> masch; std::mutex mx;
   struct Toppa{int x,y,w,h;std::vector<uint16_t> d;}; std::vector<Toppa> toppe; int giroToppe=0; struct Fatta{unsigned long long chiave;Toppa t;}; std::vector<Fatta> fatte; std::shared_ptr<Persona> persTutta;
   float focale=0,diaframma=0,sensore=36;                              // mm; sensore = lato lungo
@@ -64,7 +65,10 @@ struct Foto {
   std::vector<float> chiaveTela; std::shared_ptr<Tela> tela,contro,parete,volume; const void*volDa=nullptr; std::vector<float> chiaveLuce,chiaveVol;
   struct Fin{int w=0,h=0;std::vector<float> d;const void*di=nullptr,*sc=nullptr;bool pelle=false;}; std::shared_ptr<Fin> fin; Maschera finPen[8]; struct Segno{float r,m,dx,dy;std::vector<float> xy;}; std::shared_ptr<std::vector<Segno>> segni; // pelle, dove cade la luce, pennelli della Finitura
 };
-std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err);
+std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err,const uint8_t*rum=nullptr,size_t nr=0,int64_t orma=0,int ai=0);
+// riduzione del rumore con la rete: scrive in fd i punti del sensore ripuliti
+bool riduciRumore(const uint8_t*buf,size_t n,const Blob&rete,const Blob&retex,int fili,int64_t orma,int fd,std::string&err); extern std::atomic<int> rumFatto,rumTot; extern std::atomic<bool> rumStop;
+std::shared_ptr<void> apriRumore(const Blob&rete,std::string&err); bool giraRumore(void*r,float*x,float cond);
 std::shared_ptr<Foto> apriPixel(const uint8_t*rgba,int w,int h,int stride,int spazio);          // JPEG e simili
 std::shared_ptr<Foto> apriTiff(const uint8_t*buf,size_t n,std::string&err);
 // anteprima di lavoro: stessa foto, meno punti; w e h restano quelli dell'originale
