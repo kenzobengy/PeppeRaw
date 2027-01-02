@@ -41,6 +41,7 @@ F(jint,ridotta)(JNIEnv*,jclass,jlong h){auto&f=**(FotoP*)h;return piena(f)?0:std
 F(void,completa)(JNIEnv*,jclass,jlong h,jlong k){completa(**(FotoP*)h,**(FotoP*)k);}
 F(void,chiudi)(JNIEnv*,jclass,jlong h){delete (FotoP*)h;}
 F(jstring,info)(JNIEnv*e,jclass,jlong h){auto&f=**(FotoP*)h;std::string s;for(unsigned char c:f.info)s+=(c<32||c>126)?'?':(char)c;return e->NewStringUTF(s.c_str());}
+F(jstring,lente)(JNIEnv*e,jclass,jlong h){if(!h)return e->NewStringUTF("");auto&f=**(FotoP*)h;return e->NewStringUTF(f.lente.c?f.lente.nome.c_str():"");}
 F(jfloatArray,dati)(JNIEnv*e,jclass,jlong h){auto&f=**(FotoP*)h;float v[6]={(float)f.w,(float)f.h,f.kelvin0,f.tinta0,f.raw?1.f:0.f,f.sigmaL};auto a=e->NewFloatArray(6);e->SetFloatArrayRegion(a,0,6,v);return a;}
 F(jintArray,misure)(JNIEnv*e,jclass,jlong h,jfloatArray P){Fl p(e,P);int v[2];misure(**(FotoP*)h,p.p,v[0],v[1]);auto a=e->NewIntArray(2);e->SetIntArrayRegion(a,0,2,v);return a;}
 #ifndef FOTOLUCE_PC

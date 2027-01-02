@@ -23,7 +23,7 @@ public final class Motore {
     /** Mette i punti del RAW intero al posto dell'anteprima; "intera" resta da chiudere. I cerotti vanno rifatti. */
     public static native void completa(long h,long intera);
     public static native void chiudi(long h);
-    public static native String info(long h);
+    public static native String info(long h); /** Il nome dell'obiettivo che si sa correggere, vuoto se non c'è. */ public static native String lente(long h);
     /** larghezza, altezza, kelvin e tinta di scatto, è un RAW, rumore */
     public static native float[] dati(long h);
     public static native int[] misure(long h,float[] p);

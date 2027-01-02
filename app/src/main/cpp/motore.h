@@ -14,7 +14,10 @@ namespace peppe {
 enum { ESP=0,CON,LUM,SAT,ALTE,OMBRE,BIANCO,NERO,CHI,CHI_MET,STR,KELVIN,TINTA,FOSCHIA,VIGN,NIT,NIT_RAG,NIT_SOG,
        RUM_L,RUM_DET,RUM_C,GRANA,GRANA_DIM,PROT_PELLE,PELLE,PELLE_TRAMA,BN,BN_R, HSL=33, RUOTE=57,
        INC_H=68,INC_UH,INC_US,INC_UL,INC_DH,INC_DS,INC_DL,INC_ON, LIV_LO=76,LIV_G,LIV_HI,LIV_OLO,LIV_OHI,
-       DIST=81,CA_R,CA_B,CAD_LUCE, ROT90=85,FLIP,ANGOLO,CROP, SPAZIO=92,ALONI=93,INC_S=94, CURVE=100, NCUR=33,
+       DIST=81,CA_R,CA_B,CAD_LUCE, ROT90=85,FLIP,ANGOLO,CROP, SPAZIO=92,ALONI=93,INC_S=94,
+       STILE=95,        // stile colore: 0 Naturale 4 Lineare 10 Standard 11 Ritratto 12 Paesaggio 13 Vivace 14 Neutro 15 Piatto 21-26 Pellicole 30-33 bianco e nero (senza filtro, giallo, rosso, verde)
+       OTT_ON=96,       // correzione dell'obiettivo accesa
+       CURVE=100, NCUR=33,
        // fino a 4 visi, ognuno con i suoi valori
        VIS=265,VN=36,NVISI=4, R_BORSE=0,R_OMBRA,R_MACCHIE,R_UNIF,R_TRAMA,R_CONT,R_IR_S,R_IR_D,R_SC_S,R_SC_D,R_DENTI,R_FORZA,
        O_GR_S=12,O_AL_S,O_LA_S,O_IN_S,O_GR_D,O_AL_D,O_LA_D,O_IN_D,O_DIST,N_AL,N_LA,B_SORR,B_LA,B_AL,B_SUP,B_INF,V_FRONTE,V_MENTO,V_MAND,V_LA,V_AL,R_IC_S,R_IC_D, // R_IC: colore dell'iride
@@ -53,7 +56,10 @@ struct Persona { int w=0,h=0; std::vector<uint8_t> d; double area=0; std::vector
 struct Campo { int w=0,h=0; std::vector<float> d; };                // spostamenti di Fluidifica, in unita' del lato lungo
 struct Scontorno { int w=0,h=0; std::vector<uint8_t> a; int bw=0,bh=0; std::vector<float> B,F; };
 struct Tela { int w=0,h=0; std::vector<float> d; };
+/** Correzione dell'obiettivo: undici nodi dal centro all'angolo. */
+struct Lente { bool c=false; float d[11],r[11],b[11],v[11],sc=1; std::string nome; };
 struct Foto {
+  Lente lente; float luce=0; // luce: stop in piu' che la macchina dava per scontati (Fuji ad alti ISO)
   int w=0,h=0,resa=1,ai=0; bool raw=false; float cam2p3[9]; float xyz2cam[9]; float kelvin0=5500,tinta0=0; float sigmaL=0,sigmaC=0;
   std::string info; std::vector<Livello> mip; std::vector<Maschera> masch; std::mutex mx;
   struct Toppa{int x,y,w,h;std::vector<uint16_t> d;}; std::vector<Toppa> toppe; int giroToppe=0; struct Fatta{unsigned long long chiave;Toppa t;}; std::vector<Fatta> fatte; std::shared_ptr<Persona> persTutta;
