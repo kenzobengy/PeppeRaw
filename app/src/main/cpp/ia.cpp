@@ -26,6 +26,10 @@ std::shared_ptr<void> apriRumore(const Blob&b,std::string&err){if(!b.p){err="Man
 /** x: 1x3x256x256, entra sporco ed esce pulito. Si puo' chiamare da piu' fili insieme. */
 bool giraRumore(void*q,float*x,float cond){Rete&r=*(Rete*)q;const int N=256;int64_t d[4]={1,3,N,N},u[2]={1,1};OrtValue*v[2]={nullptr,nullptr},*o=nullptr;ok(A->CreateTensorWithDataAsOrtValue(r.mi,x,(size_t)3*N*N*4,d,4,ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&v[0]));ok(A->CreateTensorWithDataAsOrtValue(r.mi,&cond,4,u,2,ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&v[1]));
   const char*ni[2]={"input","cond"},*no[1]={"output"};auto*st=A->Run(r.s,nullptr,ni,(const OrtValue*const*)v,2,no,1,&o);for(auto*z:v)A->ReleaseValue(z);ok(st);float*p;ok(A->GetTensorMutableData(o,(void**)&p));memcpy(x,p,(size_t)3*N*N*4);A->ReleaseValue(o);return true;}
+// ---------- reti tenute aperte per nome (etichette, persone, foto piccole) ----------
+static std::mutex lib;static std::vector<std::pair<std::string,std::shared_ptr<Rete>>> aperte;
+bool reteLibera(const std::string&chi,const Blob&b,std::vector<float>&x,const std::vector<int64_t>&d,int fili,std::vector<std::vector<float>>&fuori,std::string&err){try{if(!avvia(err))return false;std::shared_ptr<Rete>r;{std::lock_guard<std::mutex>g(lib);for(auto&q:aperte)if(q.first==chi)r=q.second;}if(!r){if(!b.p){err="Manca la rete";return false;}r=std::make_shared<Rete>(b,fili);std::lock_guard<std::mutex>g(lib);aperte.push_back({chi,r});}fuori=r->vai(x,d);return true;}catch(std::exception&e){err=e.what();return false;}}
+void scordaRete(const std::string&chi){std::shared_ptr<Rete>via;std::lock_guard<std::mutex>g(lib);for(size_t i=0;i<aperte.size();i++)if(aperte[i].first==chi){via=aperte[i].second;aperte.erase(aperte.begin()+i);break;}}
 struct Img{int w,h;std::vector<uint8_t>d;};
 static Img piccola(const Img&a,int w,int h){Img o{w,h,std::vector<uint8_t>((size_t)w*h*4)};
   #pragma omp parallel for schedule(static)

@@ -95,6 +95,8 @@ bool cerotto(Foto&f,float su,float sv,float raggio); void togliCerotti(Foto&f,in
 int nCerotti(const Foto&f);
 std::vector<uint8_t> icc(int spazio);
 void neutri(float*P);                                               // tutti i parametri a riposo
+/** Una rete qualunque, tenuta aperta sotto il suo nome: entra un blocco di numeri, escono tutti i risultati. */
+bool reteLibera(const std::string&chi,const Blob&rete,std::vector<float>&x,const std::vector<int64_t>&d,int fili,std::vector<std::vector<float>>&fuori,std::string&err);void scordaRete(const std::string&chi);
 bool ricostruisci(const Blob&rete,int N,const uint8_t*in,const uint8_t*via,std::vector<uint8_t>&out,std::string&err);
 bool togli(Foto&f,const Blob&rete,int w,int h,const uint8_t*masc,int variante,float opac,std::string&err); // persona o oggetto via, lo sfondo si ricostruisce
 bool scena(const Blob&rete,const uint32_t*q,int w,int h,float*fuori,std::string&err);

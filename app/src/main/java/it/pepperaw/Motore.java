@@ -41,6 +41,7 @@ public final class Motore {
     // ----- persona, livelli e sfondo -----
     /** null se riuscita, altrimenti il motivo. */
     /** Mille probabilità su che cosa c'è nell'immagine, o null. */
+    /** Una rete tenuta aperta sotto il suo nome; il modello serve solo la prima volta. */ static native float[][] rete(String chi,java.nio.ByteBuffer modello,float[] x,long[] misure,int fili) throws IOException; static native void scordaRete(String chi);
     static native float[] scena(java.nio.ByteBuffer rete,int[] q,int w,int h);
     public static native String analizza(long h,java.nio.ByteBuffer persona,java.nio.ByteBuffer trova,java.nio.ByteBuffer viso,java.nio.ByteBuffer iride,int lato);
     public static native byte[] persona(long h);
