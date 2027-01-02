@@ -1,0 +1,5 @@
+finito 0
+esito 0
+
+FotoLuce.exe                  6964 Console                    2      7,720 K
+FotoLuce.exe                  3200 Console                    2     87,136 K
