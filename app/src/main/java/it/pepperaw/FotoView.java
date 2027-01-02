@@ -42,6 +42,10 @@ public class FotoView extends View {
     /** 1 = un punto della foto per ogni punto dello schermo. */
     public void porta(float v){ if(h==0) return; if(v<=zAdatta()*1.005f&&v<1){ libera(v); return; } zooma(v/z,mx(),my()); richiedi(false); }
     /** Anche più piccola dello schermo, se lo si chiede. */ private void libera(float v){ adatta=false; z=Math.max(.02f,v); cx=OW/2f; cy=OH/2f; invalidate(); richiedi(false); }
+    /** La parte di foto che si vede, 0..1; può uscire dai bordi. */ RectF finestra(){ return new RectF(U(0),V(0),U(getWidth()-lato),V(getHeight()-sotto)); }
+    /** Mostra proprio questa parte. */ void finestra(RectF r){ if(h==0) return; adatta=false; z=Math.max(zAdatta(),Math.min(4,Math.min((getWidth()-lato)/(r.width()*OW),(getHeight()-sotto)/(r.height()*OH)))); cx=r.centerX()*OW; cy=r.centerY()*OH; limita(); invalidate(); richiedi(true); }
+    void centra(float u,float v){ if(h==0||adatta) return; cx=u*OW; cy=v*OH; limita(); invalidate(); richiedi(true); }
+    /** Chiamata quando lo sviluppo pieno è sullo schermo. */ Runnable resa;
     public boolean intero(){ return adatta; }
     public void adatta(){ adatta=true; centra(); richiedi(false); }
     private void zooma(float k,float fx,float fy){ float a=zAdatta(),nz=Math.max(Math.min(a,k>1?z:a),Math.min(Math.max(4,a*2),z*k)); float px=(fx-mx())/z+cx,py=(fy-my())/z+cy; z=nz; cx=px-(fx-mx())/z; cy=py-(fy-my())/z; adatta=z<=a*1.005f; limita(); invalidate(); }
@@ -58,7 +62,7 @@ public class FotoView extends View {
     private void giro(){ while(sporco||poi){ if(!sporco){ poi=false; bozza=false; } sporco=false; dal=android.os.SystemClock.uptimeMillis(); ui.postDelayed(this::invalidate,450); postInvalidate(); final long hh=h; if(hh==0) break; final boolean b=bozza; float zz=z,x=cx,y=cy; final float mm=my(),mo=mx(); int vw=getWidth(),vh=getHeight(),ow=OW,oh=OH; float[] P=f.p(),L=f.l(); double s=Math.min(1,zz); if(b) s*=Math.min(qb,s<.7?.62f:.72f); if(s*Math.max(ow,oh)<64) break; final double s2=s;
             int W=(int)Math.max(1,Math.floor(ow*s)),H=(int)Math.max(1,Math.floor(oh*s)); int x0=(int)Math.max(0,Math.floor((x-mo/zz)*s)),y0=(int)Math.max(0,Math.floor((y-mm/zz)*s)),x1=(int)Math.min(W,Math.ceil((x+(vw-mo)/zz)*s)+1),y1=(int)Math.min(H,Math.ceil((y+(vh-mm)/zz)*s)+1); if(x1<=x0||y1<=y0) break;
             Bitmap o; try{ o=Bitmap.createBitmap(x1-x0,y1-y0,Bitmap.Config.ARGB_8888); }catch(OutOfMemoryError e){ break; } final int vis=f.vista(); final Base ba=new Base(x0/s,y0/s,x1/s,y1/s); ba.s=Motore.mappa(hh,P,ba.x0,ba.y0,ba.x1,ba.y1,ba.nx,ba.ny); if(!Motore.rendi(hh,P,L,s,x0,y0,x1-x0,y1-y0,o,0,vis)) break; if(b){ float t=Math.max(4,android.os.SystemClock.uptimeMillis()-dal); qb=Math.max(.26f,Math.min(.72f,qb*(float)Math.pow(75/t,.35))); } boolean tutta=x0==0&&y0==0&&x1==W&&y1==H; int[] is=isto(o); if((avvisi||avvNeri)&&!b) bruciati(o,avvisi,avvNeri); RectF r=new RectF((float)(x0/s),(float)(y0/s),(float)(x1/s),(float)(y1/s));
-            ui.post(()->{ if(h!=hh) return; nitida=o; if(!b&&presa!=9) segno=false; base=ba; rete=null; if(viva) vivo(); rn.set(r); if(tutta){ intera=o; if(!b) ultimaIntera=o; } f.istogramma(is); if(!b) f.scala(s2); invalidate(); }); }
+            ui.post(()->{ if(h!=hh) return; nitida=o; if(!b&&presa!=9) segno=false; base=ba; rete=null; if(viva) vivo(); rn.set(r); if(tutta){ intera=o; if(!b) ultimaIntera=o; } f.istogramma(is); if(!b) f.scala(s2); invalidate(); if(!b&&resa!=null) resa.run(); }); }
         inCorso=false; postInvalidate(); if(sporco&&h!=0) ui.post(()->richiedi(bozza)); }
     /** Ultima foto intera disegnata, per la miniatura. */
     public Bitmap intera(){ return ultimaIntera; } public void scordaIntera(){ ultimaIntera=null; }
