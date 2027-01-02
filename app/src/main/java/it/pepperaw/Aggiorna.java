@@ -7,7 +7,7 @@ import java.net.*;
 /** Aggiornamento dall'app: cerca l'ultima versione pubblicata su GitHub, e la fa scaricare dal browser. */
 public class Aggiorna {
     public static class Versione { public String nome,url; public int numero; }
-    private static final String BASE="https://github.com/kenzobengy/PeppeRaw/releases";
+    private static final String BASE="https://github.com/kenzobengy/FotoLuce/releases";
     public static long attuale(Context c){ try{ return c.getPackageManager().getPackageInfo(c.getPackageName(),0).getLongVersionCode(); }catch(Exception e){ return Long.MAX_VALUE; } }
 
     /** La versione pubblicata, se è più nuova di quella indicata; altrimenti null. */

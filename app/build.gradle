@@ -13,7 +13,9 @@ android {
     // Firma fissa: ogni versione si installa sopra la precedente
     signingConfigs { peppe { storeFile file('pepperaw.jks'); storePassword 'pepperaw'; keyAlias 'peppe'; keyPassword 'pepperaw' } }
     buildTypes { debug { signingConfig signingConfigs.peppe; jniDebuggable false; ndk { abiFilters 'x86_64' } }
-        release { minifyEnabled false; signingConfig signingConfigs.peppe; ndk { abiFilters 'arm64-v8a','armeabi-v7a' } } }
+        release { minifyEnabled true; shrinkResources false; proguardFiles getDefaultProguardFile('proguard-android.txt'),'proguard-rules.pro'; signingConfig signingConfigs.peppe; ndk { abiFilters 'arm64-v8a','armeabi-v7a' } }
+        // uguale alla versione pubblicata, ma per il telefono finto delle prove
+        protetta { initWith release; matchingFallbacks = ['release']; ndk { abiFilters.clear(); abiFilters 'x86_64' } } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError true; disable 'ExpiredTargetSdkVersion','OldTargetApi','SetTextI18n','ClickableViewAccessibility' }
     applicationVariants.all { v -> v.outputs.all { outputFileName = "FotoLuce_${v.versionName}.apk" } }

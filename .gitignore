@@ -6,3 +6,7 @@ local.properties
 
 app/src/main/assets/persona.onnx
 app/src/main/assets/ricostruisci.onnx
+app/src/main/assets/scene.onnx
+app/src/main/assets/visi.onnx
+app/src/main/assets/grande.onnx
+hs_err_pid*.log

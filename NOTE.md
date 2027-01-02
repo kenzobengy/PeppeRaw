@@ -1,7 +1,7 @@
 **FotoLuce V25** – per Android, Mac (Apple Silicon e Intel) e Windows. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
 
 **Colore**
-- Due menù separati: **Colore della macchina** (luce del giorno, luce calda, automatico) e **Stile colore** (Standard, Ritratto, Paesaggio, Vivace, Neutro, Piatto, le Pellicole, Bianco e nero).
+- Due menù separati: **Colore della macchina** (luce del giorno, luce calda, automatico) e **Stile colore** (Standard, Ritratto, Paesaggio, Vivace, Neutro, Piatto, le Pellicole, Bianco e nero). Gli stili Nikon valgono per tutte le Nikon e, in «Altre macchine», anche per le altre marche.
 - Di partenza lo stile è Standard. Tutte le foto già nei cataloghi passano ai colori della loro macchina, allo Standard e alla correzione ottica; le altre regolazioni restano.
 - Nuovo: frontale del realme con la luce del giorno.
 

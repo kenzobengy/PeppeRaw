@@ -50,7 +50,7 @@ jobs:
         with: { python-version: "3.12" }
       - name: Prepara
         run: |
-          git fetch -q --depth 1 origin modelli; for m in persona ricostruisci; do git show FETCH_HEAD:$m.onnx > app/src/main/assets/$m.onnx; done
+          git fetch -q --depth 1 origin modelli; for m in persona ricostruisci scene visi grande; do git show FETCH_HEAD:$m.onnx > app/src/main/assets/$m.onnx; done
           python -m pip install -q pillow; python computer/prepara.py fuori
           B=https://github.com/microsoft/onnxruntime/releases/download/v$ORT
           if [ "$RUNNER_OS" = Windows ]; then curl -sfL -o ort.zip $B/onnxruntime-win-x64-$ORT.zip; python -m zipfile -e ort.zip .; cp onnxruntime-win-x64-$ORT/lib/onnxruntime.dll fuori/parti/; cp onnxruntime-win-x64-$ORT/LICENSE fuori/parti/LICENZA_onnxruntime.txt
@@ -69,14 +69,17 @@ jobs:
           cmake -S computer/nativo -B motore -DOMP=$PWD/omp && cmake --build motore -j4 2>&1 | grep -E -A1 "rror|ndefined|Built target pep" | head -40; cp motore/libpepperaw.dylib fuori/parti/; otool -L fuori/parti/libpepperaw.dylib
       - name: Programma
         run: |
-          mkdir -p classi prove; find fuori/java -name '*.java' > elenco.txt; javac -encoding UTF-8 -nowarn -d classi @elenco.txt; jar cf fuori/parti/fotoluce.jar -C classi .
+          mkdir -p classi prove; find fuori/java -name '*.java' > elenco.txt; javac -encoding UTF-8 -nowarn -d classi @elenco.txt
           javac -encoding UTF-8 -nowarn -cp classi -d prove computer/prove/it/pepperaw/ProvaPC.java
+          # i nomi del codice diventano sigle; le prove girano proprio sul programma cosi' com'esce
+          curl -sfL -o pg.zip https://github.com/Guardsquare/proguard/releases/download/v7.6.1/proguard-7.6.1.zip; python -m zipfile -e pg.zip pg; jar cf a.jar -C classi .; jar cf b.jar -C prove .
+          python computer/proteggi.py "$(find pg -name proguard.jar | head -1)" a.jar fuori/parti/fotoluce.jar b.jar prove.jar; ls -la fuori/parti/fotoluce.jar prove.jar
       - name: Prova
         timeout-minutes: 12
         run: |
           mkdir -p foto; cp app/src/androidTest/assets/{prova.dng,caffe.jpg,gatto.jpg} foto/; S=":"; [ "$RUNNER_OS" = Windows ] && S=";"
           if [ "$RUNNER_OS" = macOS ]; then clang++ -dynamiclib -framework Foundation computer/prove/cade.mm -o cade.dylib && CADE="-Dcade=cade.dylib"; fi
-          java $CADE -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "classi${S}prove" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; echo ...; grep -n "FALLITO" esito.txt | cut -c1-300 || true; tail -n +71 esito.txt | tail -60 | cut -c1-260; cp esito.txt schermate/ || true; grep -q "FALLITI 0" esito.txt
+          java $CADE -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "fuori/parti/fotoluce.jar${S}prove.jar" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; echo ...; grep -n "FALLITO" esito.txt | cut -c1-300 || true; tail -n +71 esito.txt | tail -60 | cut -c1-260; cp esito.txt schermate/ || true; grep -q "FALLITI 0" esito.txt
       - name: Pacchetto
         run: |
           V=$(cut -d' ' -f1 fuori/parti/versione.txt); N=${V#V}; mkdir -p consegna

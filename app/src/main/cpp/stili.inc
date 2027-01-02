@@ -7,8 +7,9 @@ static const int16_t STILI[23][17*17*17*3]={
 static int famiglia(const Foto&f){return f.info.find("Nikon|D750|")!=std::string::npos?0:f.info.find("Fujifilm|")!=std::string::npos?1:f.info.find("Nikon|D7100|")!=std::string::npos?2:3;}
 static const float STOPN[4]={-1.07f,-1.235f,-1.07f,-1.229f},STOPF[4]={-.65f,-.815f,-.65f,-.809f};
 struct Stile{const int16_t*t=nullptr;float g=1;bool bn=false;};
-static Stile stileDi(const Foto&f,int n){Stile s;int c=famiglia(f),k=-1;if(n<10)return s;bool nik=c==0||c==2;
+static Stile stileDi(const Foto&f,int n){Stile s;int c=famiglia(f),k=-1;if(n<10)return s;bool nik=c==0||c==2||f.info.find("Nikon|")!=std::string::npos;
   switch(n){case 10:k=nik?0:c==1?7:17;break;case 11:k=nik?1:18;break;case 12:k=nik?2:19;break;case 13:k=nik?3:20;break;case 14:k=nik?4:21;break;case 15:k=nik?5:22;break;
+    case 16:case 17:case 18:case 19:case 20:k=n-16;break;case 27:k=5;break; // gli stili Nikon sulle altre macchine
     case 21:k=7;break;case 22:k=8;break;case 23:k=9;break;case 24:k=10;break;case 25:k=11;break;case 26:k=12;break;case 30:k=nik?6:13;break;case 31:k=14;break;case 32:k=15;break;case 33:k=16;break;}
   if(k<0)return s;s.t=STILI[k];s.bn=n>=30;
   // le nostre sono gia' nella luce delle «altre»

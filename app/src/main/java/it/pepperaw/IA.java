@@ -11,6 +11,7 @@ import java.nio.channels.FileChannel;
 /** Riconoscimento di persona e visi, tutto sul dispositivo. Il risultato resta salvato, così la seconda volta è immediato. */
 final class IA {
     private IA(){}
+    static int fili(){ return Math.max(1,Math.min(6,Runtime.getRuntime().availableProcessors()-1)); }
     static ByteBuffer apri(Context c,String n) throws IOException { try(AssetFileDescriptor f=c.getAssets().openFd(n);FileInputStream i=new FileInputStream(f.getFileDescriptor())){ return i.getChannel().map(FileChannel.MapMode.READ_ONLY,f.getStartOffset(),f.getDeclaredLength()); } }
     /** Da chiamare fuori dal filo dell'interfaccia. Restituisce null se tutto bene, altrimenti il motivo. */
     static synchronized String assicura(Context c,Uri u,long h){ if(Motore.visi(h)!=null) return null; File f=Archivio.fileIA(c,u); if(f.exists()) try(FileInputStream i=new FileInputStream(f)){ byte[] b=new byte[(int)f.length()]; int n=0,k; while(n<b.length&&(k=i.read(b,n,b.length-n))>0) n+=k; if(n==b.length&&Motore.mettiPersona(h,b)) return null; }catch(IOException ignored){}
