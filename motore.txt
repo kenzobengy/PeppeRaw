@@ -1,0 +1,101 @@
+togli 1: 17492 ms null
+differenza 0.44935555555555556
+togli 2: 2157 ms null
+differenza 0.28153333333333336
+togli 3: 4447 ms null
+differenza 0.4252888888888889
+coi bordi: null
+OK   v16 togli un oggetto (30129 ms)
+OK   v17 pennelli coi bordi e automatico (9971 ms)
+Auto [185.0, 0.8, 1.1, 10.0, 65.0, 35.0, 0.0]
+OK   v16 dettagli, iride, fumo (1364 ms)
+OK   v16 stili esportati (10 ms)
+cestino all'inizio 0
+OK   v16 cestino (109 ms)
+copia del video in 2486 ms, 258550 byte, null
+traccia {track-id=1, level=4096, mime=video/avc, frame-count=90, profile=65536, language=```, color-standard=1, display-width=480, csd-1=java.nio.HeapByteBuffer[pos=0 lim=10 cap=10], color-transfer=3, durationUs=3000000, display-height=270, width=480, color-range=2, max-input-size=5152, frame-rate=30, height=270, csd-0=java.nio.HeapByteBuffer[pos=0 lim=22 cap=22]}
+traccia {max-bitrate=64781, sample-rate=44100, track-id=2, durationUs=3018594, mime=audio/mp4a-latm, profile=2, channel-count=1, bitrate=64781, language=und, aac-profile=2, max-input-size=298, csd-0=java.nio.HeapByteBuffer[pos=0 lim=5 cap=5]}
+OK   v16 video (4247 ms)
+pagina col video 523272
+OK   v16 video nelle scelte (2195 ms)
+OK   tre rese (3319 ms)
+0=1.0:32.50 1=30.0:12.73 2=-30.0:28.31 3=60.0:4.40 4=-80.0:24.79 5=80.0:6.41 6=50.0:12.38 7=-60.0:1.22 8=50.0:2.13 8=-50.0:0.39 10=60.0:0.26 13=40.0:15.17 14=-60.0:14.68 15=300.0:0.22 18=100.0:0.23 21=60.0:5.07 24=100.0:0.10 26=1.0:8.97 36=60.0:0.74 49=80.0:4.02 60=80.0:1.03 76=40.0:11.66 11=3500.0:21.86 93=100.0:0.19 81=50.0:8.52 82=100.0:0.46 84=80.0:15.77 
+OK   cursori (36728 ms)
+OK   forma, livelli e correzioni (1631 ms)
+OK   regolazioni della V01 (1 ms)
+riconoscimento ms=6528 esito null visi 1
+0:0.068 2:0.113 3:0.427 5:0.614 6:0.017 9:0.023 23:0.064 24:0.029 25:0.056 22:0.024 21:0.083 12:0.132 31:4.415 32:1.965 29:0.150 
+maschera Soggetto true
+maschera Sfondo true
+maschera Viso true
+maschera Pelle true
+maschera Corpo true
+maschera Capelli true
+maschera Vestiti true
+maschera Iridi true
+maschera Bianco degli occhi true
+maschera Labbra true
+maschera Sopracciglia true
+riletta ms=1
+OK   persona, ritocco, forma, sfondo e luci (22273 ms)
+JPEG spazio 0 differenza 0.6825358072916666
+modello Sintetica
+TIFF spazio 1 differenza 0.3379448784722222
+JPEG spazio 2 differenza 0.6667209201388888
+modello Sintetica
+TIFF spazio 2 differenza 0.3395046657986111
+OK   esporta JPEG e TIFF e li riapre (9175 ms)
+maglia: croma 0.08918331 tinta 266.4367
+OK   profili, colore avanzato e Kelvin (810 ms)
+miniatura dallo zip true
+Manca il pezzo 2 di a.zip. Scegli tutti i pezzi insieme.
+Lo ZIP è incompleto: manca l'ultimo pezzo, oppure il file è rovinato
+importata content://media/external/images/media/1000000025
+OK   ZIP intero e diviso, importazione (4089 ms)
+RAW ms=1337 anteprima ms=16 spazio 2798789
+differenza a schermo 0.14747450086805555
+OK   anteprime di lavoro (8115 ms)
+OK   cataloghi, album e riservati (2804 ms)
+fuori dalla cartella: rifiutato
+link https://kenzobengy.github.io/PeppeRaw/#d=CARTELLA12345&n=myek62kj4tt.foto&k=AIzaFINTA&c=RO34sMVHWDV8xmXjWi_VDICA8qozyWwSyXGOHsmy3-o
+OK   scelte: file, cifratura, messaggio e cuori (2921 ms)
+soggetto [1, 51, 129, 235]
+col fascio stretto in basso 120
+OK   luce davanti con la silhouette (818 ms)
+OK   PIN, attese e avvisi (7787 ms)
+tabella dei colori 89 ms
+OK   stile e zoom dallo scatto (104 ms)
+OK   distanza e luce fissa (0 ms)
+preparate in sottofondo 3 su 3, precedenza true
+OK   anteprime in sottofondo (5300 ms)
+preparazione: prima 552 ms, riaperta 19 ms
+OK   scontorno riletto alla riapertura (6441 ms)
+OK   preset di esportazione (14 ms)
+OK   condividi: JPEG alla misura di WhatsApp (1741 ms)
+OK   difetti dello scatto (4857 ms)
+rifiutato content://it.pepperaw.fuori/..%2F..%2Ffiles/disegno.jpg
+rifiutato content://it.pepperaw.fuori/a/..%2F..%2F..%2Fshared_prefs%2Fblocco.xml
+OK   album riservati, esportazione e invio (1828 ms)
+OK   riduci rumore AI (8960 ms)
+OK   archivi da cancellare (22 ms)
+file con anteprime 2904276, previsto 2893684
+messaggio: Manca il pezzo 002: scegli tutti i file insieme.
+messaggio: Il file è incompleto: manca un pezzo o la copia si è interrotta.
+solo modifiche 618
+solo RAW 6037089
+messaggio: Non è un catalogo di FotoLuce.
+OK   catalogo da un dispositivo all'altro (7242 ms)
+esposizione trovata 0.75 luce 245
+OK   Rullino ed esposizione di partenza (1309 ms)
+passaggi 1:0.08 2:6.32 3:34.63 4:6.57 5:0.17 6:25.72 7:0.11 8:0.58 9:0.15 10:19.22 11:15.16 12:4.93 13:0.58 
+OK   Finitura, i tredici passaggi (1855 ms)
+file 2784394
+OK   copie con sviluppo separato (1431 ms)
+codice 528658
+ms=52 messaggi 2
+OK   due dispositivi: codice, messaggi, file, riconoscimento (2527 ms)
+messaggio: File non riconosciuto: Unsupported file format or not RAW file
+OK   file sbagliato (1 ms)
+
+FALLITI: 0
+
