@@ -201,10 +201,10 @@ void mappa(const Foto&f,const float*P,double x0,double y0,double x1,double y1,in
 struct Pl{int w,h;VF r,g,b;void prendi(int W,int H){w=W;h=H;size_t n=(size_t)W*H;r.resize(n);g.resize(n);b.resize(n);}};
 static void campiona(const Foto&f,const Geo&g,double s,int X,int Y,int W,int H,Pl&o){o.prendi(W,H);int L=0;double q=f.mip[0].w/(s*f.w);const double q0=q;while(L+1<(int)f.mip.size()&&q>=1.999){q/=2;L++;}
   const Livello&m=f.mip[L];double sx=(double)m.w/f.w,sy=(double)m.h/f.h;bool dir=L==0&&s==1&&m.w==f.w&&g.ca==1&&g.k==0&&g.cr==1&&g.cb==1&&!g.w1&&!g.w2&&!g.le;bool cub=q0<1/.70&&!dir;bool ca=g.cr!=1||g.cb!=1||g.le;const double DG=std::sqrt((double)f.w*f.w+(double)f.h*f.h)/2;
-  const bool lar=!cub&&!dir&&q>1.001;const float qz=(float)std::max(1.,q);const int R=(int)std::ceil(2*qz);
+  const bool lar=!cub&&!dir&&q>1.001;const float qz=(float)std::min(16.,std::max(1.,q));const int R=(int)std::ceil(2*qz);
   // rimpicciolita: il filtro e' largo quanto il punto d'arrivo, cosi' il dettaglio resta e non nascono righe finte
   std::vector<float>TC;if(lar){TC.resize(2050);for(int i=0;i<2050;i++){float t=i/1024.f;TC[i]=t<1?(1.5f*t-2.5f)*t*t+1:t<2?((-.5f*t+2.5f)*t-4)*t+2:0.f;}}
-  auto largo=[&](double u,double v,int c0,int c1,float*o3){u=u*sx-.5;v=v*sy-.5;int iu=(int)std::floor(u),iv=(int)std::floor(v);float a=u-iu,b=v-iv,wx[12],wy[12],ax=0,ay=0;const int N=2*R;
+  auto largo=[&](double u,double v,int c0,int c1,float*o3){u=u*sx-.5;v=v*sy-.5;int iu=(int)std::floor(u),iv=(int)std::floor(v);float a=u-iu,b=v-iv,wx[64],wy[64],ax=0,ay=0;const int N=2*R;
     for(int i=0;i<N;i++){wx[i]=TC[std::min(2049,(int)(std::fabs(i-R+1-a)/qz*1024+.5f))];wy[i]=TC[std::min(2049,(int)(std::fabs(i-R+1-b)/qz*1024+.5f))];ax+=wx[i];ay+=wy[i];}
     float t[3]={0,0,0};const int x0=iu-R+1;const bool den=x0>=0&&x0+N<=m.w;
     if(c0==c1){float s=0;for(int j=0;j<N;j++){if(wy[j]==0)continue;int yy=std::min(m.h-1,std::max(0,iv-R+1+j));const uint16_t*r=&m.d[(size_t)yy*m.w*3+c0];float z=0;if(den){r+=(size_t)x0*3;for(int i=0;i<N;i++){float e=r[i*3];z+=wx[i]*e*e;}}else for(int i=0;i<N;i++){float e=r[(size_t)std::min(m.w-1,std::max(0,x0+i))*3];z+=wx[i]*e*e;}s+=wy[j]*z;}o3[c0]=std::max(0.f,s*DEC/(ax*ay));return;}
