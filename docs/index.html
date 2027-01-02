@@ -64,7 +64,7 @@ header h1{font-size:1.1rem;margin:0;flex:1;min-width:0;overflow:hidden;text-over
 <div id="manda" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div><h2 id="mt">Manda al fotografo</h2><p class="t" id="mq" style="margin:0 0 12px"></p><label for="nome">Il tuo nome</label><input id="nome" maxlength="40" autocomplete="given-name"><button class="b p" data-v="wa">WhatsApp</button><button class="b" data-v="tg">Telegram</button><button class="b" data-v="em">Email</button><button class="b" data-v="co">Copia il messaggio</button><button class="b" data-v="sa">Salva la scelta in un file</button><p class="t" id="detto" role="status"></p><button class="b" id="chiudi">Torna alle foto</button></div></div>
 <script>
 'use strict';
-const $=i=>document.getElementById(i),PAGINA='https://kenzobengy.github.io/PeppeRaw/',CU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.6 2.5 8.9 2.5 6.1 4.6 4 7.3 4c1.8 0 3.6 1 4.7 2.7C13.1 5 14.9 4 16.7 4c2.7 0 4.8 2.1 4.8 4.9 0 3.7-3 6.9-9.5 11.6z"/></svg>';
+const $=i=>document.getElementById(i),PAGINA='https://kenzobengy.github.io/Download/scelta/',CU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.6 2.5 8.9 2.5 6.1 4.6 4 7.3 4c1.8 0 3.6 1 4.7 2.7C13.1 5 14.9 4 16.7 4c2.7 0 4.8 2.1 4.8 4.9 0 3.7-3 6.9-9.5 11.6z"/></svg>';
 let D,H,scelte=new Set(),lista=[],qui=0,mandate='',url=new Map(),solo=false;
 const q=new URLSearchParams(location.hash.slice(1));
 /* Contenitore: "PEPPESC1", lunghezza dell'elenco, elenco, immagini una dopo l'altra. Cifrato: "PEPPESC2", 12 byte, dati. */
