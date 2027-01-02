@@ -14,7 +14,7 @@ import java.util.zip.*;
 /** Legge gli ZIP, anche divisi in pezzi (.zip.001 .002 … oppure .z01 .z02 … .zip), senza scompattarli prima. */
 final class Zip implements Closeable {
     static final class Dentro { String nome; int metodo,disco,flag; long comp,vero,inizio,crc; }
-    final ArrayList<Dentro> foto=new ArrayList<>(); int altri;
+    final ArrayList<Dentro> foto=new ArrayList<>(); int altri; /** Dentro c'è qualcosa chiuso con la password. */ boolean protetto;
     private final ArrayList<ParcelFileDescriptor> fd=new ArrayList<>(); private final ArrayList<FileChannel> ch=new ArrayList<>(); private long[] base; private long tot;
 
     static boolean zip(String n){ n=n.toLowerCase(Locale.ROOT); return n.endsWith(".zip")||n.matches(".*\\.zip\\.\\d{3}")||n.matches(".*\\.z\\d{2}"); }
@@ -30,7 +30,7 @@ final class Zip implements Closeable {
     private static int u2(byte[] b,int i){ return b[i]&255|(b[i+1]&255)<<8; } private static long u4(byte[] b,int i){ return u2(b,i)|(long)u2(b,i+2)<<16; } private static long u8(byte[] b,int i){ return u4(b,i)|u4(b,i+4)<<32; }
     private void leggi() throws IOException { int n=(int)Math.min(tot,65557); if(n<22) throw new IOException("Non è uno ZIP"); byte[] b=pezzo(tot-n,n); int e=n-22; while(e>=0&&u4(b,e)!=0x06054b50L) e--; if(e<0) throw new IOException("Lo ZIP è incompleto: manca l'ultimo pezzo, oppure il file è rovinato");
         int dischi=u2(b,e+4)+1,dd=u2(b,e+6); long num=u2(b,e+10),dir=u4(b,e+12),pos=u4(b,e+16); if(e>=20&&u4(b,e-20)==0x07064b50L){ int d64=(int)u4(b,e-16); long p64=u8(b,e-12); dischi=(int)u4(b,e-4); byte[] z=pezzo(da(d64,p64),56); if(u4(z,0)!=0x06064b50L) throw new IOException("Lo ZIP è rovinato"); dd=(int)u4(z,20); num=u8(z,32); dir=u8(z,40); pos=u8(z,48); }
-        if(dischi>1&&dischi!=base.length) throw new IOException("Questo ZIP è diviso in "+dischi+" pezzi e ne hai scelti "+base.length+". Scegli tutti i pezzi insieme."); if(dir>200_000_000L) throw new IOException("ZIP troppo grande"); byte[] d=pezzo(da(dischi>1?dd:0,pos),(int)dir); boolean protetto=false; int i=0;
+        if(dischi>1&&dischi!=base.length) throw new IOException("Questo ZIP è diviso in "+dischi+" pezzi e ne hai scelti "+base.length+". Scegli tutti i pezzi insieme."); if(dir>200_000_000L) throw new IOException("ZIP troppo grande"); byte[] d=pezzo(da(dischi>1?dd:0,pos),(int)dir); int i=0;
         for(long k=0;k<num&&i+46<=d.length;k++){ if(u4(d,i)!=0x02014b50L) throw new IOException("Lo ZIP è rovinato"); Dentro x=new Dentro(); x.flag=u2(d,i+8); x.metodo=u2(d,i+10); x.crc=u4(d,i+16); x.comp=u4(d,i+20); x.vero=u4(d,i+24); int ln=u2(d,i+28),le=u2(d,i+30),lc=u2(d,i+32); x.disco=u2(d,i+34); x.inizio=u4(d,i+42); x.nome=nome(d,i+46,ln,(x.flag&2048)!=0); for(int j=i+46+ln;j+4<=i+46+ln+le;){ int id=u2(d,j),l=u2(d,j+2); if(id==1){ int q=j+4; if(x.vero==0xFFFFFFFFL){ x.vero=u8(d,q); q+=8; } if(x.comp==0xFFFFFFFFL){ x.comp=u8(d,q); q+=8; } if(x.inizio==0xFFFFFFFFL){ x.inizio=u8(d,q); q+=8; } if(x.disco==0xFFFF) x.disco=(int)u4(d,q); } j+=4+l; } i+=46+ln+le+lc;
             if(x.nome.endsWith("/")||x.nome.startsWith("__MACOSX")||corto(x.nome).startsWith(".")) continue; if((x.flag&1)!=0) protetto=true; else if(Archivio.foto(x.nome)&&(x.metodo==0||x.metodo==8)) foto.add(x); else altri++; }
         if(foto.isEmpty()&&protetto) throw new IOException("Questo ZIP è protetto da password: aprilo con un'altra app e poi importa le foto."); foto.sort((p,q)->p.nome.compareToIgnoreCase(q.nome)); }
