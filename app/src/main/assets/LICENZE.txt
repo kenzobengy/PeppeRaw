@@ -1,5 +1,9 @@
 persona.onnx: IS-Net general use (DIS, Xuebin Qin e altri), licenza Apache 2.0, dal progetto rembg.
 face_detection_short_range, face_landmark, iris_landmark: MediaPipe, Google, licenza Apache 2.0, convertiti in ONNX.
+volti.onnx: YuNet, dal progetto OpenCV Zoo (Shiqi Yu e altri), licenza MIT.
+parole.bin: vettori calcolati con SigLIP 2 (Google, licenza Apache 2.0).
+Si scaricano solo accendendo la funzione: scene.onnx, SigLIP 2 base (Google, licenza Apache 2.0); visi.onnx, AuraFace v1 (fal, licenza Apache 2.0); grande.onnx, Real-ESRGAN x4plus (Copyright (c) 2021, Xintao Wang, licenza BSD 3-Clause).
+Correzione degli obiettivi: dati del database Lensfun (progetto Lensfun e chi vi contribuisce), licenza CC BY-SA 3.0, https://lensfun.github.io
 ONNX Runtime: Microsoft, licenza MIT.
 LibRaw: LibRaw LLC, licenza LGPL 2.1.
 scena.onnx: MobileNet V2 addestrata su ImageNet, dal progetto ONNX Models, licenza Apache 2.0.

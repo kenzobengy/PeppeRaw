@@ -1,15 +1,29 @@
-**FotoLuce V24** – per Android, Mac (Apple Silicon e Intel) e Windows. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
+**FotoLuce V25** – per Android, Mac (Apple Silicon e Intel) e Windows. Si installa sopra la versione di prima: foto, cataloghi, album riservati, sviluppi e regolazioni restano.
 
-**Galleria dalla fotocamera (telefono)**: toccando la miniatura dell'ultimo scatto si aprono le foto a schermo pieno, si scorrono col dito, e in basso ci sono Condividi, Elimina e Sviluppa.
+**Colore**
+- Due menù separati: **Colore della macchina** (luce del giorno, luce calda, automatico) e **Stile colore** (Standard, Ritratto, Paesaggio, Vivace, Neutro, Piatto, le Pellicole, Bianco e nero).
+- Di partenza lo stile è Standard. Le foto già nei cataloghi passano a Standard; tutte le altre regolazioni restano.
+- Nuovo: frontale del realme con la luce del giorno.
 
-**Cerca nei dischi (Mac e Windows)**: si scelgono i dischi e le cartelle da leggere; FotoLuce ne fa l'elenco in sottofondo e poi si cerca per nome, servizio, data, macchina, obiettivo e ISO, e si trovano le tabelle colori e le foto doppie. I dischi si leggono soltanto: niente viene spostato o cambiato.
+**Nitidezza**: corretto un difetto che a schermo e nelle esportazioni rimpicciolite rendeva le foto più morbide del dovuto.
 
-**Profili colore in ordine**: in cima quelli della macchina della foto aperta, poi «Per tutte le macchine», e «Altre macchine» chiuso, da aprire per provarli.
-- Il profilo della macchina si mette da solo, anche alle foto già nei cataloghi e negli album che erano su Standard. Un profilo scelto a mano resta.
-- Nuovo: **fotocamera frontale del realme con la luce calda**. Di giorno la frontale resta Standard.
+**Correzione ottica** automatica per gli obiettivi conosciuti: distorsione, bordi colorati e angoli scuri. Si spegne da Forma › Correzione ottica.
 
-**Stile «Neve»**: neve luminosa e pulita, senza azzurro, con la pelle protetta.
+**Uniforma alla campione**: porta la luce del viso di tante foto a quella di una foto scelta, con l'anteprima prima di applicare.
 
-**Passaggio fra dispositivi**: con i RAW interi, la spunta «Porta anche la riduzione rumore già calcolata» evita di rifare il conto sull'altro dispositivo.
+**Etichette e persone** (dal menù ⋮ del catalogo, spente di partenza): Studio, Ritratto, Gruppo, Cerimonie, Concerti, Paesaggio, Altro; ricerca scrivendo cosa c'è nella foto; foto della stessa persona messe insieme, con il nome scritto da te. Si calcola tutto sul dispositivo e si può cancellare. Nomi e visi non entrano mai nelle foto esportate o mandate.
 
-**Togli persona o oggetto**: in controluce e nelle foto buie schiarite non lascia più strappi neri o macchie colorate, con o senza «Riduci rumore AI». Le altre foto danno lo stesso risultato di prima.
+**Recupera foto piccola** (Ritocco): ingrandisce quattro volte le foto riprese da Facebook e ricostruisce il dettaglio. Crea una foto nuova.
+
+**Filtro**: si spuntano più persone, con «piaciute ad almeno 1, 2, tutte»; nell'album si vede solo chi ha scelto foto lì; sulla foto ♥ 2/3.
+
+**Menù con le icone** a destra, e una **spunta** su ogni foto per toglierla dalla selezione senza perdere le altre.
+
+**Mac e Windows**
+- **Schermo largo** (Vista › Schermo largo) per i monitor 32:9: album, foto intera, foto di lavoro e strumenti su tre colonne.
+- **Ritrova i RAW…** (File): un catalogo arrivato da un altro dispositivo ritrova gli originali già presenti. Dai cataloghi di altri programmi si copia o si lascia, mai si sposta.
+- **Trascina** una foto, o quelle scelte, su un album.
+- **Cerca nei dischi** legge anche dentro gli ZIP e riconosce che foto sono.
+- Importa: «Scegli una cartella o un disco…» è la prima voce.
+- Mac: **Touch ID** per gli album riservati, da PIN e avvisi. Il PIN resta sempre.
+- Windows: finestra dei file moderna, con Download, Immagini e Documenti.
