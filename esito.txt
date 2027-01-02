@@ -1,0 +1,384 @@
+I PeppeRaw: aggiornamento: Risposta 404
+OK   nella prima schermata solo i cataloghi
+OK   foto nella cartella: 3
+OK   un clic sceglie
+OK   foto aperta in 958 ms
+I PeppeRaw: riconoscimento a 1024
+OK   cursore Esposizione
+OK   esposizione trascinata 0.72
+OK   annulla da tastiera 0.0
+OK   ripeti da tastiera
+OK   la rotella avvicina 0.45291665 -> 1.0361634
+OK   e allontana
+I PeppeRaw: riconoscimento a 1024
+OK   riconoscimento: 1 visi in 13681 ms
+OK   cartella Immagini vuota prima
+OK   JPEG immagini/PeppeRaw/prova_FotoLuce.jpg 511581
+OK   grande come la foto 2400x1600
+OK   tasto destro sceglie
+OK   tolta dalla cartella
+OK   nel cestino
+OK   rimessa al suo posto
+OK   catalogo col nome scritto
+OK   regolazioni salvate
+OK   catalogo Studio creato sul disco
+OK   ed è già aperto
+OK   non vede quello che è fuori
+OK   lo sviluppo si salva anche la seconda volta
+OK   le importate stanno nel catalogo
+OK   anche anteprime e file di lavoro
+OK   chiuso il catalogo si torna fuori
+OK   foto e sviluppo passano nel catalogo
+OK   copiata, l'originale resta
+OK   spostata, l'originale non c'è più
+OK   secondo catalogo null
+OK   Vita non vede le cose di Studio
+OK   non ne crea due uguali
+OK   tornando a Studio c'è tutto
+OK   stacco il disco
+OK   avvisa che il disco non c'è
+OK   e non crea niente al suo posto
+OK   riprova: ancora no
+OK   torna all'elenco
+OK   e non lo apre
+OK   lo ricollego con un altro nome
+OK   la foto sul disco si ritrova
+OK   anche quella nel catalogo
+OK   spostato, e il vecchio non c'è più
+OK   dopo lo spostamento c'è tutto
+OK   il nome nuovo si vede nell'elenco
+OK   e si riapre
+OK   Ctrl + ingrandisce la foto 0.45291665 0.56614584
+OK   Ctrl 1 = 100%
+OK   percentuale scritta
+OK   Ctrl 0 = foto intera
+OK   200% dal riquadro
+OK   barra spazio: sposta e non dipinge 0.5 0.5833333
+OK   tratto coi bordi
+OK   coi bordi prende di più: 0.019733333333333332 -> 0.15308333333333332
+OK   la gomma toglie
+OK   livello incollato su un'altra foto
+OK   foto finita negli appunti
+OK   solo canale B
+OK   tutti e due dal confronto
+I PeppeRaw: riconoscimento a 1024
+     automatico -0.65000004 0.0 0.0 10.0
+OK   zona bloccata coi bordi
+OK   colonna più stretta: 1095 -> 1215
+OK   dentro l'album
+OK   trascinata la cartella: tre già scelte, sottocartelle comprese
+OK   un clic toglie
+OK   Tutte
+OK   Nessuna
+OK   Cmd A
+OK   pulsante Importa
+OK   copiate nell'album, gli originali restano
+OK   si resta nell'album
+OK   si ricorda da dove venivano, ma non lo manda agli altri
+OK   un clic sceglie
+OK   un altro clic cambia scelta
+OK   Cmd aggiunge
+OK   Maiuscole prende in mezzo
+OK   Cmd A sceglie tutto
+OK   clic nel vuoto: nessuna
+OK   tasto destro: sceglie la foto e apre il menù
+OK   duplicata
+OK   con lo stesso sviluppo
+OK   variante da zero
+OK   il file resta uno solo
+OK   stelle dal tasto destro
+OK   4: quattro stelle a tutte le scelte
+OK   anche dal tastierino
+OK   0 le toglie
+OK   doppio clic apre
+OK   miniature della striscia in 201 ms
+OK   striscia in basso
+OK   un clic sulla striscia cambia foto
+OK   le frecce anche
+OK   5: cinque stelle alla foto aperta
+OK   Cmd 1 non tocca le stelle
+OK   Cmd 0 non tocca le stelle
+OK   striscia nascosta
+OK   e rimessa
+OK   striscia di lato
+OK   strumenti a sinistra
+OK   la colonna si allarga dal lato giusto
+OK   strumenti nascosti
+OK   e resta così alla foto dopo
+OK   mouse sul bordo: gli strumenti si aprono sopra la foto
+OK   ci si lavora e restano aperti
+OK   uscendo si richiudono
+OK   striscia nascosta sotto
+OK   mouse in basso: si apre la striscia
+OK   e si richiude
+OK   le freccette stanno sul bordo
+OK   tutte e due dallo stesso lato
+OK   quelle già dentro non si importano due volte
+OK   lasciando perdere si torna nell'album
+OK   spostata
+OK   lasciata dov'è
+OK   prima di mettere il PIN chiede degli originali
+OK   l'originale resta, nel catalogo una copia
+OK   tolgo due originali
+OK   rimesse dov'erano, senza doppioni
+OK   quelle senza provenienza tutte nella cartella scelta: 5
+OK   menù «Colore…»
+OK   con una finestra aperta il menù sta fermo
+OK   menù «PIN e avvisi…»
+OK   con una finestra aperta il menù sta fermo
+OK   menù «Scritte e cursori…»
+OK   con una finestra aperta il menù sta fermo
+OK   menù «Informazioni»
+OK   con una finestra aperta il menù sta fermo
+     menù: 4
+OK   profilo: quello della macchina, anche per le foto sviluppate prima
+OK   Standard scelto a mano resta
+OK   TIFF senza compressione, LZW e ZIP: miniature uguali bf3f5a bf3f5a bf3f5a
+OK   TIFF da stampa: Questo TIFF è di un tipo che non so leggere (colori CMYK, da stampa). Salvalo in RGB a 8 o 16 bit, senza compressione, LZW o ZIP.
+OK   su quello che non si legge c'è scritto
+OK   catalogo con due foto
+OK   appena preparato non si chiede
+OK   si chiede quando tornano le sue modifiche
+OK   la volta dopo chiede se è stato mandato
+OK   «Non ancora»: resta, e se ne riparla più avanti
+OK   «Sì, cancella» toglie solo quello
+OK   prima di copiare chiede dove
+OK   alla fine chiede di cancellare il file
+OK   copiato direttamente sul disco scelto, niente sul Mac
+OK   file cancellato, le foto ci sono
+OK   il catalogo è quello
+W PeppeRaw: Apro il catalogo
+java.io.IOException: Il file è incompleto: manca un pezzo o la copia si è interrotta.
+	at it.pepperaw.L.a(Unknown Source)
+	at it.pepperaw.l.a(Unknown Source)
+	at it.pepperaw.l.a(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+OK   file rovinato: lo dice, non lascia cartelle a metà e non lo cancella
+OK   Libera spazio chiede solo la destinazione
+OK   dice cosa farà
+OK   alla fine propone gli archivi trovati
+OK   finito
+OK   catalogo spostato intero
+OK   avanzi tolti, foto ritrovate portate via e non cancellate
+OK   dal disco nuovo le foto si aprono
+OK   finestra Spazio
+OK   disco di lavoro scelto
+OK   disco staccato
+OK   disco staccato: lo dice e non scrive altrove
+OK   ricollegato: il catalogo nasce lì
+OK   niente archivi: lo dice
+OK   spenta di partenza
+OK   calcolata e applicata in 11 s
+OK   grana da 5.9845886E-4 a 1.6937514E-4
+OK   si regola la quantità
+OK   cambiando quantità non si ricalcola
+OK   quantità salvata
+OK   su tutta la griglia: accesa dove mancava, la JPEG si salta
+OK   si apre con la riduzione
+OK   esportando si calcola se manca null
+OK   un calcolo rovinato si butta e la foto si apre lo stesso
+OK   si copia con i dettagli
+OK   il calcolo viaggia solo se richiesto: 17474794 e 21246319
+OK   di là la foto è già pronta
+OK   la spunta
+OK   cercando non c'è nessuna finestra davanti
+OK   si riempie da sola
+OK   si importa senza finestre: Importo le foto  ·  15 di 60
+OK   il catalogo non si chiude a metà
+       foto comparse durante l'importazione: 29
+OK   le foto compaiono nell'album
+OK   si apre e si sviluppa una foto mentre importa
+OK   tutte e 60 nell'album: 60
+OK   lo dice in basso: 60 foto importate in «Sotto › Denise»
+OK   Ferma: Importazione fermata: 1 foto importata in «Sotto › Denise», restano 1 già copiate
+OK   gli avvisi si tolgono
+OK   «Lascia dove sono» anche in un album riservato
+OK   e dice che fuori si vedono senza PIN
+OK   restano dove sono
+OK   ma in FotoLuce sono riservate
+OK   se ne ricorda riaprendo
+OK   e non chiede più di copiarle dentro
+OK   tolto il PIN e rimesso, lo richiede
+OK   esportando si continua a lavorare
+OK   due esportate: 2 foto esportate
+OK   Dettagli dice dove
+OK   4:5 girato diventa 5:4, grande il più possibile: 0.7999999523162842 1.2500001192092896
+OK   e torna verticale
+OK   taglio salvato
+OK   2 foto su 2  (3 file, contando TIFF e JPEG)
+OK   tabella colori riconosciuta
+OK   dati di scatto Nikon D7100 20160612013400 3200 18-140mm f/3.5-5.6
+OK   pulsante nella prima schermata
+OK   prima volta
+OK   la festa dopo mezzanotte è dello stesso giorno: 2
+OK   foto trovate 11
+OK   tabella colori: 1
+OK   filtro tolto
+OK   doppioni fra due dischi
+OK   ricerca a parole: 6
+OK   si legge dove sta
+OK   nome del servizio
+OK   si aprono nella griglia
+OK   Indietro torna alla ricerca
+OK   dai dischi vecchi non si propone di spostare
+W PeppeRaw: in sottofondo
+java.io.IOException: File non riconosciuto: Unsupported file format or not RAW file
+	at it.pepperaw.Motore.apri(Native Method)
+	at it.pepperaw.e.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.n(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at it.pepperaw.w.f(Unknown Source)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+W PeppeRaw: in sottofondo
+java.io.IOException: File non riconosciuto: Unsupported file format or not RAW file
+	at it.pepperaw.Motore.apri(Native Method)
+	at it.pepperaw.e.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.n(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at it.pepperaw.w.f(Unknown Source)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+W PeppeRaw: in sottofondo
+java.io.IOException: File non riconosciuto: Unsupported file format or not RAW file
+	at it.pepperaw.Motore.apri(Native Method)
+	at it.pepperaw.e.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.n(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at it.pepperaw.w.f(Unknown Source)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+W PeppeRaw: in sottofondo
+java.io.IOException: File non riconosciuto: Unsupported file format or not RAW file
+	at it.pepperaw.Motore.apri(Native Method)
+	at it.pepperaw.e.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.n(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at it.pepperaw.w.f(Unknown Source)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+W PeppeRaw: in sottofondo
+java.io.IOException: File non riconosciuto: Unsupported file format or not RAW file
+	at it.pepperaw.Motore.apri(Native Method)
+	at it.pepperaw.e.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.n(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at it.pepperaw.w.f(Unknown Source)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+W PeppeRaw: in sottofondo
+java.io.IOException: File non riconosciuto: Unsupported file format or not RAW file
+	at it.pepperaw.Motore.apri(Native Method)
+	at it.pepperaw.e.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.a(Unknown Source)
+	at it.pepperaw.b.n(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at it.pepperaw.w.f(Unknown Source)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+OK   nel catalogo senza copiarle
+OK   nei dischi non è cambiato niente
+OK   staccato
+OK   ricerca a disco staccato
+OK   dice quale disco collegare
+OK   ricollegato
+OK   il disco è di nuovo qui
+OK   aggiornando arriva la nuova: 12
+OK   riaperto FotoLuce l'elenco c'è: 3
+OK   trascinando una foto compaiono gli album
+OK   lasciate sull'album: sposto o aggiungo?
+OK   aggiunte, e l'elenco degli album sparisce
+OK   tutte scelte
+OK   c'è la spunta
+OK   la spunta toglie solo quella
+OK   nel filtro solo chi ha scelto in questo album
+OK   con due persone si sceglie quante
+OK   almeno una: tre foto
+OK   tutte e due: due foto
+OK   due su tre
+OK   senza filtri tornano tutte
+OK   Touch ID spento di partenza
+OK   si accende
+OK   il dito apre
+OK   «Usa il PIN» lascia la tastiera
+OK   un'impronta aggiunta al Mac non basta
+OK   dice quanti ne mancano
+OK   trovate nel catalogo di Capture One, e «Sposta» non c'è
+OK   lasciate lì, con sviluppi e album
+OK   chiede se i RAW sono già qui
+OK   poi copia o lascia
+OK   copiate nel catalogo nuovo con il loro sviluppo
+OK   schermo largo: album, monitor, foto, strumenti
+OK   la foto di lavoro sta a destra
+OK   disegnata una finestra, a destra si ingrandisce: 0.8962121 x 1.0772727
+OK   trascinando il riquadro ci si sposta android.graphics.u@1a052a00 android.graphics.u@4d826d77
+OK   stringendo gli strumenti crescono le foto
+OK   due clic: misura di partenza 1183 1203
+OK   finestra normale: torna la disposizione di sempre
+modelli in 0 ms
+OK   modelli dentro il programma
+OK   finestra Etichette e persone
+OK   etichette: {Altro=2}
+OK   cerca «gatto»: [gatto.jpg|17617]
+OK   parola sconosciuta
+OK   tipi nel filtro
+OK   cambia etichetta
+OK   la scelta a mano vale: {Altro=1, Concerti=1}
+OK   persona aggiunta a mano, e non sta nel catalogo che si manda
+OK   nemmeno nel file per un altro dispositivo
+OK   cancella tutto
+OK   foto piccola da 165x110 a 660x440 in 6697 ms
+OK   stessi colori dell'originale: 1
+OK   barra in alto, si parte dalla mano
+OK   Z prende lo zoom
+OK   un clic avvicina 0.46541667 0.7446667
+OK   con Riduci allontana
+OK   foto intera dal menù
+OK   ritaglio quadrato 1.0000001
+OK   con la mano il taglio vale
+OK   la linea raddrizza 6.7 0.009840393789007725
+OK   la linea raddrizza anche specchiata -6.7 -0.009840393116746782
+OK   gomma senza livelli: lo dice e basta
+OK   pennello: crea il livello e mostra le misure
+OK   dipinge, solo dove passo
+OK   grandezza dalla barra 0.066 0.1958
+OK   gomma sullo stesso livello
+OK   sfumatura: livello suo
+OK   cerchio
+OK   timbro in mano
+I PeppeRaw: riconoscimento a 1024
+OK   timbrato
+OK   contagocce
+OK   bianco preso dalla foto
+OK   contagocce per un colore
+OK   fluidifica
+OK   sposta
+OK   prima
+OK   e dopo
+OK   copiate
+OK   tasto destro: le varianti, con la spunta su quella usata
+OK   un altro clic lo posa
+OK   21:9: album stretto a due per riga e una foto sola, larga 1609
+OK   due schermi: album via da qui
+OK   la foto intera sta di là 1800
+OK   un clic sull'album cambia foto 0 1
+OK   scelta su cosa mostrare
+OK   prima e dopo di là
+OK   di là si vedono le regolazioni 1751
+OK   schermo largo e due schermi insieme
+OK   staccato il secondo schermo torna tutto qui
+OK   chiusa la foto il secondo schermo si libera
+FALLITI 0

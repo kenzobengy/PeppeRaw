@@ -1,0 +1,16 @@
+finito 0
+/dev/disk4          	GUID_partition_scheme          	
+/dev/disk4s1        	Apple_APFS                     	
+/dev/disk5          	EF57347C-0000-11AA-AA11-0030654	
+/dev/disk5s1        	41504653-0000-11AA-AA11-0030654	/Users/runner/work/PeppeRaw/PeppeRaw/casa agg à/temporanei/aggiornamento/disco
+"disk4" ejected.
+esito si
+
+_CodeSignature
+app
+Info.plist
+MacOS
+PkgInfo
+Resources
+runtime
+26022 /private/tmp/prova agg/FotoLuce.app/Contents/MacOS/FotoLuce
