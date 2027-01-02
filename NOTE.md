@@ -2,12 +2,12 @@
 
 **Colore**
 - Due menù separati: **Colore della macchina** (luce del giorno, luce calda, automatico) e **Stile colore** (Standard, Ritratto, Paesaggio, Vivace, Neutro, Piatto, le Pellicole, Bianco e nero).
-- Di partenza lo stile è Standard. Le foto già nei cataloghi passano a Standard; tutte le altre regolazioni restano.
+- Di partenza lo stile è Standard. Tutte le foto già nei cataloghi passano ai colori della loro macchina, allo Standard e alla correzione ottica; le altre regolazioni restano.
 - Nuovo: frontale del realme con la luce del giorno.
 
 **Nitidezza**: corretto un difetto che a schermo e nelle esportazioni rimpicciolite rendeva le foto più morbide del dovuto.
 
-**Correzione ottica** automatica per gli obiettivi conosciuti: distorsione, bordi colorati e angoli scuri. Si spegne da Forma › Correzione ottica.
+**Correzione ottica** automatica per gli obiettivi conosciuti: distorsione, bordi colorati e angoli scuri. Anche per le due fotocamere del realme, con i dati che il telefono scrive nel RAW. Si spegne da Forma › Correzione ottica.
 
 **Uniforma alla campione**: porta la luce del viso di tante foto a quella di una foto scelta, con l'anteprima prima di applicare.
 
