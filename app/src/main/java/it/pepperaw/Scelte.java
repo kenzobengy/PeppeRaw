@@ -19,7 +19,7 @@ import org.json.*;
 /** Le foto da far scegliere a chi ha posato: anteprime in un file solo, e i cuori che tornano indietro. La pagina è docs/index.html. */
 final class Scelte {
     private Scelte(){}
-    static final String PAGINA="https://kenzobengy.github.io/PeppeRaw/"; static final int LATO=1600,MINI=360; /** Qualità della copia leggera dei video. */ static final float LEGGERO=.42f;
+    static final String PAGINA="https://kenzobengy.github.io/Download/scelta/"; static final int LATO=1600,MINI=360; /** Qualità della copia leggera dei video. */ static final float LEGGERO=.42f;
     /** Quante foto al massimo in un file: la pagina web è più pesante da aprire. */
     static final int PEZZO_WEB=100,PEZZO_DRIVE=200;
 
