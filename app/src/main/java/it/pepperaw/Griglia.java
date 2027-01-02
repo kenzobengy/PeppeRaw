@@ -13,8 +13,9 @@ class Griglia extends GridView {
     Griglia(Context c){ super(c); }
     /** Da chiamare alla pressione lunga: da qui in poi il dito seleziona. */
     void scorri(int i,Tratto t){ da=ultimo=i; f=t; getParent().requestDisallowInterceptTouchEvent(true); removeCallbacks(corri); post(corri); }
+    /** Sul computer: trascinando subito una foto la si porta su un album. Riceve la posizione e dove sta il mouse. */ interface Via { boolean a(int i,float x); } Via via; private int preso=-1; private float gx,gy;
     boolean inCorso(){ return da>=0; }
     private void passa(){ int i=pointToPosition((int)Math.max(1,Math.min(getWidth()-2,x)),(int)Math.max(1,Math.min(getHeight()-2,y))); if(i==INVALID_POSITION||i==ultimo) return; ultimo=i; f.a(da,i); }
-    @Override public boolean dispatchTouchEvent(MotionEvent e){ x=e.getX(); y=e.getY(); int a=e.getActionMasked(); if(da>=0){ if(a==MotionEvent.ACTION_MOVE) passa(); else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){ da=-1; removeCallbacks(corri); MotionEvent c=MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL); super.dispatchTouchEvent(c); c.recycle(); } return true; } return super.dispatchTouchEvent(e); }
+    @Override public boolean dispatchTouchEvent(MotionEvent e){ x=e.getX(); y=e.getY(); int a=e.getActionMasked(); if(da>=0){ if(a==MotionEvent.ACTION_MOVE) passa(); else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){ da=-1; removeCallbacks(corri); MotionEvent c=MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL); super.dispatchTouchEvent(c); c.recycle(); } return true; } if(via!=null){ if(a==MotionEvent.ACTION_DOWN){ gx=x; gy=y; preso=pointToPosition((int)x,(int)y); } else if(a==MotionEvent.ACTION_MOVE&&preso>=0&&Math.hypot(x-gx,y-gy)>Ui.dp(getContext(),8)){ int i=preso; preso=-1; int[] o=new int[2]; getLocationOnScreen(o); if(via.a(i,o[0]+x)) return true; } else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL) preso=-1; } return super.dispatchTouchEvent(e); }
     @Override protected void onDetachedFromWindow(){ da=-1; removeCallbacks(corri); super.onDetachedFromWindow(); }
 }
