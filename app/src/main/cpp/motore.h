@@ -57,7 +57,7 @@ struct Campo { int w=0,h=0; std::vector<float> d; };                // spostamen
 struct Scontorno { int w=0,h=0; std::vector<uint8_t> a; int bw=0,bh=0; std::vector<float> B,F; };
 struct Tela { int w=0,h=0; std::vector<float> d; };
 /** Correzione dell'obiettivo: undici nodi dal centro all'angolo. */
-struct Lente { bool c=false; float d[11],r[11],b[11],v[11],sc=1; std::string nome; };
+struct Lente { bool c=false; float d[11],r[11],b[11],v[11],vr[11],vb[11],sc=1; std::string nome; };
 struct Foto {
   Lente lente; float luce=0; // luce: stop in piu' che la macchina dava per scontati (Fuji ad alti ISO)
   int w=0,h=0,resa=1,ai=0; bool raw=false; float cam2p3[9]; float xyz2cam[9]; float kelvin0=5500,tinta0=0; float sigmaL=0,sigmaC=0;

@@ -75,7 +75,8 @@ jobs:
         timeout-minutes: 12
         run: |
           mkdir -p foto; cp app/src/androidTest/assets/{prova.dng,caffe.jpg,gatto.jpg} foto/; S=":"; [ "$RUNNER_OS" = Windows ] && S=";"
-          java -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "classi${S}prove" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; echo ...; grep -n "FALLITO" esito.txt | cut -c1-300 || true; tail -n +71 esito.txt | tail -60 | cut -c1-260; cp esito.txt schermate/ || true; if [ "$RUNNER_OS" = macOS ] && ! grep -q "FALLITI" esito.txt; then sleep 15; for f in $(ls -t ~/Library/Logs/DiagnosticReports/java*.ips 2>/dev/null | head -1); do python3 computer/crollo.py "$f"; done; fi; grep -q "FALLITI 0" esito.txt
+          if [ "$RUNNER_OS" = macOS ]; then clang++ -dynamiclib -framework Foundation computer/prove/cade.mm -o cade.dylib && CADE="-Dcade=cade.dylib"; fi
+          java $CADE -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dfotoluce.parti=fuori/parti -Dfotoluce.casa=casa -Dfotoluce.immagini=immagini -cp "classi${S}prove" it.pepperaw.ProvaPC schermate foto > esito.txt 2>&1 || true; cut -c1-260 esito.txt | head -70; echo ...; grep -n "FALLITO" esito.txt | cut -c1-300 || true; tail -n +71 esito.txt | tail -60 | cut -c1-260; cp esito.txt schermate/ || true; grep -q "FALLITI 0" esito.txt
       - name: Pacchetto
         run: |
           V=$(cut -d' ' -f1 fuori/parti/versione.txt); N=${V#V}; mkdir -p consegna

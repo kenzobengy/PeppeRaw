@@ -111,12 +111,13 @@ static void rumoreStima(Foto&f){ // MAD dei dettagli piu' fini, sul quarto di bl
   auto q=[](std::vector<float>&v){if(v.empty())return 0.f;std::nth_element(v.begin(),v.begin()+v.size()/5,v.end());return v[v.size()/5];};f.sigmaL=q(sL);f.sigmaC=q(sC);}
 static bool tutto(int fd,const void*b,size_t n,bool scr){char*p=(char*)b;while(n){ssize_t k=scr?write(fd,p,n):read(fd,p,n);if(k<0&&errno==EINTR)continue;if(k<=0)return false;p+=k;n-=k;}return true;}
 #include "rumore.inc"
-static std::string lenteFuji(const uint8_t*b,size_t n);static void trovaLente(Foto&f);
+static std::string lenteFuji(const uint8_t*b,size_t n);template<class C> static std::string lenteDng(const uint8_t*b,size_t n,C colore);static void trovaLente(Foto&f);
 std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&err,const uint8_t*rum,size_t nr,int64_t orma,int ai){
   auto pr=std::make_unique<LibRaw>();LibRaw&R=*pr;auto&O=R.imgdata.params;O.use_camera_wb=1;O.output_color=0;O.output_bps=16;O.no_auto_bright=1;O.gamm[0]=O.gamm[1]=1;O.highlight=2;O.user_flip=-1;O.use_camera_matrix=1;
   int e=R.open_buffer((void*)buf,n);if(e){err=std::string("File non riconosciuto: ")+libraw_strerror(e);return nullptr;}
   bool xt=R.imgdata.idata.filters==9; int q[3]={xt?3:11,xt?3:12,xt?0:3};O.user_qual=q[resa<0?0:(resa>2?2:resa)];O.med_passes=resa==1?(xt?2:1):(resa==2?2:0);
   if((e=R.unpack())){err=std::string("Non riesco a leggere il RAW: ")+libraw_strerror(e);return nullptr;}
+  std::string ottDng;if(R.imgdata.idata.dng_version){ottDng=lenteDng(buf,n,[&](int y,int x){return R.COLOR(y,x);});if(ottDng.empty())ottDng="|F:";}
   if(ai>0&&!mettiRumore(R,rum,nr,orma,cl(ai/100.f,0,1)))ai=0;
   if((e=R.dcraw_process())){err=std::string("Sviluppo non riuscito: ")+libraw_strerror(e);return nullptr;}
   auto f=std::make_shared<Foto>();f->raw=true;f->resa=resa;f->ai=ai;auto&S=R.imgdata.sizes;auto&C=R.imgdata.color;int iw=S.iwidth,ih=S.iheight,fl=S.flip;
@@ -134,7 +135,8 @@ std::shared_ptr<Foto> apriRaw(const uint8_t*buf,size_t n,int resa,std::string&er
   auto&T=R.imgdata.other;char b[400];float ex=T.shutter;char ss[32];if(ex>0&&ex<.4f)snprintf(ss,32,"1/%d",(int)std::lround(1/ex));else snprintf(ss,32,"%.1f",ex);
   f->focale=T.focal_len;f->diaframma=T.aperture;f->sensore=R.imgdata.lens.makernotes.CameraFormat==LIBRAW_FORMAT_APSC?23.6f:R.imgdata.lens.makernotes.CameraFormat==LIBRAW_FORMAT_FT?17.3f:36;if(T.focal_len>0&&T.focal_len<12&&R.imgdata.lens.FocalLengthIn35mmFormat>0)f->sensore=36*T.focal_len/R.imgdata.lens.FocalLengthIn35mmFormat;
   snprintf(b,400,"%s|%s|%s|%.0f|%s|%.1f|%.0f|%lld|%s",mk,md,R.imgdata.lens.Lens,T.iso_speed,ss,T.aperture,T.focal_len,(long long)T.timestamp,T.artist);f->info=b;{auto&N=R.imgdata.lens;auto&K=R.imgdata.lens.makernotes;char w[80];float fa=N.MinFocal>0?N.MinFocal:K.MinFocal,fb=N.MaxFocal>0?N.MaxFocal:K.MaxFocal,ap=N.MaxAp4MinFocal>0?N.MaxAp4MinFocal:K.MaxAp4MinFocal;if(!strncmp(mk,"Nikon",5)){if(fa>0&&fb>0&&ap>0)snprintf(w,80,"|L:%.1f,%.1f,%.2f",fa,fb,ap);else strcpy(w,"|L:");f->info+=w;}
-    if(!strncmp(mk,"Fuji",4)){float l=-.7f-R.imgdata.makernotes.fuji.ExpoMidPointShift;if(R.imgdata.makernotes.fuji.ExpoMidPointShift>-9&&l>.2f&&l<4){snprintf(w,80,"|B:%.1f",l);f->info+=w;}std::string z=lenteFuji(buf,n);f->info+=z.empty()?"|F:":z;}}
+    if(!strncmp(mk,"Fuji",4)){float l=-.7f-R.imgdata.makernotes.fuji.ExpoMidPointShift;if(R.imgdata.makernotes.fuji.ExpoMidPointShift>-9&&l>.2f&&l<4){snprintf(w,80,"|B:%.1f",l);f->info+=w;}std::string z=lenteFuji(buf,n);f->info+=z.empty()?"|F:":z;}
+    else if(strncmp(mk,"Nikon",5))f->info+=ottDng;}
   R.recycle();pr.reset();trovaLente(*f);
   riduci(*f);rumoreStima(*f);return f;}
 #include "lente.inc"
@@ -281,7 +283,7 @@ static inline float evLoc(float b,float hl,float sh){float t=(b+3.6f)/2.6f;t=t<0
 static void vignetta(const Foto&f,const Geo&g,const float*P,double s,int X,int Y,int W,int H,Pl&p){float v=P[VIGN]/100,c=P[CAD_LUCE]/100;const Lente*le=g.le;if(v==0&&c==0&&!le)return;const float DG=std::sqrt((float)f.w*f.w+(float)f.h*f.h)/2;
   #pragma omp parallel for schedule(static)
   for(int y=0;y<H;y++)for(int x=0;x<W;x++){float e=0;double a=(X+x+.5)/s,b=(Y+y+.5)/s;if(v!=0){float dx=(a/g.W-.5)*2,dy=(b/g.H-.5)*2,r=(dx*dx+dy*dy)*.5f;e+=v*2.6f*sst(.12f,1.05f,r);}if(c!=0){double u,w;src(g,a,b,u,w);float dx=(u/f.w-.5)*2,dy=(w/f.h-.5)*2,r=(dx*dx+dy*dy)*.5f;e+=c*1.6f*r;}
-    float k=fexp2(e);if(le){double u,w;src(g,a,b,u,w);float dx=u-f.w*.5f,dy=w-f.h*.5f;k/=nodo(le->v,std::sqrt(dx*dx+dy*dy)/DG);}size_t i=(size_t)y*W+x;p.r[i]*=k;p.g[i]*=k;p.b[i]*=k;}}
+    float k=fexp2(e);if(le){double u,w;src(g,a,b,u,w);float dx=u-f.w*.5f,dy=w-f.h*.5f;float q=std::sqrt(dx*dx+dy*dy)/DG;k/=nodo(le->v,q);size_t i=(size_t)y*W+x;p.r[i]*=k*nodo(le->vr,q);p.g[i]*=k;p.b[i]*=k*nodo(le->vb,q);continue;}size_t i=(size_t)y*W+x;p.r[i]*=k;p.g[i]*=k;p.b[i]*=k;}}
 static void toni(const Prep&q,const Mappe*m,double s,int X,int Y,const Pl&in,Pl&o,VF&YY){ // da lineare fotocamera a codificato P3
   size_t n=in.r.size();o.prendi(in.w,in.h);YY.resize(n);const float*M=q.M;float dz=q.P[FOSCHIA]/100;bool loc=m&&(q.hl>0||q.sh>0),fos=m&&dz!=0;const float mx=q.T.mix;double rs=m?m->s/s:1;
   #pragma omp parallel for schedule(static)
